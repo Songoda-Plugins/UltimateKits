@@ -22,7 +22,7 @@
         <songoda.core.version>5.0.0-SNAPSHOT</songoda.core.version>
         <vortexcore.version>3.0.0</vortexcore.version>
         <vinject.version>2.0.0-SNAPSHOT</vinject.version>
-        <maven.yaml.transformer.version>1.0.1</maven.yaml.transformer.version>
+        <maven.yaml.transformer.version>1.0.4</maven.yaml.transformer.version>
         <bukkit.api.version>1.18.2-R0.1-SNAPSHOT</bukkit.api.version>
     </properties>
 
