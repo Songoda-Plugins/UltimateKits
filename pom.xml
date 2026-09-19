@@ -23,7 +23,7 @@
         <vortexcore.version>3.0.0</vortexcore.version>
         <vinject.version>2.0.0-SNAPSHOT</vinject.version>
         <maven.yaml.transformer.version>1.0.1</maven.yaml.transformer.version>
-        <bukkit.api.version>1.21.11-R0.1-SNAPSHOT</bukkit.api.version>
+        <bukkit.api.version>1.18.2-R0.1-SNAPSHOT</bukkit.api.version>
     </properties>
 
     <repositories>
