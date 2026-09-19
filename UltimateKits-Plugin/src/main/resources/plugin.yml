@@ -1,4 +1,4 @@
-name: $NAME$
+name: ${project.name}
 version: ${project.version}
 main: com.songoda.ultimatekits.UltimateKits
 api-version: '1.18'
