@@ -10,6 +10,7 @@
     <packaging>pom</packaging>
 
     <name>UltimateKits</name>
+    <description>Kit creation and distribution plugin for Minecraft servers</description>
 
     <modules>
         <module>UltimateKits-API</module>
