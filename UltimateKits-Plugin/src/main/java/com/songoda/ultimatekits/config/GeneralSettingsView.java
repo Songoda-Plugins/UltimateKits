@@ -1,5 +1,9 @@
 package com.songoda.ultimatekits.config;
 
+import org.bukkit.Material;
+
+import java.util.Optional;
+
 public interface GeneralSettingsView {
 
     boolean requireInventorySpace();
@@ -11,4 +15,14 @@ public interface GeneralSettingsView {
     boolean requirePreviewPermission();
 
     String currencySymbol();
+
+    boolean showCommandsInPreview();
+
+    boolean showChanceInPreview();
+
+    Optional<String> starterKitKey();
+
+    Material keyMaterial();
+
+    double rouletteDurationMultiplier();
 }

@@ -1,0 +1,329 @@
+# UltimateKits language file.
+#
+# Every string the plugin shows is in here. Colours are MiniMessage tags
+# (https://docs.advntr.dev/minimessage/format.html), not legacy '&' codes.
+# Placeholders are written as <kit>, <player>, <price>, <time>, <amount> and <value>;
+# <prefix> is the chat prefix below and can be used in any message.
+# Missing keys are added back from the shipped defaults on the next start.
+
+General:
+  Plugin Prefix: "<gray>[<aqua>UltimateKits<gray>]<reset> "
+
+  # Give pipeline results.
+  Kit Received: "<prefix><green>You have received kit <yellow><kit><green>."
+  Kit Purchased: "<prefix><green>You have purchased kit <yellow><kit><green>."
+  Key Redeemed: "<prefix><green>You have successfully redeemed a key for the kit <yellow><kit><green>."
+  Crate Opened: "<prefix><green>Successfully opened a crate."
+  Money Received: "<prefix><green>You received <yellow><amount><green>."
+  Roulette Won: "<prefix><green>You got <yellow><value><green>."
+
+  # Give pipeline refusals.
+  No Permission: "<prefix><red>You do not have permission to use kit <yellow><kit><red>."
+  Cooldown: "<prefix><red>You need to wait <yellow><time><red> before you can use this."
+  Single Use: "<prefix><red>You can only receive kit <yellow><kit><red> once."
+  Inventory Full: "<prefix><red>Your inventory is too full to claim this kit!"
+  No Economy: "<prefix><red>No economy plugin is installed, so kit <yellow><kit><red> cannot be bought."
+  Cannot Afford: "<prefix><red>You cannot afford to buy kit <yellow><kit><red>."
+  Give Cancelled: "<prefix><red>Another plugin stopped you from receiving kit <yellow><kit><red>."
+  Not For Sale: "<prefix><red>Kit <yellow><kit><red> is not for sale."
+
+  # Previewing, buying and links.
+  Previewing Kit: "<prefix><green>You are now previewing kit <yellow><kit><green>."
+  Purchase Cancelled: "<prefix><red>Purchase cancelled."
+  Buy Link: "<prefix><green>Buy kit <yellow><kit><green> here: <aqua><value>"
+
+  # Keys and crates.
+  Key Received: "<prefix><green>You have received a <yellow><kit><green> kit key."
+  Crate Received: "<prefix><green>You have received a <yellow><value> <kit><green> crate."
+  Wrong Key: "<prefix><red>This key does not belong to this kit."
+  Need Key: "<prefix><red>You need the right key to get this kit."
+  Key Not Placeable: "<prefix><red>Kit keys cannot be placed as blocks."
+
+  # Cooldown states shown in menus and holograms.
+  Cooldown Ready: "<green>Ready for use!"
+  Cooldown Claimed: "<red>You already claimed this kit!"
+  Cooldown No Access: "<red>No Access.."
+
+Commands:
+  Players Only: "<prefix><red>Only a player can use this command."
+  No Permission: "<prefix><red>You do not have permission to do that."
+  Unknown Kit: "<prefix><red>There is no kit called <yellow><kit><red>."
+  Unknown Player: "<prefix><red>Could not find the player <yellow><player><red>."
+  Invalid Kit Name: "<prefix><red><yellow><value><red> is not a valid kit name. Use letters, digits, - and _."
+  Kit Exists: "<prefix><red>That kit already exists."
+  Kit Created: "<prefix><green>Created kit <yellow><kit><green>."
+  Kit Cloned: "<prefix><green>Cloned kit into <yellow><kit><green>."
+  Kit Saved: "<prefix><green>Changes to <yellow><kit><green> saved successfully."
+  Kit Destroyed: "<prefix><green>Kit destroyed successfully."
+  Kit Not Destroyed: "<prefix><red>Kit was not destroyed."
+  Kit Given: "<prefix><green>You gave <yellow><player><green> kit <yellow><kit><green>."
+  Kit Given All: "<prefix><green>You gave kit <yellow><kit><green> to <yellow><amount><green> players."
+  Block Bound: "<prefix><green>Kit <yellow><kit><green> set to: <yellow><value><green>."
+  Block Unbound: "<prefix><green>Kit <yellow><kit><green> unassigned from: <yellow><value><green>."
+  No Kit Block In Sight: "<prefix><red>You are not looking at a kit block."
+  Not A Kit Block: "<prefix><red>That block is not bound to a kit."
+  Reloaded: "<prefix><green>Configuration, language and kits reloaded."
+  Key Given: "<prefix><green>Gave <yellow><amount><green> <yellow><value><green> keys to <yellow><player><green>."
+  Crate Given: "<prefix><green>Gave <yellow><amount><green> <yellow><value><green> crates to <yellow><player><green>."
+  Unknown Key: "<prefix><red>There is no key called <yellow><value><red>."
+  Unknown Crate: "<prefix><red>There is no crate called <yellow><value><red>."
+  Not A Number: "<prefix><red><yellow><value><red> is not a number."
+  Not A Positive Number: "<prefix><red><yellow><value><red> has to be a positive number."
+  Must Hold Item: "<prefix><red>You must be holding an item to use this function."
+  No Economy Plugin: "<prefix><red>You must have an economy plugin installed to utilize economy."
+  Price Replaces Link: "<prefix><yellow>The link was removed from this kit. A kit cannot have a price and a link at the same time."
+  Link Replaces Price: "<prefix><yellow>The price was removed from this kit. A kit cannot have a price and a link at the same time."
+  Title Set: "<prefix><green>Title <yellow><value><green> added to kit <yellow><kit><green>."
+  Title Reset: "<prefix><green>Title removed from kit <yellow><kit><green>."
+  Display Item Set: "<prefix><green>Display item set for kit <yellow><kit><green>."
+  Display Item Reset: "<prefix><green>Display item removed from kit <yellow><kit><green>."
+  Command Added: "<prefix><green>Command <yellow><value><green> has been added to your kit."
+  Money Added: "<prefix><green>Money <yellow><amount><green> has been added to your kit."
+  Category Assigned: "<prefix><green>Kit <yellow><kit><green> added to category <yellow><value><green>."
+  Category Cleared: "<prefix><green>Kit <yellow><kit><green> removed from its category."
+  Unknown Category: "<prefix><red>That is not a category."
+  Category Exists: "<prefix><red>That category already exists."
+  Category Created: "<prefix><green>Created category <yellow><value><green>."
+  Category Renamed: "<prefix><green>Category renamed to <yellow><value><green>."
+  Category Icon Set: "<prefix><green>Category icon updated."
+  Category Removed: "<prefix><green>Category <yellow><value><green> removed. Its kits were kept."
+  Edit Cancelled: "<prefix><yellow>Edit cancelled."
+
+# The core's own back-button label.
+GUI:
+  Back Button Name: "<red>Back"
+
+Gui:
+  Shared:
+    Exit: "<red>Exit"
+    Back: "<red>Back"
+    Previous Page: "<yellow>Last Page"
+    Next Page: "<yellow>Next Page"
+
+  Selector:
+    Title: "<dark_gray>Server kits"
+    Info Name: "<yellow>Server kits"
+    Info Lore:
+      - "<gray>Hello <yellow><player><gray>!"
+      - "<gray>Listed below are our server's kits."
+      - "<gray>Click on the icon representing the kit"
+      - "<gray>in order to preview, claim or buy it."
+    Kit Price: "<gray>This kit costs <yellow><price><gray>."
+    Kit Link: "<gray>This kit is available through a link."
+    Kit Free: "<gray>This kit is free for you."
+    Rank Up Hint: "<dark_gray><italic>Can't open a kit? Rank up to gain access!"
+    Cooldown: "<gray>Cooldown: <value>"
+    Click Hints:
+      - "<yellow>Left-Click <gray>to preview."
+      - "<yellow>Right-Click <gray>to claim or buy."
+    Edit Mode Hint: "<yellow>Middle-Click <gray>to reorder kits."
+    Edit Mode Lore:
+      - "<gold>Edit Mode"
+      - "<yellow>Left-Click <gray>to move this kit left."
+      - "<yellow>Right-Click <gray>to move this kit right."
+      - "<yellow>Middle-Click <gray>to leave edit mode."
+
+  Categories:
+    Title: "<dark_gray>Server Kit Categories"
+    Info Name: "<yellow>Kit categories"
+    Info Lore:
+      - "<gray>Hello <yellow><player><gray>!"
+      - "<gray>Click on a category to view the contained kits."
+    Category Lore: "<yellow>Click <gray>to view category."
+    Other Kits Name: "<yellow>Other kits"
+    Other Kits Lore: "<gray>Kits that are not in any category."
+
+  Preview:
+    Title: "<dark_gray>Previewing kit: <kit>"
+    Chance Lore: "<gray>Chance: <yellow><value>%"
+    Command Item Name: "<yellow>Command reward"
+    Money Item Name: "<yellow><amount>"
+    Buy Name: "<green>Buy Now"
+    Buy Lore: "<gray>Click to buy for <yellow><price><gray>."
+    Buy Free Lore: "<gray>This kit is free for you. Click to claim it."
+    Edit Name: "<red>Edit"
+    Edit Lore: "<gray>Open the kit editor."
+
+  Confirm:
+    Title: "<dark_gray>Buy for <price>?"
+    Kit Lore: "<yellow><price>"
+    Yes: "<green>Yes"
+    No: "<red>No"
+
+  Roulette:
+    Title: "<dark_gray><kit>"
+
+  Editor:
+    Title: "<dark_gray>You are editing kit: <kit>"
+    Info Name: "<yellow><kit>"
+    Info Lore:
+      - "<gray>Permissions:"
+      - "<yellow>ultimatekits.claim.<value>"
+    Switch To Item Editing: "<yellow>Switch To Item Editing"
+    Switch To Item Moving: "<yellow>Switch To Item Moving"
+    Switch To Your Inventory: "<yellow>Switch To Your Inventory"
+    Switch To Kit Functions: "<yellow>Switch To Kit Functions"
+    General Options: "<yellow>General Options"
+    Selling Options: "<yellow>Selling Options"
+    Gui Options: "<yellow>GUI Options"
+    Add Command: "<yellow>Add Command"
+    Add Economy: "<yellow>Add Economy"
+    Clone Kit: "<yellow>Clone Kit"
+    Animation: "<yellow>Kit Animation"
+    Animation Lore: "<gray>Currently: <yellow><value>"
+    Item Separator: "<dark_gray><strikethrough>          "
+    Item Chance: "<gray>Chance: <yellow><value>%"
+    Item Display Item: "<gray>Display Item: <yellow><value>"
+    Item Display Name: "<gray>Display Name: <yellow><value>"
+    Item Display Lore: "<gray>Display Lore: <yellow><value>"
+    Item Function Lore:
+      - "<yellow>Shift-Left-Click <gray>to raise the chance."
+      - "<yellow>Shift-Right-Click <gray>to lower the chance."
+      - "<yellow>Left-Click <gray>to set a display item."
+      - "<yellow>Middle-Click <gray>to set a display name."
+      - "<yellow>Right-Click <gray>to set a display lore."
+      - "<dark_gray>Leave function mode to move items."
+    Unset: "<red>Not set"
+
+  GeneralOptions:
+    Title: "<dark_gray>General Options for <kit>"
+    Delay Name: "<yellow>Change Delay"
+    Delay Lore:
+      - "<gray>Currently set to: <yellow><value>"
+      - "<gray>Use this to alter this kit's delay."
+      - "<gray>Use -1 to make this kit single use only."
+    Category Name: "<yellow>Set Category"
+    Category Lore:
+      - "<gray>Currently set to: <yellow><value>"
+      - "<gray>Adding this kit to a category will cause"
+      - "<gray>it to be displayed in that category."
+      - "<yellow>Right-Click <gray>to remove."
+    Destroy Name: "<red>Destroy Kit"
+    Destroy Lore:
+      - "<gray>Deletes this kit and every block bound to it."
+      - "<gray>This cannot be undone."
+
+  SellingOptions:
+    Title: "<dark_gray>Selling Options for <kit>"
+    Not For Sale Name: "<yellow>Set not for sale"
+    Currently For Sale: "<gray>Currently For Sale."
+    Currently Not For Sale: "<gray>Currently Not For Sale."
+    Not For Sale Lore: "<gray>Clears both the price and the link of this kit."
+    Link Name: "<yellow>Set kit link"
+    Link Lore:
+      - "<gray>Currently: <yellow><value>"
+      - "<gray>A link kit sends the player to your store."
+    Price Name: "<yellow>Set kit price"
+    Price Lore:
+      - "<gray>Currently: <yellow><value>"
+      - "<gray>A priced kit is bought with server money."
+
+  GuiOptions:
+    Title: "<dark_gray>GUI Options for <kit>"
+    Title Name: "<yellow>Set Title"
+    Title Lore:
+      - "<gray>Currently: <yellow><value>"
+      - "<yellow>Left-Click <gray>to set the kit title used in"
+      - "<gray>holograms and the kit menus."
+      - "<yellow>Right-Click <gray>to reset."
+    Display Item Name: "<yellow>Set DisplayItem"
+    Display Item Lore:
+      - "<yellow>Left-Click <gray>to use the item in your hand."
+      - "<yellow>Right-Click <gray>to remove it."
+    Hidden Name: "<yellow>Hide kit"
+    Hidden Lore:
+      - "<gray>Currently: <yellow><value>"
+      - "<gray>A hidden kit does not show up in /kit."
+      - "<gray>Useful for starter kits and unobtainable kits."
+    Hidden: "<red>Hidden"
+    Visible: "<green>Visible"
+
+  BlockEditor:
+    Title: "<dark_gray>This block contains <kit>"
+    Type Name: "<yellow>Switch kit type"
+    Type Lore: "<gray>Click to swap this kit block's function."
+    Type Preview: "Preview"
+    Type Crate: "Crate"
+    Type Claim: "Claim"
+    Decor Name: "<yellow>Decor Options"
+    Decor Lore: "<gray>Holograms, particles and display items."
+    Edit Kit Name: "<yellow>Edit kit"
+    Edit Kit Lore: "<gray>Open the kit editor for this kit."
+
+  Decor:
+    Title: "<dark_gray>Editing decor for <kit>"
+    Hologram Name: "<yellow>Toggle Holograms"
+    Particles Name: "<yellow>Toggle Particles"
+    Display Items Name: "<yellow>Toggle DisplayItems"
+    Display Item Override Name: "<yellow>Toggle DisplayItem Override"
+    Display Item Override Lore:
+      - "<gray>Shows only the kit's display item above"
+      - "<gray>the block instead of cycling its contents."
+    Enabled: "<green>Currently: Enabled."
+    Disabled: "<red>Currently: Disabled."
+
+  CategoryEditor:
+    Title: "<dark_gray>Category Editor"
+    Create Name: "<green>Create Category"
+    Create Lore: "<gray>Click to add a new category."
+    Category Lore:
+      - "<yellow>Left-Click <gray>to change the name."
+      - "<yellow>Middle-Click <gray>to set the icon to the item in your hand."
+      - "<yellow>Right-Click <gray>to remove. Kits will not be removed."
+
+Hologram:
+  Title: "<dark_purple><kit>"
+  Claim: "<yellow>Left-Click to Claim!"
+  Key: "<yellow>Left-Click with a key to open!"
+  Buy: "<yellow>Left-Click to buy for <price>!"
+  Link: "<yellow>Left-Click for Buy Link!"
+  Preview Free: "<gray>Click to Preview!"
+  Preview Buyable: "<gray>Right-Click to Preview!"
+  Display Item Name: "<dark_purple><kit>"
+
+Items:
+  Key:
+    Name: "<yellow><kit> Kit Key"
+    Any Name: "<yellow>Any Kit Key"
+    Any Kit: "Any"
+    Lore:
+      - "<gray><value> Key"
+      - "<gray>Right-Click on a <yellow><kit><gray> kit"
+    Gives All: "<gray>and receive its contents!"
+    Gives Some: "<gray>and receive some of its contents!"
+    Gives Multiple: "<gray>Gives the kit <yellow><amount><gray> times."
+  Crate:
+    Name: "<yellow><kit> <value> Crate"
+    Lore:
+      - "<gray><value> Crate"
+      - "<gray>Right-Click to open"
+    Gives All: "<gray>and receive its contents!"
+    Gives Some: "<gray>and receive some of its contents!"
+    Gives Multiple: "<gray>Gives the kit <yellow><amount><gray> times."
+
+Prompts:
+  Cancel Word: "cancel"
+  Cancel Hint: "<prefix><gray>Type <yellow><value><gray> to cancel."
+  Kit Delay: "<prefix><yellow>Enter the kit delay in seconds:"
+  Kit Price: "<prefix><yellow>Enter the kit price (no <value>):"
+  Kit Link: "<prefix><yellow>Enter the link for this kit:"
+  Kit Title: "<prefix><yellow>Enter the kit title:"
+  Kit Command: "<prefix><yellow>Enter a command for this kit, without the leading slash:"
+  Kit Money: "<prefix><yellow>Enter the amount of money to add:"
+  Kit Clone Name: "<prefix><yellow>Enter a name for the cloned kit:"
+  Kit Destroy: "<prefix><yellow>Type <gold><kit><yellow> to destroy this kit:"
+  Kit Category: "<prefix><yellow>Enter the category name:"
+  Item Display Material: "<prefix><yellow>Enter a material for the display item:"
+  Item Display Name: "<prefix><yellow>Enter a display name for this item:"
+  Item Display Lore: "<prefix><yellow>Enter the lore for this item:"
+  Category Name: "<prefix><yellow>Enter a category name:"
+  Category Rename: "<prefix><yellow>Enter the new category name:"
+
+Time Units:
+  Year: "y"
+  Month: "mo"
+  Week: "w"
+  Day: "d"
+  Hour: "h"
+  Minute: "m"
+  Second: "s"
