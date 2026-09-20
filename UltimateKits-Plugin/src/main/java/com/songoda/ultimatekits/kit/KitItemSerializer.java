@@ -55,8 +55,15 @@ public final class KitItemSerializer implements YamlSerializerBase<KitItem> {
         return map;
     }
 
+    /**
+     * An empty map is what VInject hands back for the empty {@code Items:} key of a kit without
+     * rewards, so it is nothing rather than a broken reward.
+     */
     @Override
     public KitItem deserialize(Map<String, Object> map) {
+        if (map.isEmpty()) {
+            return null;
+        }
         RewardOptions options = readOptions(map);
         if (map.containsKey(ITEM)) {
             return new KitItem.ItemReward(codec.decode(Base64.getDecoder().decode(text(map, ITEM))), options);

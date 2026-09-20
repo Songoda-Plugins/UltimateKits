@@ -142,4 +142,9 @@ class KitItemSerializerTest {
         assertThatThrownBy(() -> serializer.deserialize(Map.of("Chance", 50)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void theEmptyMapOfAKitWithoutRewardsIsNotARewardAndNotAnError() {
+        assertThat(serializer.deserialize(Map.of())).isNull();
+    }
 }

@@ -657,12 +657,12 @@ Tests:
 - `PlayerSessionListenerTest`: join loads cooldowns and delivers pending; quit unloads and runs
   cleanups.
 
-- [ ] **Step 1: Wire the root class and API impl; plugin.yml**
-- [ ] **Step 2: Importers + default kits with tests**
-- [ ] **Step 3: Commands, resolver, completions, session listener with tests**
-- [ ] **Step 4: `mvn -B verify` green; server smoke test (plugin enables, `/kitadmin reload` works from console, `kits/tools.yml` and `kits/better_tools.yml` created, `lang.yml` written, tables created in H2)**
-- [ ] **Step 5: Review gate (focus: startup order, §6.7 database failure, §3.4 disable sequence)**
-- [ ] **Step 6: Commit** – `feat: bootstrap the plugin with commands, default kits and the API facade`
+- [x] **Step 1: Wire the root class and API impl; plugin.yml**
+- [x] **Step 2: Importers + default kits with tests**
+- [x] **Step 3: Commands, resolver, completions, session listener with tests**
+- [x] **Step 4: `mvn -B verify` green; server smoke test (plugin enables, `/kitadmin reload` works from console, `kits/tools.yml` and `kits/better_tools.yml` created, `lang.yml` written, tables created in H2)**
+- [x] **Step 5: Review gate (focus: startup order, §6.7 database failure, §3.4 disable sequence)**
+- [x] **Step 6: Commit** – `feat: bootstrap the plugin with commands, default kits and the API facade`
 
 ---
 

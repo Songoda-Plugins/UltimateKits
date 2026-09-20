@@ -1,13 +1,11 @@
 package com.songoda.ultimatekits.config;
 
-import net.vortexdevelopment.vinject.annotation.component.Component;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 
 import java.util.List;
 import java.util.Optional;
 
-@Component
 public final class Settings implements GeneralSettingsView, InterfaceSettingsView, HologramSettingsView,
         ParticleSettingsView {
 

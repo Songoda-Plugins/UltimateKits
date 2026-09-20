@@ -58,10 +58,11 @@ public final class KitDirectory {
                 warn(key, "its rewards could not be read");
                 continue;
             }
-            if (entry.items().isEmpty()) {
+            KitDefinition kit = entry.toDefinition();
+            if (kit.items().isEmpty()) {
                 LOGGER.warning(() -> "Kit '" + key + "' was loaded without any rewards.");
             }
-            kits.add(entry.toDefinition());
+            kits.add(kit);
         }
         reportFilesWithoutEntry();
         return kits;
@@ -149,7 +150,7 @@ public final class KitDirectory {
             return false;
         }
         for (Object item : items) {
-            if (!(item instanceof KitItem)) {
+            if (item != null && !(item instanceof KitItem)) {
                 return false;
             }
         }

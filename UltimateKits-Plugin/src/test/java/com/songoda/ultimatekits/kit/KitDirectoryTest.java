@@ -12,6 +12,7 @@ import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Handler;
@@ -114,6 +115,21 @@ class KitDirectoryTest {
         assertThat(logged).containsExactly(
                 "Skipping kit file 'broken.yml': its rewards could not be read. The file was left untouched.");
         assertThat(Files.readAllBytes(kits.resolve("broken.yml"))).isEqualTo(before);
+    }
+
+    /**
+     * A kit created and left empty is written with a bare {@code Items:} key, which VInject maps
+     * back to a list holding one null. Dropping it is what keeps the kit alive across a restart.
+     */
+    @Test
+    void aKitWhoseItemsKeyWasEmptyLoadsWithoutRewards() {
+        entry("empty_items", Arrays.asList((Object) null), true);
+
+        List<KitDefinition> loaded = directory.load();
+
+        assertThat(loaded).extracting(KitDefinition::key).containsExactly("empty_items");
+        assertThat(loaded.get(0).items()).isEmpty();
+        assertThat(logged).containsExactly("Kit 'empty_items' was loaded without any rewards.");
     }
 
     @Test

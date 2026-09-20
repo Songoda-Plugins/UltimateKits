@@ -1,7 +1,5 @@
 package com.songoda.ultimatekits.persistence;
 
-import net.vortexdevelopment.vinject.annotation.component.Component;
-
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -20,7 +18,6 @@ import java.util.logging.Logger;
  * failed write is logged and does not stop the work queued behind it; the in-memory state stays
  * authoritative for the session.
  */
-@Component
 public final class WriteQueue {
 
     static final String THREAD_NAME = "UltimateKits-write-queue";

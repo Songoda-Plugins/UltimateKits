@@ -79,8 +79,25 @@ public final class KitEntry {
         }
         kit.setAnimation(animation == null ? KitAnimation.NONE : animation);
         kit.setOrder(order);
-        kit.setItems(items == null ? List.of() : items);
+        kit.setItems(presentItems());
         return kit;
+    }
+
+    /**
+     * Skips the nulls VInject produces for the bare {@code Items:} key of a kit without rewards.
+     * Every other element is a reward by then: {@code KitDirectory} rejected the file otherwise.
+     */
+    private List<KitItem> presentItems() {
+        if (items == null) {
+            return List.of();
+        }
+        List<KitItem> present = new ArrayList<>(items.size());
+        for (KitItem item : items) {
+            if (item != null) {
+                present.add(item);
+            }
+        }
+        return present;
     }
 
     public void apply(KitDefinition kit) {

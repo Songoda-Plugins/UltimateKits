@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -67,6 +68,14 @@ public final class KitManagerImpl implements KitManager {
 
     @Override
     public Kit createKit(String key) {
+        return createKit(key, kit -> {
+        });
+    }
+
+    /**
+     * Fills the new kit before it reaches storage, so a kit created with content is written once.
+     */
+    public Kit createKit(String key, Consumer<KitDefinition> content) {
         if (!KitNames.isValidKey(key)) {
             throw new KitCreationException(KitCreationException.Reason.INVALID_KEY, key);
         }
@@ -78,6 +87,7 @@ public final class KitManagerImpl implements KitManager {
         }
         KitDefinition kit = new KitDefinition(key);
         kit.setOrder(nextOrder());
+        content.accept(kit);
         kits.put(key, kit);
         save(kit);
         return kit;
