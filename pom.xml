@@ -24,6 +24,7 @@
         <vinject.version>2.0.0-SNAPSHOT</vinject.version>
         <maven.yaml.transformer.version>1.0.4</maven.yaml.transformer.version>
         <bukkit.api.version>1.21.11-R0.1-SNAPSHOT</bukkit.api.version>
+        <vault.api.version>1.7.1</vault.api.version>
         <mockitoAgentPath>${org.mockito:mockito-core:jar}</mockitoAgentPath>
     </properties>
 
@@ -52,6 +53,10 @@
         <repository>
             <id>placeholderapi</id>
             <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
+        </repository>
+        <repository>
+            <id>jitpack</id>
+            <url>https://jitpack.io</url>
         </repository>
     </repositories>
 
@@ -98,6 +103,18 @@
                 <artifactId>paper-api</artifactId>
                 <version>${bukkit.api.version}</version>
                 <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.github.MilkBowl</groupId>
+                <artifactId>VaultAPI</artifactId>
+                <version>${vault.api.version}</version>
+                <scope>provided</scope>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.bukkit</groupId>
+                        <artifactId>bukkit</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.jetbrains</groupId>
