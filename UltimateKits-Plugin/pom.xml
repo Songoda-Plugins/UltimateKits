@@ -137,5 +137,11 @@
             <version>2.11.6</version>
             <scope>provided</scope>
         </dependency>
+
+        <dependency>
+            <groupId>org.mockbukkit.mockbukkit</groupId>
+            <artifactId>mockbukkit-v1.21</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

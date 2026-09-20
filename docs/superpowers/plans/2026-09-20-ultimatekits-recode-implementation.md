@@ -126,11 +126,11 @@ Tests:
   that `server.addPlayer()` returns a player whose inventory is empty. Proves MockBukkit boots on
   this classpath.
 
-- [ ] **Step 1: Apply the pom changes**
-- [ ] **Step 2: Add both smoke tests**
-- [ ] **Step 3: Run `mvn -B verify`; expect both tests to pass and JaCoCo reports to exist**
-- [ ] **Step 4: Run `mvn -B -q package -DskipTests` and confirm the shaded jar still builds**
-- [ ] **Step 5: Commit** – `build: set up JUnit 5, Mockito, MockBukkit and JaCoCo; compile against Paper 1.21.11`
+- [x] **Step 1: Apply the pom changes**
+- [x] **Step 2: Add both smoke tests**
+- [x] **Step 3: Run `mvn -B verify`; expect both tests to pass and JaCoCo reports to exist**
+- [x] **Step 4: Run `mvn -B -q package -DskipTests` and confirm the shaded jar still builds**
+- [x] **Step 5: Commit** – `build: set up JUnit 5, Mockito, MockBukkit and JaCoCo; compile against Paper 1.21.11`
   (explain in the body: 1.21.11 matches SongodaCore and MockBukkit 4.x; 1.18 runtime support is
   kept via api-version).
 
