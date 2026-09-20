@@ -290,11 +290,11 @@ Tests (plain JUnit, no MockBukkit in this module):
 - `UltimateKitsProviderTest`: `get()` throws before `register`; `isAvailable()` flips;
   `unregister` clears.
 
-- [ ] **Step 1: Write the three tests**
-- [ ] **Step 2: Write the API types**
-- [ ] **Step 3: `mvn -B verify` green; `mvn -B javadoc:javadoc -pl UltimateKits-API` has no errors**
-- [ ] **Step 4: Review gate**
-- [ ] **Step 5: Commit** – `feat(api): define the public UltimateKits API contracts`
+- [x] **Step 1: Write the three tests**
+- [x] **Step 2: Write the API types**
+- [x] **Step 3: `mvn -B verify` green; `mvn -B javadoc:javadoc -pl UltimateKits-API` has no errors**
+- [x] **Step 4: Review gate**
+- [x] **Step 5: Commit** – `feat(api): define the public UltimateKits API contracts`
 
 ---
 
