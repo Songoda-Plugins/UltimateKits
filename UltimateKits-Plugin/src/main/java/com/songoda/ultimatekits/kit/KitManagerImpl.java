@@ -7,6 +7,7 @@ import com.songoda.ultimatekits.api.kit.KitCategory;
 import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.category.CategoryManager;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
+import net.vortexdevelopment.vinject.annotation.component.Component;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -15,16 +16,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+@Component
 public final class KitManagerImpl implements KitManager {
 
     private static final String PREVIEW_PERMISSION = "ultimatekits.preview.";
+    private static final Logger LOGGER = Logger.getLogger(KitManagerImpl.class.getName());
 
     private final KitDirectory directory;
     private final CategoryManager categories;
     private final KitBlockManager blocks;
     private final GeneralSettingsView settings;
     private final Map<String, KitDefinition> kits = new LinkedHashMap<>();
+    private final List<KitDeletionListener> deletionListeners = new CopyOnWriteArrayList<>();
 
     public KitManagerImpl(KitDirectory directory, CategoryManager categories, KitBlockManager blocks,
                           GeneralSettingsView settings) {
@@ -76,6 +83,10 @@ public final class KitManagerImpl implements KitManager {
         return kit;
     }
 
+    public void addDeletionListener(KitDeletionListener listener) {
+        deletionListeners.add(listener);
+    }
+
     @Override
     public boolean deleteKit(String key) {
         if (kits.remove(key) == null) {
@@ -85,6 +96,13 @@ public final class KitManagerImpl implements KitManager {
             blocks.unbind(block.position());
         }
         directory.delete(key);
+        for (KitDeletionListener listener : deletionListeners) {
+            try {
+                listener.onKitDeleted(key);
+            } catch (RuntimeException e) {
+                LOGGER.log(Level.WARNING, e, () -> "A kit deletion listener threw for kit " + key);
+            }
+        }
         return true;
     }
 

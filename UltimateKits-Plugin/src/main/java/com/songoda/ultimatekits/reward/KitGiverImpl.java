@@ -157,10 +157,19 @@ public final class KitGiverImpl implements KitGiver {
         if (price.isPresent() && !economy.withdraw(request.player(), price.get())) {
             return new GiveResult.Refused(withdrawalRefusal());
         }
-        recorder.record(request.player().getUniqueId(), request.kit(), Instant.now());
+        recordClaim(request);
         handOut(request, rewards, price);
         pluginManager.callEvent(new KitGivenEvent(request.player(), request.kit(), request.source(), rewards));
         return new GiveResult.Given(rewards);
+    }
+
+    // A kit without a delay has nothing to remember: a row per player per free kit would be read
+    // back on every join and never answer a question.
+    private void recordClaim(GiveRequest request) {
+        if (request.kit().delaySeconds() == 0) {
+            return;
+        }
+        recorder.record(request.player().getUniqueId(), request.kit(), Instant.now());
     }
 
     private static Optional<BigDecimal> priceToPay(GiveRequest request) {
@@ -181,7 +190,7 @@ public final class KitGiverImpl implements KitGiver {
 
     private void deliverNow(GiveRequest request, List<KitItem> rewards, Optional<BigDecimal> price) {
         try {
-            deliverer.deliver(request.player(), request.kit(), rewards);
+            deliverer.deliver(request.player(), request.kit().key(), rewards);
         } catch (RuntimeException e) {
             price.ifPresent(amount -> refund(request, amount));
             throw e;

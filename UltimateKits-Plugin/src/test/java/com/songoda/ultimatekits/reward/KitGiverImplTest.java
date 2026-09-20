@@ -176,6 +176,8 @@ class KitGiverImplTest {
 
     @Test
     void recordsCooldownOnlyAfterChecksPass() {
+        kit.setDelaySeconds(60);
+
         GiveResult result = giver.give(GiveRequest.claim(player, kit));
 
         assertThat(result).isEqualTo(new GiveResult.Given(List.of(reward)));
@@ -183,12 +185,29 @@ class KitGiverImplTest {
         InOrder order = inOrder(pluginManager, recorder, deliverer);
         order.verify(pluginManager).callEvent(any(KitPreGiveEvent.class));
         order.verify(recorder).record(eq(PLAYER_ID), eq(kit), any(Instant.class));
-        order.verify(deliverer).deliver(player, kit, List.of(reward));
+        order.verify(deliverer).deliver(player, "tools", List.of(reward));
         order.verify(pluginManager).callEvent(any(KitGivenEvent.class));
     }
 
     @Test
+    void aKitWithoutADelayRecordsNoCooldown() {
+        giver.give(GiveRequest.claim(player, kit));
+
+        verify(recorder, never()).record(any(), any(), any());
+    }
+
+    @Test
+    void aSingleUseKitIsRecordedEvenThoughItHasNoDelay() {
+        kit.setDelaySeconds(-1);
+
+        giver.give(GiveRequest.claim(player, kit));
+
+        verify(recorder).record(eq(PLAYER_ID), eq(kit), any(Instant.class));
+    }
+
+    @Test
     void withdrawsBeforeDeliveringAndRefundsWhenDeliveryFails() {
+        kit.setDelaySeconds(60);
         kit.setPrice(BigDecimal.TEN);
         when(economy.isAvailable()).thenReturn(true);
         when(economy.balance(player)).thenReturn(BigDecimal.valueOf(100));
@@ -201,7 +220,7 @@ class KitGiverImplTest {
         InOrder order = inOrder(economy, recorder, deliverer);
         order.verify(economy).withdraw(player, BigDecimal.TEN);
         order.verify(recorder).record(eq(PLAYER_ID), eq(kit), any(Instant.class));
-        order.verify(deliverer).deliver(player, kit, List.of(reward));
+        order.verify(deliverer).deliver(player, "tools", List.of(reward));
         order.verify(economy).deposit(player, BigDecimal.TEN);
         verify(pluginManager, never()).callEvent(any(KitGivenEvent.class));
     }
@@ -329,7 +348,7 @@ class KitGiverImplTest {
 
         assertThat(giver.give(GiveRequest.forced(player, kit, GiveSource.COMMAND)))
                 .isEqualTo(new GiveResult.Given(List.of(reward)));
-        verify(deliverer).deliver(player, kit, List.of(reward));
+        verify(deliverer).deliver(player, "tools", List.of(reward));
     }
 
     @Test

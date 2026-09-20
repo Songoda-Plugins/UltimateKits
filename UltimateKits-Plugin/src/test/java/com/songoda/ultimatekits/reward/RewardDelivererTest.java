@@ -2,11 +2,9 @@ package com.songoda.ultimatekits.reward;
 
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
-import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
 import com.songoda.ultimatekits.economy.Economy;
-import com.songoda.ultimatekits.kit.KitDefinition;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -42,7 +40,7 @@ class RewardDelivererTest {
 
     private final Economy economy = mock(Economy.class);
     private final GeneralSettingsView settings = mock(GeneralSettingsView.class);
-    private final Kit kit = new KitDefinition("tools");
+    private static final String KIT_KEY = "tools";
 
     private final List<LogRecord> logged = new ArrayList<>();
 
@@ -73,7 +71,7 @@ class RewardDelivererTest {
         meta.setLore(List.of("Belongs to <PLAYER>", "Signed {PLAYER}"));
         stone.setItemMeta(meta);
 
-        deliverer.deliver(player, kit, List.of(Rewards.item(stone)));
+        deliverer.deliver(player, KIT_KEY, List.of(Rewards.item(stone)));
 
         ItemMeta delivered = player.getInventory().getItem(0).getItemMeta();
         assertThat(delivered.getDisplayName()).isEqualTo("Gift for Steve");
@@ -87,7 +85,7 @@ class RewardDelivererTest {
         meta.setDisplayName("Gift for {player}");
         stone.setItemMeta(meta);
 
-        deliverer.deliver(player, kit, List.of(Rewards.item(stone)));
+        deliverer.deliver(player, KIT_KEY, List.of(Rewards.item(stone)));
 
         assertThat(stone.getItemMeta().getDisplayName()).isEqualTo("Gift for {player}");
     }
@@ -96,7 +94,7 @@ class RewardDelivererTest {
     void overflowIsDroppedAtThePlayersFeet() {
         fillInventory();
 
-        deliverer.deliver(player, kit, List.of(Rewards.item(new ItemStack(Material.DIAMOND))));
+        deliverer.deliver(player, KIT_KEY, List.of(Rewards.item(new ItemStack(Material.DIAMOND))));
 
         List<Item> dropped = player.getWorld().getEntities().stream()
                 .filter(Item.class::isInstance)
@@ -110,7 +108,7 @@ class RewardDelivererTest {
     void armourIsEquippedWhenAutoEquipIsEnabled() {
         when(settings.autoEquipArmor()).thenReturn(true);
 
-        deliverer.deliver(player, kit, List.of(Rewards.item(new ItemStack(Material.DIAMOND_HELMET))));
+        deliverer.deliver(player, KIT_KEY, List.of(Rewards.item(new ItemStack(Material.DIAMOND_HELMET))));
 
         assertThat(player.getInventory().getHelmet()).isNotNull();
         assertThat(player.getInventory().getItem(0)).isNull();
@@ -120,7 +118,7 @@ class RewardDelivererTest {
     void armourGoesIntoTheInventoryWhenAutoEquipIsDisabled() {
         when(settings.autoEquipArmor()).thenReturn(false);
 
-        deliverer.deliver(player, kit, List.of(Rewards.item(new ItemStack(Material.DIAMOND_HELMET))));
+        deliverer.deliver(player, KIT_KEY, List.of(Rewards.item(new ItemStack(Material.DIAMOND_HELMET))));
 
         assertThat(player.getInventory().getHelmet()).isNull();
         assertThat(player.getInventory().getItem(0)).isNotNull();
@@ -131,7 +129,7 @@ class RewardDelivererTest {
         when(economy.deposit(player, BigDecimal.valueOf(250.0))).thenReturn(true);
         when(economy.format(BigDecimal.valueOf(250.0))).thenReturn("$250");
 
-        deliverer.deliver(player, kit, List.of(Rewards.money(250.0)));
+        deliverer.deliver(player, KIT_KEY, List.of(Rewards.money(250.0)));
 
         verify(economy).deposit(player, BigDecimal.valueOf(250.0));
         lang.verify(() -> Lang.send(eq(player), eq("General.Money Received"), any(MiniMessagePlaceholder[].class)));
@@ -141,7 +139,7 @@ class RewardDelivererTest {
     void aRefusedDepositIsLoggedWithTheKitKeyAndTheAmountInsteadOfAnnounced() {
         when(economy.deposit(any(), any())).thenReturn(false);
 
-        deliverer.deliver(player, kit, List.of(Rewards.money(250.0)));
+        deliverer.deliver(player, KIT_KEY, List.of(Rewards.money(250.0)));
 
         lang.verifyNoInteractions();
         assertThat(loggedMessages()).anySatisfy(message ->
@@ -154,7 +152,7 @@ class RewardDelivererTest {
         when(economy.format(any())).thenReturn("$10");
 
         List<KitItem> rewards = List.of(Rewards.command("no_such_command {player}"), Rewards.money(10.0));
-        deliverer.deliver(player, kit, rewards);
+        deliverer.deliver(player, KIT_KEY, rewards);
 
         verify(economy).deposit(player, BigDecimal.valueOf(10.0));
         assertThat(loggedMessages()).anySatisfy(message ->
@@ -166,7 +164,7 @@ class RewardDelivererTest {
         RecordingCommand command = new RecordingCommand();
         server.getCommandMap().register("uk", command);
 
-        deliverer.deliver(player, kit, List.of(Rewards.command("reward {player} <PLAYER> {PLAYER}")));
+        deliverer.deliver(player, KIT_KEY, List.of(Rewards.command("reward {player} <PLAYER> {PLAYER}")));
 
         assertThat(command.arguments).containsExactly("Steve", "Steve", "Steve");
     }

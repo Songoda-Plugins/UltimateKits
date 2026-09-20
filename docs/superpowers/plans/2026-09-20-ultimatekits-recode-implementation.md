@@ -586,10 +586,10 @@ Tests:
 - [x] **Step 1: Write `lang.yml` and the config classes; `SettingsDefaultsTest`**
 - [x] **Step 2: Kits: serializer + codec seam + directory + manager + order; tests**
 - [x] **Step 3: Categories, keys, crates configs; tests**
-- [ ] **Step 4: Entities, repositories, cooldown/block/pending managers; tests**
-- [ ] **Step 5: `mvn -B verify` green**
-- [ ] **Step 6: Review gate (focus: §5, §6.3, §6.7, §6.8; YAML friendliness of `kits/<key>.yml`)**
-- [ ] **Step 7: Commit** (two commits allowed: `feat: add configuration, language file and kit storage` and `feat: persist kit blocks, cooldowns and pending rewards in the database`)
+- [x] **Step 4: Entities, repositories, cooldown/block/pending managers; tests**
+- [x] **Step 5: `mvn -B verify` green**
+- [x] **Step 6: Review gate (focus: §5, §6.3, §6.7, §6.8; YAML friendliness of `kits/<key>.yml`)**
+- [x] **Step 7: Commit** (two commits allowed: `feat: add configuration, language file and kit storage` and `feat: persist kit blocks, cooldowns and pending rewards in the database`)
 
 ---
 

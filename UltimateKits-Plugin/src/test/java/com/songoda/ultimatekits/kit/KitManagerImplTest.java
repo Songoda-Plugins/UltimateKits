@@ -202,6 +202,41 @@ class KitManagerImplTest {
     }
 
     @Test
+    void deletingAKitTellsItsListenersSoRecordsKeyedByItsKeyCanGo() {
+        stored.add(kit("tools", 0));
+        KitManagerImpl manager = manager();
+        List<String> deleted = new ArrayList<>();
+        manager.addDeletionListener(deleted::add);
+
+        manager.deleteKit("tools");
+
+        assertThat(deleted).containsExactly("tools");
+    }
+
+    @Test
+    void aDeletionListenerThatThrowsDoesNotStopTheDelete() {
+        stored.add(kit("tools", 0));
+        KitManagerImpl manager = manager();
+        manager.addDeletionListener(key -> {
+            throw new IllegalStateException("boom");
+        });
+
+        assertThat(manager.deleteKit("tools")).isTrue();
+        verify(directory).delete("tools");
+    }
+
+    @Test
+    void deletingAnUnknownKitTellsNoListener() {
+        KitManagerImpl manager = manager();
+        List<String> deleted = new ArrayList<>();
+        manager.addDeletionListener(deleted::add);
+
+        manager.deleteKit("nope");
+
+        assertThat(deleted).isEmpty();
+    }
+
+    @Test
     void deletingAnUnknownKitTouchesNothing() {
         KitManagerImpl manager = manager();
 

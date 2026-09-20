@@ -2,7 +2,6 @@ package com.songoda.ultimatekits.reward;
 
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
-import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
 import com.songoda.ultimatekits.economy.Economy;
@@ -30,14 +29,14 @@ public final class RewardDeliverer {
         this.logger = logger;
     }
 
-    public void deliver(Player player, Kit kit, List<KitItem> rewards) {
+    public void deliver(Player player, String kitKey, List<KitItem> rewards) {
         for (KitItem reward : rewards) {
             if (reward instanceof KitItem.ItemReward item) {
                 giveItem(player, item);
             } else if (reward instanceof KitItem.CommandReward command) {
-                runCommand(player, kit, command);
+                runCommand(player, kitKey, command);
             } else if (reward instanceof KitItem.MoneyReward money) {
-                giveMoney(player, kit, money);
+                giveMoney(player, kitKey, money);
             }
         }
     }
@@ -53,20 +52,20 @@ public final class RewardDeliverer {
         }
     }
 
-    private void runCommand(Player player, Kit kit, KitItem.CommandReward reward) {
+    private void runCommand(Player player, String kitKey, KitItem.CommandReward reward) {
         String command = replacePlaceholders(reward.command(), player);
         try {
             if (!Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)) {
-                logger.warning(() -> "Kit " + kit.key() + ": reward command failed: " + command);
+                logger.warning(() -> "Kit " + kitKey + ": reward command failed: " + command);
             }
         } catch (RuntimeException e) {
-            logger.log(Level.WARNING, e, () -> "Kit " + kit.key() + ": reward command failed: " + command);
+            logger.log(Level.WARNING, e, () -> "Kit " + kitKey + ": reward command failed: " + command);
         }
     }
 
-    private void giveMoney(Player player, Kit kit, KitItem.MoneyReward reward) {
+    private void giveMoney(Player player, String kitKey, KitItem.MoneyReward reward) {
         if (!economy.deposit(player, reward.amount())) {
-            logger.warning(() -> "Kit " + kit.key() + ": money reward of " + reward.amount().toPlainString()
+            logger.warning(() -> "Kit " + kitKey + ": money reward of " + reward.amount().toPlainString()
                     + " was not paid out to " + player.getName() + "; the economy refused the deposit");
             return;
         }
