@@ -2,6 +2,9 @@ package com.songoda.ultimatekits.gui;
 
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.ultimatekits.api.block.BlockPosition;
+import com.songoda.ultimatekits.api.block.DecorFlags;
+import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.give.GiveRequest;
 import com.songoda.ultimatekits.api.give.GiveResult;
@@ -11,8 +14,11 @@ import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitCategory;
 import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.command.Permissions;
+import com.songoda.ultimatekits.block.KitBlockManagerImpl;
 import com.songoda.ultimatekits.config.Settings;
 import com.songoda.ultimatekits.economy.Economy;
+import com.songoda.ultimatekits.gui.admin.BlockEditorGui;
+import com.songoda.ultimatekits.gui.admin.DecorOptionsGui;
 import com.songoda.ultimatekits.gui.player.CategorySelectorGui;
 import com.songoda.ultimatekits.gui.player.ConfirmBuyGui;
 import com.songoda.ultimatekits.gui.player.KitSelectorGui;
@@ -29,7 +35,10 @@ import org.jetbrains.annotations.Nullable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 /**
  * Opens the player menus, and the only way another package does so. Everything a menu shows is
@@ -40,6 +49,7 @@ import java.util.function.Consumer;
 public final class Menus {
 
     private final KitManager kits;
+    private final KitBlockManagerImpl blocks;
     private final KitGiver giver;
     private final GiveMessages giveMessages;
     private final Economy economy;
@@ -51,10 +61,13 @@ public final class Menus {
     private final CategorySelectorGui categoryGui;
     private final PreviewGui previewGui;
     private final ConfirmBuyGui confirmGui;
+    private final BlockEditorGui blockEditorGui;
+    private final DecorOptionsGui decorOptionsGui;
 
-    public Menus(MenuContext context, KitManager kits, KitGiver giver, GiveMessages giveMessages,
-                 CooldownManager cooldowns, Economy economy, Settings settings) {
+    public Menus(MenuContext context, KitManager kits, KitBlockManagerImpl blocks, KitGiver giver,
+                 GiveMessages giveMessages, CooldownManager cooldowns, Economy economy, Settings settings) {
         this.kits = kits;
+        this.blocks = blocks;
         this.giver = giver;
         this.giveMessages = giveMessages;
         this.economy = economy;
@@ -66,6 +79,52 @@ public final class Menus {
         this.categoryGui = new CategorySelectorGui(context);
         this.previewGui = new PreviewGui(context);
         this.confirmGui = new ConfirmBuyGui(context);
+        this.blockEditorGui = new BlockEditorGui(context);
+        this.decorOptionsGui = new DecorOptionsGui(context);
+    }
+
+    /**
+     * The block and its kit are read again on every open, so cycling the type or flipping a
+     * decoration shows the new state rather than the one the menu was built with.
+     */
+    public void openBlockEditor(Player player, BlockPosition position) {
+        onBlock(player, position, (block, kit) -> blockEditorGui.open(player, block, kit,
+                viewer -> cycleType(viewer, position),
+                viewer -> openDecorOptions(viewer, position)));
+    }
+
+    public void openDecorOptions(Player player, BlockPosition position) {
+        onBlock(player, position, (block, kit) -> decorOptionsGui.open(player, block, kit,
+                viewer -> openBlockEditor(viewer, position),
+                viewer -> toggleDecor(viewer, position, flags -> new DecorFlags(!flags.hologram(),
+                        flags.particles(), flags.displayItems(), flags.displayItemOverride())),
+                viewer -> toggleDecor(viewer, position, flags -> new DecorFlags(flags.hologram(),
+                        !flags.particles(), flags.displayItems(), flags.displayItemOverride())),
+                viewer -> toggleDecor(viewer, position, flags -> new DecorFlags(flags.hologram(),
+                        flags.particles(), !flags.displayItems(), flags.displayItemOverride())),
+                viewer -> toggleDecor(viewer, position, flags -> new DecorFlags(flags.hologram(),
+                        flags.particles(), flags.displayItems(), !flags.displayItemOverride()))));
+    }
+
+    private void cycleType(Player player, BlockPosition position) {
+        blocks.getBlock(position).ifPresent(block -> blocks.setType(position, block.type().next()));
+        openBlockEditor(player, position);
+    }
+
+    private void toggleDecor(Player player, BlockPosition position, UnaryOperator<DecorFlags> change) {
+        blocks.getBlock(position).ifPresent(block -> blocks.setDecor(position, change.apply(block.decor())));
+        openDecorOptions(player, position);
+    }
+
+    private void onBlock(Player player, BlockPosition position, BiConsumer<KitBlock, Kit> open) {
+        Optional<KitBlock> block = blocks.getBlock(position);
+        Optional<Kit> kit = block.flatMap(bound -> kits.getKit(bound.kitKey()));
+        if (block.isEmpty() || kit.isEmpty()) {
+            player.closeInventory();
+            Lang.send(player, "Commands.Not A Kit Block");
+            return;
+        }
+        open.accept(block.get(), kit.get());
     }
 
     public void openKits(Player player) {
@@ -105,6 +164,10 @@ public final class Menus {
     public void openPreview(Player player, Kit kit, @Nullable Consumer<Player> back) {
         Lang.send(player, "General.Previewing Kit", new MiniMessagePlaceholder("kit", kit.displayName()));
         previewGui.open(player, kit, previewModel.previewItems(kit, player), back, buyOption(player, kit, back));
+    }
+
+    public void openBuy(Player player, Kit kit) {
+        buy(player, kit, null);
     }
 
     public void openConfirmBuy(Player player, Kit kit, @Nullable Consumer<Player> back) {

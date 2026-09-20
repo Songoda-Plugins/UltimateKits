@@ -818,12 +818,12 @@ Tests:
 - `DisplayItemDecorTest` (MockBukkit): `showIsIdempotent` (one entity after two `show` calls),
   `staleEntitiesFromPreviousSessionAreRemovedOnShow`, `hideRemovesEntity`.
 
-- [ ] **Step 1: Interaction decision table + hologram lines (pure) with tests**
-- [ ] **Step 2: Decor implementations + lifecycle + world listener with tests**
-- [ ] **Step 3: Block listener, block editor and decor GUIs, `/kitadmin edit`**
-- [ ] **Step 4: `mvn -B verify` green; server smoke test: `/kitadmin set tools` on a block, hologram and floating item appear, restart shows exactly one floating item, block break unbinds**
-- [ ] **Step 5: Review gate (focus: §6.3, §6.4, §6.8, thread safety of chunk events)**
-- [ ] **Step 6: Commit** – `feat: bind kits to blocks with holograms, display items and particles`
+- [x] **Step 1: Interaction decision table + hologram lines (pure) with tests**
+- [x] **Step 2: Decor implementations + lifecycle + world listener with tests**
+- [x] **Step 3: Block listener, block editor and decor GUIs, `/kitadmin edit`**
+- [x] **Step 4: `mvn -B verify` green; server smoke test: `/kitadmin set tools` on a block, hologram and floating item appear, restart shows exactly one floating item, block break unbinds**
+- [x] **Step 5: Review gate (focus: §6.3, §6.4, §6.8, thread safety of chunk events)**
+- [x] **Step 6: Commit** – `feat: bind kits to blocks with holograms, display items and particles`
 
 ---
 

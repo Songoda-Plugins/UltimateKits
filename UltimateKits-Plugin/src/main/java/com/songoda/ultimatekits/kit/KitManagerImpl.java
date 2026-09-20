@@ -33,6 +33,7 @@ public final class KitManagerImpl implements KitManager {
     private final GeneralSettingsView settings;
     private final Map<String, KitDefinition> kits = new LinkedHashMap<>();
     private final List<KitDeletionListener> deletionListeners = new CopyOnWriteArrayList<>();
+    private final List<KitChangeListener> changeListeners = new CopyOnWriteArrayList<>();
 
     public KitManagerImpl(KitDirectory directory, CategoryManager categories, KitBlockManager blocks,
                           GeneralSettingsView settings) {
@@ -97,6 +98,10 @@ public final class KitManagerImpl implements KitManager {
         deletionListeners.add(listener);
     }
 
+    public void addListener(KitChangeListener listener) {
+        changeListeners.add(listener);
+    }
+
     @Override
     public boolean deleteKit(String key) {
         if (kits.remove(key) == null) {
@@ -148,6 +153,13 @@ public final class KitManagerImpl implements KitManager {
 
     public void save(KitDefinition kit) {
         directory.save(kit);
+        for (KitChangeListener listener : changeListeners) {
+            try {
+                listener.onKitChanged(kit.key());
+            } catch (RuntimeException e) {
+                LOGGER.log(Level.WARNING, e, () -> "A kit change listener threw for kit " + kit.key());
+            }
+        }
     }
 
     public void moveLeft(String key) {

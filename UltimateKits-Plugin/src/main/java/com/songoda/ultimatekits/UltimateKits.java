@@ -5,6 +5,16 @@ import com.songoda.ultimatekits.api.UltimateKitsApi;
 import com.songoda.ultimatekits.api.UltimateKitsApiImpl;
 import com.songoda.ultimatekits.api.UltimateKitsProvider;
 import com.songoda.ultimatekits.block.KitBlockManagerImpl;
+import com.songoda.ultimatekits.block.decor.Decor;
+import com.songoda.ultimatekits.block.decor.DecorLifecycle;
+import com.songoda.ultimatekits.block.decor.DisplayItemDecor;
+import com.songoda.ultimatekits.block.decor.DisplayItemTag;
+import com.songoda.ultimatekits.block.decor.HologramDecor;
+import com.songoda.ultimatekits.block.decor.ParticleDecor;
+import com.songoda.ultimatekits.block.decor.WorldListener;
+import com.songoda.ultimatekits.config.Settings;
+import com.songoda.ultimatekits.economy.Economy;
+import com.songoda.ultimatekits.gui.MenuContext;
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.persistence.WriteQueue;
@@ -50,6 +60,16 @@ public final class UltimateKits extends SongodaPlugin {
     private PendingRewardsImpl pendingRewards;
     @Inject
     private WriteQueue writeQueue;
+    @Inject
+    private Settings settings;
+    @Inject
+    private Economy economy;
+    @Inject
+    private MenuContext menuContext;
+    @Inject
+    private DisplayItemTag displayItemTag;
+
+    private DecorLifecycle decor;
 
     @Override
     protected void verifyLicense() {
@@ -68,11 +88,30 @@ public final class UltimateKits extends SongodaPlugin {
 
     @Override
     protected void onPluginEnable() {
+        startDecorations();
         loadKitBlocks();
+        decor.start();
         kitManager.addDeletionListener(cooldowns::forgetKit);
         new ImportRunner(List.of(new DefaultKits(kitManager)), getLogger()).runAll();
         UltimateKitsProvider.register(api);
         getServer().getServicesManager().register(UltimateKitsApi.class, api, this, ServicePriority.Normal);
+    }
+
+    /**
+     * Built here rather than in the container because the decorations read the managers the
+     * container is still assembling. Registered before the blocks are read so the listener sees
+     * every stored block arrive (task 3b obligation 10), which is also what decorates them at
+     * startup - there is no second pass.
+     */
+    private void startDecorations() {
+        decor = new DecorLifecycle(kitBlocks, List.<Decor>of(
+                new HologramDecor(kitManager, settings, menuContext.texts(), economy),
+                new DisplayItemDecor(this, kitManager, displayItemTag),
+                new ParticleDecor(this, settings)));
+        kitBlocks.addListener(decor);
+        kitManager.addListener(decor::onKitChanged);
+        registerReloadHook(decor);
+        getServer().getPluginManager().registerEvents(new WorldListener(decor), this);
     }
 
     /**
@@ -94,6 +133,9 @@ public final class UltimateKits extends SongodaPlugin {
      */
     @Override
     protected void onPluginDisable() {
+        if (decor != null) {
+            decor.shutdown();
+        }
         for (Player player : Bukkit.getOnlinePlayers()) {
             pendingRewards.deliverAll(player);
         }

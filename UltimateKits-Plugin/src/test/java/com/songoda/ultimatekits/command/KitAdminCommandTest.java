@@ -9,6 +9,7 @@ import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.block.KitBlockManagerImpl;
 import com.songoda.ultimatekits.category.CategoryManager;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
+import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.kit.KitDefinition;
 import com.songoda.ultimatekits.kit.KitDirectory;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
@@ -45,6 +46,7 @@ class KitAdminCommandTest {
     private final UltimateKits plugin = mock(UltimateKits.class);
     private final KitBlockManagerImpl kitBlocks = mock(KitBlockManagerImpl.class);
     private final KitDirectory directory = mock(KitDirectory.class);
+    private final Menus menus = mock(Menus.class);
     private final List<KitDefinition> stored = new ArrayList<>();
 
     private KitManagerImpl kits;
@@ -61,7 +63,7 @@ class KitAdminCommandTest {
         KitBlockManager blocks = mock(KitBlockManager.class);
         when(blocks.getBlocks(anyString())).thenReturn(List.of());
         kits = new KitManagerImpl(directory, categories, blocks, mock(GeneralSettingsView.class));
-        command = new KitAdminCommand(plugin, kits, kitBlocks);
+        command = new KitAdminCommand(plugin, kits, kitBlocks, menus);
     }
 
     @AfterEach
@@ -78,12 +80,14 @@ class KitAdminCommandTest {
         command.reload(sender);
         command.createKit(sender, "tools");
         command.set(sender, kit("tools"));
+        command.edit(sender);
         command.remove(sender);
 
         verify(plugin, never()).runReloadHooks();
         verifyNoInteractions(kitBlocks);
+        verifyNoInteractions(menus);
         assertThat(kits.getKits()).isEmpty();
-        lang.verify(() -> Lang.send(sender, "Commands.No Permission"), org.mockito.Mockito.times(5));
+        lang.verify(() -> Lang.send(sender, "Commands.No Permission"), org.mockito.Mockito.times(6));
     }
 
     @Test
@@ -114,7 +118,7 @@ class KitAdminCommandTest {
         kits = new KitManagerImpl(directory, mock(CategoryManager.class), mock(KitBlockManager.class),
                 mock(GeneralSettingsView.class));
         when(directory.exists("blocked")).thenReturn(true);
-        command = new KitAdminCommand(plugin, kits, kitBlocks);
+        command = new KitAdminCommand(plugin, kits, kitBlocks, menus);
 
         command.createKit(admin, "not a valid !!! name");
         command.createKit(admin, "tools");
@@ -179,6 +183,27 @@ class KitAdminCommandTest {
         verify(kitBlocks).unbind(POSITION);
         lang.verify(() -> Lang.send(eq(admin), eq("Commands.Block Unbound"),
                 any(MiniMessagePlaceholder.class), any(MiniMessagePlaceholder.class)));
+    }
+
+    @Test
+    void editOpensTheBlockEditorForTheTargetedKitBlock() {
+        Player admin = adminLookingAt(block());
+        when(kitBlocks.getBlock(POSITION)).thenReturn(Optional.of(mock(KitBlock.class)));
+
+        command.edit(admin);
+
+        verify(menus).openBlockEditor(admin, POSITION);
+    }
+
+    @Test
+    void editSaysSoWhenTheTargetedBlockIsNotBound() {
+        Player admin = adminLookingAt(block());
+        when(kitBlocks.getBlock(POSITION)).thenReturn(Optional.empty());
+
+        command.edit(admin);
+
+        verifyNoInteractions(menus);
+        lang.verify(() -> Lang.send(admin, "Commands.Not A Kit Block"));
     }
 
     @Test

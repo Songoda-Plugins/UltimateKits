@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits;
 
 import com.songoda.core.vortexcore.compatibility.folia.SchedulerUtils;
+import com.songoda.ultimatekits.block.decor.DisplayItemTag;
 import com.songoda.ultimatekits.config.GeneralSettings;
 import com.songoda.ultimatekits.config.HologramSettings;
 import com.songoda.ultimatekits.config.InterfaceSettings;
@@ -49,6 +50,7 @@ public final class UltimateKitsWiring {
     private GiveMessages giveMessages;
     private Economy economy;
     private MenuContext menus;
+    private DisplayItemTag displayItemTag;
 
     @PostConstruct
     void build(UltimateKits plugin, GeneralSettings general, InterfaceSettings userInterface,
@@ -56,6 +58,7 @@ public final class UltimateKitsWiring {
                CooldownRepository cooldownRepository, PendingRewardRepository pendingRepository) {
         mainThread = runnable -> SchedulerUtils.runTask(plugin, runnable);
         Random random = new Random();
+        displayItemTag = new DisplayItemTag(plugin);
 
         writeQueue = new WriteQueue();
         settings = new Settings(general, userInterface, holograms, particles);
@@ -122,5 +125,10 @@ public final class UltimateKitsWiring {
     @Bean
     GiveMessages giveMessages() {
         return giveMessages;
+    }
+
+    @Bean
+    DisplayItemTag displayItemTag() {
+        return displayItemTag;
     }
 }

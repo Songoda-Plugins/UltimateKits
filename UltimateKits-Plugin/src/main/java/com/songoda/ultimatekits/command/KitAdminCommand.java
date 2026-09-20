@@ -15,6 +15,7 @@ import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.block.KitBlockManagerImpl;
 import com.songoda.ultimatekits.kit.KitCreationException;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
+import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.kit.KitNames;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
@@ -31,11 +32,13 @@ public final class KitAdminCommand {
     private final UltimateKits plugin;
     private final KitManagerImpl kits;
     private final KitBlockManagerImpl kitBlocks;
+    private final Menus menus;
 
-    public KitAdminCommand(UltimateKits plugin, KitManagerImpl kits, KitBlockManagerImpl kitBlocks) {
+    public KitAdminCommand(UltimateKits plugin, KitManagerImpl kits, KitBlockManagerImpl kitBlocks, Menus menus) {
         this.plugin = plugin;
         this.kits = kits;
         this.kitBlocks = kitBlocks;
+        this.menus = menus;
     }
 
     @BaseCommand
@@ -89,6 +92,17 @@ public final class KitAdminCommand {
         });
     }
 
+    /**
+     * Same entry point as sneak + right click, for the admin who is standing too far away.
+     */
+    @SubCommand("edit")
+    public void edit(@Sender CommandSender sender) {
+        if (!mayAdminister(sender)) {
+            return;
+        }
+        targetedBlock(sender).ifPresent(block -> openBlockEditor(sender, block));
+    }
+
     @SubCommand("remove")
     public void remove(@Sender CommandSender sender) {
         if (!mayAdminister(sender)) {
@@ -100,13 +114,22 @@ public final class KitAdminCommand {
     @TabComplete(command = "", argIndex = 0)
     public List<String> completeSubCommand(CommandSender sender) {
         return sender.hasPermission(Permissions.ADMIN)
-                ? List.of("reload", "createkit", "set", "remove")
+                ? List.of("reload", "createkit", "set", "edit", "remove")
                 : List.of();
     }
 
     @TabComplete(command = "set {kit}", argIndex = 1)
     public List<String> completeKit(CommandSender sender) {
         return sender.hasPermission(Permissions.ADMIN) ? Completions.kitKeys(kits.getKits()) : List.of();
+    }
+
+    private void openBlockEditor(CommandSender sender, Block block) {
+        BlockPosition position = BlockPosition.of(block);
+        if (kitBlocks.getBlock(position).isEmpty()) {
+            Lang.send(sender, "Commands.Not A Kit Block");
+            return;
+        }
+        menus.openBlockEditor((Player) sender, position);
     }
 
     private void unbind(CommandSender sender, Block block) {

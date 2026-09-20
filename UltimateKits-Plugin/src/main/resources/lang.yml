@@ -47,7 +47,7 @@ General:
 Commands:
   Kit Usage: "<prefix><gray>Use <yellow>/kit [name]<gray> to claim a kit."
   Preview Usage: "<prefix><gray>Use <yellow>/previewkit [name]<gray> to look inside a kit."
-  Kit Admin Usage: "<prefix><gray>Sub-commands: <yellow>reload<gray>, <yellow>createkit [name]<gray>, <yellow>set [name]<gray>, <yellow>remove<gray>."
+  Kit Admin Usage: "<prefix><gray>Sub-commands: <yellow>reload<gray>, <yellow>createkit [name]<gray>, <yellow>set [name]<gray>, <yellow>edit<gray>, <yellow>remove<gray>."
   Players Only: "<prefix><red>Only a player can use this command."
   No Permission: "<prefix><red>You do not have permission to do that."
   Unknown Kit: "<prefix><red>There is no kit called <yellow><kit><red>."
@@ -285,8 +285,8 @@ Hologram:
   Key: "<yellow>Left-Click with a key to open!"
   Buy: "<yellow>Left-Click to buy for <price>!"
   Link: "<yellow>Left-Click for Buy Link!"
-  Preview Free: "<gray>Click to Preview!"
-  Preview Buyable: "<gray>Right-Click to Preview!"
+  Preview Any Click: "<gray>Click to Preview!"
+  Preview Right Click: "<gray>Right-Click to Preview!"
   Display Item Name: "<dark_purple><kit>"
 
 Items:
