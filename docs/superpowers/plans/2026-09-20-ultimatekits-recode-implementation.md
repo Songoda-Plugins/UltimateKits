@@ -450,11 +450,11 @@ Tests (Mockito for collaborators, MockBukkit where an `Inventory`/`ItemStack` mu
   implementation with a mocked repository – the orchestrator decides; the interface contract is
   what matters): `deliverTwiceDeliversOnce`, `deliverAllDeliversEverythingOwedToThatPlayerOnly`.
 
-- [ ] **Step 1: Write tests for `KitNames`, `KitDefinition`, `RewardRoller`, `RewardSelector`, `InventorySpace`, `ArmorEquipper`; implement until green**
-- [ ] **Step 2: Write `RewardDelivererTest`, `KitGiverImplTest`, `PendingRewardsTest`; implement `Economy` port, `RewardDeliverer`, `KitGiverImpl`, `ImmediateRewardPresenter`, `GiveMessages`**
-- [ ] **Step 3: `mvn -B verify` green; `reward` package ≥ 85 % line coverage in the JaCoCo report**
-- [ ] **Step 4: Review gate (focus: §4.3, §4.4, §6.2, §6.6)**
-- [ ] **Step 5: Commit** – `feat: implement the kit domain and the give pipeline`
+- [x] **Step 1: Write tests for `KitNames`, `KitDefinition`, `RewardRoller`, `RewardSelector`, `InventorySpace`, `ArmorEquipper`; implement until green**
+- [x] **Step 2: Write `RewardDelivererTest`, `KitGiverImplTest`, `PendingRewardsTest`; implement `Economy` port, `RewardDeliverer`, `KitGiverImpl`, `ImmediateRewardPresenter`, `GiveMessages`**
+- [x] **Step 3: `mvn -B verify` green; `reward` package ≥ 85 % line coverage in the JaCoCo report**
+- [x] **Step 4: Review gate (focus: §4.3, §4.4, §6.2, §6.6)**
+- [x] **Step 5: Commit** – `feat: implement the kit domain and the give pipeline`
 
 ---
 
