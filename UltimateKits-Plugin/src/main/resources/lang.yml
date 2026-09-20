@@ -46,6 +46,7 @@ General:
 
 Commands:
   Kit Usage: "<prefix><gray>Use <yellow>/kit [name]<gray> to claim a kit."
+  Preview Usage: "<prefix><gray>Use <yellow>/previewkit [name]<gray> to look inside a kit."
   Kit Admin Usage: "<prefix><gray>Sub-commands: <yellow>reload<gray>, <yellow>createkit [name]<gray>, <yellow>set [name]<gray>, <yellow>remove<gray>."
   Players Only: "<prefix><red>Only a player can use this command."
   No Permission: "<prefix><red>You do not have permission to do that."

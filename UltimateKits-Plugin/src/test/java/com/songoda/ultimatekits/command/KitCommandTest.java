@@ -8,6 +8,7 @@ import com.songoda.ultimatekits.api.give.GiveSource;
 import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitManager;
+import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.kit.KitDefinition;
 import com.songoda.ultimatekits.reward.GiveMessages;
 import org.bukkit.command.CommandSender;
@@ -38,7 +39,8 @@ class KitCommandTest {
     private final KitManager kits = mock(KitManager.class);
     private final KitGiver giver = mock(KitGiver.class);
     private final GiveMessages messages = mock(GiveMessages.class);
-    private final KitCommand command = new KitCommand(kits, giver, messages);
+    private final Menus menus = mock(Menus.class);
+    private final KitCommand command = new KitCommand(kits, giver, messages, menus);
     private final Kit kit = new KitDefinition("tools");
 
     private ServerMock server;
@@ -54,6 +56,25 @@ class KitCommandTest {
     void tearDown() {
         lang.close();
         MockBukkit.unmock();
+    }
+
+    @Test
+    void theBareCommandOpensTheKitMenuForAPlayer() {
+        PlayerMock player = server.addPlayer("Ada");
+
+        command.usage(player);
+
+        verify(menus).openKits(player);
+    }
+
+    @Test
+    void theBareCommandTellsTheConsoleHowToUseIt() {
+        CommandSender console = server.getConsoleSender();
+
+        command.usage(console);
+
+        verifyNoInteractions(menus);
+        lang.verify(() -> Lang.send(console, "Commands.Kit Usage"));
     }
 
     @Test

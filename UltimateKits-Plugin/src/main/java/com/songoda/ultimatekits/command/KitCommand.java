@@ -14,6 +14,7 @@ import com.songoda.ultimatekits.api.give.GiveSource;
 import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitManager;
+import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.reward.GiveMessages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -28,15 +29,21 @@ public final class KitCommand {
     private final KitManager kits;
     private final KitGiver giver;
     private final GiveMessages messages;
+    private final Menus menus;
 
-    public KitCommand(KitManager kits, KitGiver giver, GiveMessages messages) {
+    public KitCommand(KitManager kits, KitGiver giver, GiveMessages messages, Menus menus) {
         this.kits = kits;
         this.giver = giver;
         this.messages = messages;
+        this.menus = menus;
     }
 
     @BaseCommand
     public void usage(@Sender CommandSender sender) {
+        if (sender instanceof Player player) {
+            menus.openKits(player);
+            return;
+        }
         Lang.send(sender, "Commands.Kit Usage");
     }
 

@@ -1,0 +1,166 @@
+package com.songoda.ultimatekits.gui;
+
+import com.songoda.ultimatekits.config.InterfaceSettingsView;
+import org.bukkit.Material;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.IntStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class GuiStyleTest {
+
+    private static final int MAX_ROWS = 6;
+
+    /** What the preview reserves: the exit button, and the back button when it has one. */
+    private static final int[] PREVIEW_BUTTONS = {8, 0};
+
+    private final Settings settings = new Settings();
+    private final GuiStyle style = new GuiStyle(settings, new FakeTexts(), new LegacyItemText(), new Random(1));
+
+    @Test
+    void borderedContentSlotsAreTheInnerGridWithoutTheBottomRow() {
+        assertThat(style.contentSlots(3)).containsExactly(10, 11, 12, 13, 14, 15, 16);
+        assertThat(style.contentSlots(6)).hasSize(28).startsWith(10).endsWith(43);
+    }
+
+    @Test
+    void borderlessContentSlotsAreTheWholeGridWithoutTheBottomRow() {
+        settings.noBorders = true;
+
+        assertThat(style.contentSlots(3)).hasSize(18).startsWith(0).endsWith(17);
+        assertThat(style.contentSlots(6)).hasSize(45).startsWith(0).endsWith(44);
+    }
+
+    @Test
+    void reservedButtonSlotsAreNeverContentSlots() {
+        settings.noBorders = true;
+
+        assertThat(style.contentSlots(3, 0, 4, 8)).doesNotContain(0, 4, 8).hasSize(15);
+        assertThat(style.contentSlots(3, PREVIEW_BUTTONS)).doesNotContain(0, 8).hasSize(16);
+    }
+
+    @Test
+    void theBottomRowIsNeverAContentSlot() {
+        settings.noBorders = true;
+
+        for (int rows = 3; rows <= MAX_ROWS; rows++) {
+            int bottom = (rows - 1) * 9;
+            assertThat(IntStream.of(style.contentSlots(rows)).max().orElseThrow()).isLessThan(bottom);
+        }
+    }
+
+    @Test
+    void theBorderedGridGrowsSevenSlotsPerRow() {
+        assertThat(rowsForPreview(0)).isEqualTo(3);
+        assertThat(rowsForPreview(7)).isEqualTo(3);
+        assertThat(rowsForPreview(8)).isEqualTo(4);
+        assertThat(rowsForPreview(14)).isEqualTo(4);
+        assertThat(rowsForPreview(15)).isEqualTo(5);
+        assertThat(rowsForPreview(21)).isEqualTo(5);
+        assertThat(rowsForPreview(22)).isEqualTo(6);
+        assertThat(rowsForPreview(28)).isEqualTo(6);
+        assertThat(rowsForPreview(29)).isEqualTo(6);
+        assertThat(rowsForPreview(32)).isEqualTo(6);
+    }
+
+    @Test
+    void theBorderlessGridGrowsNineSlotsPerRowMinusItsButtons() {
+        settings.noBorders = true;
+
+        assertThat(rowsForPreview(16)).isEqualTo(3);
+        assertThat(rowsForPreview(17)).isEqualTo(4);
+        assertThat(rowsForPreview(25)).isEqualTo(4);
+        assertThat(rowsForPreview(26)).isEqualTo(5);
+        assertThat(rowsForPreview(34)).isEqualTo(5);
+        assertThat(rowsForPreview(35)).isEqualTo(6);
+        assertThat(rowsForPreview(43)).isEqualTo(6);
+    }
+
+    /**
+     * The point of the sizing: every reward gets a slot of its own, none of them a slot a button
+     * already owns. Rewards are laid into the pattern in order and start a new page when it is
+     * full, which is how {@code PaginatedGui} pages them.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 7, 8, 14, 15, 21, 22, 23, 28, 29, 32})
+    void everyRewardLandsInAFreeSlotOfItsOwnInBothModes(int rewards) {
+        for (boolean borderless : new boolean[]{false, true}) {
+            settings.noBorders = borderless;
+            int rows = rowsForPreview(rewards);
+            int[] pattern = style.contentSlots(rows, PREVIEW_BUTTONS);
+
+            assertThat(rows == MAX_ROWS || pattern.length >= rewards)
+                    .as("%d rewards, %d rows, %d slots, borderless=%s", rewards, rows, pattern.length, borderless)
+                    .isTrue();
+            assertThat(placements(rewards, pattern))
+                    .as("%d rewards, borderless=%s", rewards, borderless)
+                    .doesNotHaveDuplicates()
+                    .hasSize(rewards)
+                    .allSatisfy(placement -> {
+                        assertThat(placement.slot()).isNotIn(8, 0);
+                        assertThat(placement.slot()).isLessThan((rows - 1) * 9);
+                        assertThat(pattern).contains(placement.slot());
+                    });
+        }
+    }
+
+    private static List<Placement> placements(int rewards, int[] pattern) {
+        List<Placement> placements = new ArrayList<>();
+        for (int reward = 0; reward < rewards; reward++) {
+            placements.add(new Placement(reward / pattern.length, pattern[reward % pattern.length]));
+        }
+        return placements;
+    }
+
+    private record Placement(int page, int slot) {}
+
+    private int rowsForPreview(int itemCount) {
+        return style.rowsFor(itemCount, rows -> style.contentSlots(rows, PREVIEW_BUTTONS));
+    }
+
+    private static final class Settings implements InterfaceSettingsView {
+
+        private boolean noBorders;
+
+        @Override
+        public Material exitButton() {
+            return Material.OAK_DOOR;
+        }
+
+        @Override
+        public Material buyButton() {
+            return Material.EMERALD;
+        }
+
+        @Override
+        public Material glassBackground() {
+            return Material.GRAY_STAINED_GLASS_PANE;
+        }
+
+        @Override
+        public Material glassEdge() {
+            return Material.BLUE_STAINED_GLASS_PANE;
+        }
+
+        @Override
+        public Material glassCorner() {
+            return Material.LIGHT_BLUE_STAINED_GLASS_PANE;
+        }
+
+        @Override
+        public boolean rainbowGlass() {
+            return false;
+        }
+
+        @Override
+        public boolean noBorders() {
+            return noBorders;
+        }
+    }
+}

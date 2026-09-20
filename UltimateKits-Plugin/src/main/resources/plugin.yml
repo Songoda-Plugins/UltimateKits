@@ -11,6 +11,10 @@ commands:
     description: Open the kit menu, claim a kit, or give one to another player.
     aliases: [kits]
     usage: /kit [kit] [player|all]
+  previewkit:
+    description: Look inside a kit without claiming it.
+    aliases: [pk, preview]
+    usage: /previewkit <kit>
   kitadmin:
     description: Administrate kits, kit blocks and the plugin configuration.
     aliases: [kp, uk, ultimatekits]

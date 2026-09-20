@@ -10,11 +10,13 @@ import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
 import com.songoda.ultimatekits.cooldown.CooldownRepository;
 import com.songoda.ultimatekits.economy.Economy;
 import com.songoda.ultimatekits.economy.EconomyProvider;
+import com.songoda.ultimatekits.gui.MenuContext;
+import com.songoda.ultimatekits.gui.player.PreviewModel;
+import com.songoda.ultimatekits.gui.player.RoulettePresenter;
 import com.songoda.ultimatekits.kit.PaperItemCodec;
 import com.songoda.ultimatekits.persistence.WriteQueue;
 import com.songoda.ultimatekits.reward.ArmorEquipper;
 import com.songoda.ultimatekits.reward.GiveMessages;
-import com.songoda.ultimatekits.reward.ImmediateRewardPresenter;
 import com.songoda.ultimatekits.reward.KitGiverImpl;
 import com.songoda.ultimatekits.reward.PendingRewardRepository;
 import com.songoda.ultimatekits.reward.PendingRewardsImpl;
@@ -46,6 +48,7 @@ public final class UltimateKitsWiring {
     private KitGiverImpl giver;
     private GiveMessages giveMessages;
     private Economy economy;
+    private MenuContext menus;
 
     @PostConstruct
     void build(UltimateKits plugin, GeneralSettings general, InterfaceSettings userInterface,
@@ -61,9 +64,24 @@ public final class UltimateKitsWiring {
         RewardDeliverer deliverer = new RewardDeliverer(economy, new ArmorEquipper(), settings, plugin.getLogger());
         pendingRewards = new PendingRewardsImpl(pendingRepository, new RewardBlobCodec(new PaperItemCodec()),
                 deliverer, writeQueue, mainThread);
+        menus = MenuContext.create(plugin, settings);
         giver = new KitGiverImpl(cooldowns, cooldowns, economy, new RewardSelector(new RewardRoller(random), random),
-                deliverer, new ImmediateRewardPresenter(), pendingRewards, settings, plugin.getServer().getPluginManager());
+                deliverer, roulettePresenter(), pendingRewards, settings, plugin.getServer().getPluginManager());
         giveMessages = new GiveMessages(cooldowns);
+    }
+
+    /**
+     * The only branch on a kit's animation lives in {@code KitGiverImpl}; this decides what a
+     * ROULETTE kit's already-chosen reward is shown with.
+     */
+    private RoulettePresenter roulettePresenter() {
+        return new RoulettePresenter(menus,
+                new PreviewModel(settings, economy, menus.texts(), menus.itemText()), settings);
+    }
+
+    @Bean
+    MenuContext menus() {
+        return menus;
     }
 
     @Bean

@@ -14,6 +14,7 @@ import com.songoda.ultimatekits.cooldown.CooldownRecorder;
 import com.songoda.ultimatekits.economy.Economy;
 import com.songoda.ultimatekits.kit.KitDefinition;
 import org.bukkit.Material;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -21,6 +22,7 @@ import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 import org.mockito.InOrder;
 
 import java.math.BigDecimal;
@@ -41,6 +43,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -267,8 +270,35 @@ class KitGiverImplTest {
         order.verify(presenter).present(eq(player), eq(kit), eq(List.of(reward)), deliver.capture());
         verify(deliverer, never()).deliver(any(), any(), any());
 
-        deliver.getValue().run();
+        runResolvingPlayer(deliver.getValue(), player);
         verify(pending).deliver(player, owed.id());
+    }
+
+    @Test
+    void anAnimationThatEndsAfterThePlayerLeftKeepsTheRewardOwed() {
+        kit.setAnimation(KitAnimation.ROULETTE);
+        when(selector.spin(kit)).thenReturn(reward);
+        PendingReward owed = new PendingReward(UUID.randomUUID(), PLAYER_ID, "tools", GiveSource.KEY, List.of(reward));
+        when(pending.add(any(), any(), any(), any())).thenReturn(owed);
+
+        giver.give(new GiveRequest(player, kit, GiveSource.KEY, OptionalInt.empty(), 1, false, false, false));
+
+        ArgumentCaptor<Runnable> deliver = ArgumentCaptor.forClass(Runnable.class);
+        verify(presenter).present(any(), any(), any(), deliver.capture());
+        runResolvingPlayer(deliver.getValue(), null);
+
+        verify(pending, never()).deliver(any(), any());
+    }
+
+    /**
+     * The give pipeline resolves the recipient when the animation ends, so the test has to answer
+     * that lookup rather than hand the runnable a player.
+     */
+    private void runResolvingPlayer(Runnable delivery, Player resolved) {
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.getPlayer(PLAYER_ID)).thenReturn(resolved);
+            delivery.run();
+        }
     }
 
     @Test
@@ -367,6 +397,8 @@ class KitGiverImplTest {
     void anEmptyRouletteKitDeliversNothingWithoutSpinning() {
         kit.setAnimation(KitAnimation.ROULETTE);
         kit.setItems(List.of());
+        when(pending.add(any(), any(), any(), any()))
+                .thenReturn(new PendingReward(UUID.randomUUID(), PLAYER_ID, "tools", GiveSource.CLAIM, List.of()));
 
         assertThat(giver.give(GiveRequest.claim(player, kit))).isEqualTo(new GiveResult.Given(List.of()));
         verify(selector, never()).spin(any());

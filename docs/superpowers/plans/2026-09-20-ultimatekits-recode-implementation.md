@@ -741,13 +741,13 @@ Tests:
 - `GuiStyleTest`: `rowsFor` boundaries (7 → 3, 8 → 4, 15 → 4, 16 → 5, 23 → 5, 24 → 6);
   `contentSlots(3)` with borders = 7 slots in the middle row; without borders = 27.
 
-- [ ] **Step 1: `GuiStyle` + tests; `Menus` skeleton**
-- [ ] **Step 2: Selector + category selector (models tested)**
-- [ ] **Step 3: Preview + confirm buy; `/previewkit` (`pk`, `preview`) and `/kit` base command**
-- [ ] **Step 4: Roulette timeline + GUI + presenter wiring**
-- [ ] **Step 5: `mvn -B verify` green; server smoke test: `/kit` opens, preview opens, a roulette kit pays out (create one via YAML)**
-- [ ] **Step 6: Review gate (focus: §6.2 roulette, §6.5 guards, §6.8 tasks cancelled on close)**
-- [ ] **Step 7: Commit** – `feat: add the player-facing kit, category, preview, purchase and roulette menus`
+- [x] **Step 1: `GuiStyle` + tests; `Menus` skeleton**
+- [x] **Step 2: Selector + category selector (models tested)**
+- [x] **Step 3: Preview + confirm buy; `/previewkit` (`pk`, `preview`) and `/kit` base command**
+- [x] **Step 4: Roulette timeline + GUI + presenter wiring**
+- [x] **Step 5: `mvn -B verify` green; server smoke test: `/kit` opens, preview opens, a roulette kit pays out (create one via YAML)**
+- [x] **Step 6: Review gate (focus: §6.2 roulette, §6.5 guards, §6.8 tasks cancelled on close)**
+- [x] **Step 7: Commit** – `feat: add the player-facing kit, category, preview, purchase and roulette menus`
 
 ---
 

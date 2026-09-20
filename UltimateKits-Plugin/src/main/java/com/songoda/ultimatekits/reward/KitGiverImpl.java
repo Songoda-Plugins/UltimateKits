@@ -13,6 +13,7 @@ import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
 import com.songoda.ultimatekits.cooldown.CooldownRecorder;
 import com.songoda.ultimatekits.economy.Economy;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.PluginManager;
@@ -210,12 +211,25 @@ public final class KitGiverImpl implements KitGiver {
     private void present(GiveRequest request, List<KitItem> rewards, PendingReward owed) {
         Player player = request.player();
         try {
-            presenter.present(player, request.kit(), rewards, () -> pending.deliver(player, owed.id()));
+            presenter.present(player, request.kit(), rewards, delivery(player.getUniqueId(), owed.id()));
         } catch (RuntimeException e) {
             LOGGER.log(Level.SEVERE, e, () -> "Kit " + request.kit().key()
                     + ": the reward animation failed to start; reward " + owed.id() + " stays pending for "
                     + player.getName());
         }
+    }
+
+    /**
+     * Resolves the player when the animation ends rather than holding on to him for its duration;
+     * a player who left in the meantime keeps the reward pending for his next join.
+     */
+    private Runnable delivery(UUID playerId, UUID owedId) {
+        return () -> {
+            Player recipient = Bukkit.getPlayer(playerId);
+            if (recipient != null) {
+                pending.deliver(recipient, owedId);
+            }
+        };
     }
 
     private void refund(GiveRequest request, BigDecimal amount) {
