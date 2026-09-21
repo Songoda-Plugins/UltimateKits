@@ -1016,18 +1016,18 @@ Tests:
 
 Steps:
 
-- [ ] **Step 1: Whole-codebase review** – dispatch two fresh reviewers in parallel: one for
+- [x] **Step 1: Whole-codebase review** – dispatch two fresh reviewers in parallel: one for
   correctness and design §6 across the whole plugin, one for simplification (dead code,
   one-implementation interfaces without a test reason, duplicated lore/item code, classes over
   ~200 lines, packages that leak Bukkit calls into services). Collect findings.
-- [ ] **Step 2: Fix and simplify** – implementer sub-agent applies the accepted findings; tests stay green.
-- [ ] **Step 3: Coverage check** – JaCoCo: `reward`, `cooldown`, `block`, `key`, `crate`, `kit` ≥ 85 %;
+- [x] **Step 2: Fix and simplify** – implementer sub-agent applies the accepted findings; tests stay green.
+- [x] **Step 3: Coverage check** – JaCoCo: `reward`, `cooldown`, `block`, `key`, `crate`, `kit` ≥ 85 %;
   add tests where a branch with a rule from design §6 is uncovered.
-- [ ] **Step 4: Full server smoke test** – fresh `run/plugins` (delete old data), enable, create
+- [x] **Step 4: Full server smoke test** – fresh `run/plugins` (delete old data), enable, create
   kit, bind block, hand out a key, redeem it, reload, restart, verify no duplicate display items,
   stop. Read the log for warnings from VInject/VortexCore about our classes.
-- [ ] **Step 5: Docs** – README and CLAUDE.md.
-- [ ] **Step 6: Commit** – `refactor: simplify after the full review` and `docs: describe the build, configuration files and repo conventions`
+- [x] **Step 5: Docs** – README and CLAUDE.md.
+- [x] **Step 6: Commit** – `refactor: simplify after the full review` and `docs: describe the build, configuration files and repo conventions`
 
 ---
 
