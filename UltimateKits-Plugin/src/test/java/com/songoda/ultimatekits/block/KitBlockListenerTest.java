@@ -2,17 +2,34 @@ package com.songoda.ultimatekits.block;
 
 import com.songoda.core.vortexcore.text.lang.Lang;
 import com.songoda.ultimatekits.api.block.BlockPosition;
+import com.songoda.ultimatekits.api.block.KitBlockType;
+import com.songoda.ultimatekits.api.give.GiveResult;
+import com.songoda.ultimatekits.api.give.GiveSource;
 import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.block.decor.DisplayItemTag;
+import com.songoda.ultimatekits.crate.CrateDefinitionEntry;
+import com.songoda.ultimatekits.crate.CrateItems;
+import com.songoda.ultimatekits.crate.CrateListener;
+import com.songoda.ultimatekits.crate.CrateOpenService;
+import com.songoda.ultimatekits.gui.FakeTexts;
+import com.songoda.ultimatekits.gui.LegacyItemText;
 import com.songoda.ultimatekits.gui.Menus;
+import com.songoda.ultimatekits.key.KeyItems;
+import com.songoda.ultimatekits.key.KeyRedeemService;
+import com.songoda.ultimatekits.key.KeyTag;
+import com.songoda.ultimatekits.kit.KitDefinition;
 import com.songoda.ultimatekits.persistence.WriteQueue;
 import com.songoda.ultimatekits.reward.GiveMessages;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
@@ -25,12 +42,17 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 import org.mockito.MockedStatic;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -39,6 +61,15 @@ class KitBlockListenerTest {
     private static final BlockPosition SPAWN = new BlockPosition("world", 10, 64, 20);
 
     private final KitBlockRepository repository = mock(KitBlockRepository.class);
+    private final KitManager kits = mock(KitManager.class);
+    private final GiveMessages giveMessages = mock(GiveMessages.class);
+    private final KeyItems keyItems = mock(KeyItems.class);
+    private final KeyRedeemService keys = mock(KeyRedeemService.class);
+    private final CrateOpenService crates = mock(CrateOpenService.class);
+    private final Menus menus = mock(Menus.class);
+    private final KitDefinition tools = new KitDefinition("tools");
+
+    private CrateItems crateItems;
 
     private ServerMock server;
     private WorldMock world;
@@ -58,8 +89,13 @@ class KitBlockListenerTest {
         when(repository.delete(any())).thenReturn(1);
         tag = new DisplayItemTag(plugin, "session-one");
         blocks = new KitBlockManagerImpl(repository, new WriteQueue(Runnable::run));
-        server.getPluginManager().registerEvents(new KitBlockListener(blocks, mock(KitManager.class),
-                mock(KitGiver.class), mock(GiveMessages.class), mock(Menus.class), tag), plugin);
+        when(kits.getKit(anyString())).thenReturn(Optional.empty());
+        when(kits.getKit("tools")).thenReturn(Optional.of(tools));
+        crateItems = new CrateItems(plugin, new FakeTexts(), new LegacyItemText());
+        server.getPluginManager().registerEvents(new KitBlockListener(blocks, kits,
+                mock(KitGiver.class), giveMessages, menus, tag, keyItems, keys, crateItems), plugin);
+        server.getPluginManager().registerEvents(
+                new CrateListener(crateItems, crates, kits, giveMessages, menus), plugin);
     }
 
     @AfterEach
@@ -118,6 +154,135 @@ class KitBlockListenerTest {
         server.getPluginManager().callEvent(event);
 
         assertThat(event.isCancelled()).isFalse();
+    }
+
+    /**
+     * Design 6.2: what the block decides is which branch runs; the service is the only thing that
+     * touches the key, and it re-reads the hand slot for itself.
+     */
+    @Test
+    void aKeyOnACrateBlockGoesToTheRedeemService() {
+        PlayerMock player = crateBlockClicker();
+        GiveResult given = new GiveResult.Given(List.of());
+        when(keys.redeem(player, tools, EquipmentSlot.HAND))
+                .thenReturn(new KeyRedeemService.Result(KeyRedeemService.Outcome.REDEEMED, Optional.of(given)));
+
+        server.getPluginManager().callEvent(leftClick(player));
+
+        verify(keys).redeem(player, tools, EquipmentSlot.HAND);
+        verify(giveMessages).send(player, tools, GiveSource.KEY, given);
+    }
+
+    @Test
+    void aKeyForAnotherKitIsToldApartFromNoKeyAtAll() {
+        PlayerMock player = crateBlockClicker();
+        when(keys.redeem(player, tools, EquipmentSlot.HAND))
+                .thenReturn(new KeyRedeemService.Result(KeyRedeemService.Outcome.WRONG_KIT, Optional.empty()));
+
+        server.getPluginManager().callEvent(leftClick(player));
+
+        lang.verify(() -> Lang.send(player, "General.Wrong Key"));
+    }
+
+    @Test
+    void anEmptyHandOnACrateBlockAsksForAKeyAndCallsNoService() {
+        PlayerMock player = server.addPlayer();
+        blocks.bind(SPAWN, "tools");
+        blocks.setType(SPAWN, KitBlockType.CRATE);
+
+        server.getPluginManager().callEvent(leftClick(player));
+
+        verifyNoInteractions(keys);
+        lang.verify(() -> Lang.send(player, "General.Need Key"));
+    }
+
+    /**
+     * Task 6's rule, and it has been reverted once: a region that denies interaction should still
+     * let a player use a kit block, because opening a menu changes nothing in the world. The
+     * asymmetry with the break handler, which does ignore cancellation, is intended.
+     */
+    @Test
+    void aCancelledClickStillOpensTheKitBlockMenu() {
+        PlayerMock player = server.addPlayer();
+        blocks.bind(SPAWN, "tools");
+        PlayerInteractEvent event = rightClick(player);
+        event.setCancelled(true);
+
+        server.getPluginManager().callEvent(event);
+
+        verify(menus).openPreview(player, tools);
+    }
+
+    @Test
+    void aCancelledKeyClickOnACrateBlockStillRedeems() {
+        PlayerMock player = crateBlockClicker();
+        when(keys.redeem(player, tools, EquipmentSlot.HAND)).thenReturn(
+                new KeyRedeemService.Result(KeyRedeemService.Outcome.REDEEMED,
+                        Optional.of(new GiveResult.Given(List.of()))));
+        PlayerInteractEvent event = leftClick(player);
+        event.setCancelled(true);
+
+        server.getPluginManager().callEvent(event);
+
+        verify(keys).redeem(player, tools, EquipmentSlot.HAND);
+    }
+
+    /**
+     * The item in the hand is what the player meant to use, so the crate wins and the block's own
+     * menu stays shut; both listeners are registered here because the overlap is the point.
+     */
+    @Test
+    void aCrateHeldOverAKitBlockOpensOnlyTheCrate() {
+        PlayerMock player = server.addPlayer();
+        blocks.bind(SPAWN, "tools");
+        player.getInventory().setItem(EquipmentSlot.HAND, crate());
+        when(crates.open(player, EquipmentSlot.HAND)).thenReturn(
+                new CrateOpenService.Result(CrateOpenService.Outcome.OPENED, Optional.of(tools),
+                        Optional.of(new GiveResult.Given(List.of()))));
+
+        server.getPluginManager().callEvent(rightClick(player));
+
+        verify(crates, times(1)).open(player, EquipmentSlot.HAND);
+        verify(menus, never()).openPreview(any(), any());
+    }
+
+    @Test
+    void anOrdinaryItemOverAKitBlockStillOpensTheBlocksMenu() {
+        PlayerMock player = server.addPlayer();
+        blocks.bind(SPAWN, "tools");
+        player.getInventory().setItem(EquipmentSlot.HAND, new ItemStack(Material.CHEST));
+
+        server.getPluginManager().callEvent(rightClick(player));
+
+        verify(menus).openPreview(player, tools);
+        verifyNoInteractions(crates);
+    }
+
+    private ItemStack crate() {
+        return crateItems.create(tools, CrateDefinitionEntry.of("Regular", 3, 1), 1);
+    }
+
+    private PlayerMock crateBlockClicker() {
+        PlayerMock player = server.addPlayer();
+        blocks.bind(SPAWN, "tools");
+        blocks.setType(SPAWN, KitBlockType.CRATE);
+        when(keyItems.read(any())).thenReturn(Optional.of(new KeyTag(Optional.of("tools"), "Regular")));
+        return player;
+    }
+
+    private PlayerInteractEvent leftClick(PlayerMock player) {
+        return click(player, Action.LEFT_CLICK_BLOCK);
+    }
+
+    private PlayerInteractEvent rightClick(PlayerMock player) {
+        return click(player, Action.RIGHT_CLICK_BLOCK);
+    }
+
+    private PlayerInteractEvent click(PlayerMock player, Action action) {
+        Block block = world.getBlockAt(SPAWN.x(), SPAWN.y(), SPAWN.z());
+        block.setType(Material.CHEST);
+        return new PlayerInteractEvent(player, action, player.getInventory().getItemInMainHand(),
+                block, BlockFace.UP, EquipmentSlot.HAND);
     }
 
     private Item taggedItem() {

@@ -7,6 +7,7 @@ import com.songoda.ultimatekits.config.HologramSettings;
 import com.songoda.ultimatekits.config.InterfaceSettings;
 import com.songoda.ultimatekits.config.ParticleSettings;
 import com.songoda.ultimatekits.config.Settings;
+import com.songoda.ultimatekits.crate.CrateItems;
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
 import com.songoda.ultimatekits.cooldown.CooldownRepository;
 import com.songoda.ultimatekits.economy.Economy;
@@ -14,6 +15,7 @@ import com.songoda.ultimatekits.economy.EconomyProvider;
 import com.songoda.ultimatekits.gui.MenuContext;
 import com.songoda.ultimatekits.gui.player.PreviewModel;
 import com.songoda.ultimatekits.gui.player.RoulettePresenter;
+import com.songoda.ultimatekits.key.KeyItems;
 import com.songoda.ultimatekits.kit.PaperItemCodec;
 import com.songoda.ultimatekits.persistence.WriteQueue;
 import com.songoda.ultimatekits.reward.ArmorEquipper;
@@ -51,6 +53,8 @@ public final class UltimateKitsWiring {
     private Economy economy;
     private MenuContext menus;
     private DisplayItemTag displayItemTag;
+    private KeyItems keyItems;
+    private CrateItems crateItems;
 
     @PostConstruct
     void build(UltimateKits plugin, GeneralSettings general, InterfaceSettings userInterface,
@@ -71,6 +75,8 @@ public final class UltimateKitsWiring {
         giver = new KitGiverImpl(cooldowns, cooldowns, economy, new RewardSelector(new RewardRoller(random), random),
                 deliverer, roulettePresenter(), pendingRewards, settings, plugin.getServer().getPluginManager());
         giveMessages = new GiveMessages(cooldowns);
+        keyItems = new KeyItems(plugin, settings, menus.texts(), menus.itemText());
+        crateItems = new CrateItems(plugin, menus.texts(), menus.itemText());
     }
 
     /**
@@ -130,5 +136,15 @@ public final class UltimateKitsWiring {
     @Bean
     DisplayItemTag displayItemTag() {
         return displayItemTag;
+    }
+
+    @Bean
+    KeyItems keyItems() {
+        return keyItems;
+    }
+
+    @Bean
+    CrateItems crateItems() {
+        return crateItems;
     }
 }

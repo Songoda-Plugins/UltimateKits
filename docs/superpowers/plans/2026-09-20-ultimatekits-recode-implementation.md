@@ -877,12 +877,12 @@ Tests:
   definition's item limit and multiplier and `ignoreCooldown`.
 - `CrateItemsTest`, `CrateOpenServiceTest`: mirror the key tests; `crateHonoursItemCount`.
 
-- [ ] **Step 1: Items + tag reading with tests**
-- [ ] **Step 2: Redeem/open services with tests; listeners; block listener branch**
-- [ ] **Step 3: Admin commands + completions**
-- [ ] **Step 4: `mvn -B verify` green**
-- [ ] **Step 5: Review gate (focus: §6.2 ordering, tab completion, PDC keys namespaced correctly)**
-- [ ] **Step 6: Commit** – `feat: add kit keys and crates`
+- [x] **Step 1: Items + tag reading with tests**
+- [x] **Step 2: Redeem/open services with tests; listeners; block listener branch**
+- [x] **Step 3: Admin commands + completions**
+- [x] **Step 4: `mvn -B verify` green**
+- [x] **Step 5: Review gate (focus: §6.2 ordering, tab completion, PDC keys namespaced correctly)**
+- [x] **Step 6: Commit** – `feat: add kit keys and crates`
 
 ---
 

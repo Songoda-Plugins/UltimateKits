@@ -13,7 +13,10 @@ import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.block.decor.DisplayItemTag;
 import com.songoda.ultimatekits.command.Permissions;
+import com.songoda.ultimatekits.crate.CrateItems;
 import com.songoda.ultimatekits.gui.Menus;
+import com.songoda.ultimatekits.key.KeyItems;
+import com.songoda.ultimatekits.key.KeyRedeemService;
 import com.songoda.ultimatekits.reward.GiveMessages;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -45,21 +48,33 @@ public final class KitBlockListener implements Listener {
     private final GiveMessages giveMessages;
     private final Menus menus;
     private final DisplayItemTag displayItems;
+    private final KeyItems keyItems;
+    private final KeyRedeemService keys;
+    private final CrateItems crateItems;
 
     public KitBlockListener(KitBlockManagerImpl blocks, KitManager kits, KitGiver giver,
-                            GiveMessages giveMessages, Menus menus, DisplayItemTag displayItems) {
+                            GiveMessages giveMessages, Menus menus, DisplayItemTag displayItems,
+                            KeyItems keyItems, KeyRedeemService keys, CrateItems crateItems) {
         this.blocks = blocks;
         this.kits = kits;
         this.giver = giver;
         this.giveMessages = giveMessages;
         this.menus = menus;
         this.displayItems = displayItems;
+        this.keyItems = keyItems;
+        this.keys = keys;
+        this.crateItems = crateItems;
     }
 
+    /**
+     * Cancellation is deliberately not ignored: a region that denies interaction should still let
+     * a player use a kit block, because opening a menu changes nothing in the world. The
+     * asymmetry with {@link #onBreak} is intended.
+     */
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Block clicked = event.getClickedBlock();
-        if (clicked == null) {
+        if (clicked == null || holdsCrate(event)) {
             return;
         }
         BlockPosition position = BlockPosition.of(clicked);
@@ -131,7 +146,8 @@ public final class KitBlockListener implements Listener {
         switch (outcome) {
             case PREVIEW -> menus.openPreview(player, kit);
             case CLAIM_OR_BUY -> claimOrBuy(player, kit);
-            case REDEEM_KEY, NEED_KEY -> Lang.send(player, "General.Need Key");
+            case REDEEM_KEY -> redeem(player, kit);
+            case NEED_KEY -> Lang.send(player, "General.Need Key");
             default -> {
             }
         }
@@ -151,10 +167,37 @@ public final class KitBlockListener implements Listener {
     }
 
     /**
-     * Keys arrive with the redemption service in task 7; until then a crate block always asks.
+     * Design 6.2: the service reads the hand slot again, so what is decided here is only which
+     * branch the click takes, never whether the key is spent.
      */
+    private void redeem(Player player, Kit kit) {
+        KeyRedeemService.Result result = keys.redeem(player, kit, EquipmentSlot.HAND);
+        result.give().ifPresentOrElse(
+                give -> giveMessages.send(player, kit, GiveSource.KEY, give),
+                () -> Lang.send(player, refusalKey(result.outcome())));
+    }
+
+    private static String refusalKey(KeyRedeemService.Outcome outcome) {
+        return switch (outcome) {
+            case WRONG_KIT -> "General.Wrong Key";
+            case UNKNOWN_TYPE -> "General.Unusable Key";
+            default -> "General.Need Key";
+        };
+    }
+
     private boolean holdsKey(Player player) {
-        return false;
+        return keyItems.read(player.getInventory().getItemInMainHand()).isPresent();
+    }
+
+    /**
+     * A crate in the hand is what the player meant to use, so
+     * {@link com.songoda.ultimatekits.crate.CrateListener} owns that click and the block stays out
+     * of it; otherwise a crate opened on a kit block would also open the block's menu.
+     */
+    private boolean holdsCrate(PlayerInteractEvent event) {
+        EquipmentSlot hand = event.getHand();
+        return hand != null
+                && crateItems.read(event.getPlayer().getInventory().getItem(hand)).isPresent();
     }
 
     private String displayNameOf(String kitKey) {
