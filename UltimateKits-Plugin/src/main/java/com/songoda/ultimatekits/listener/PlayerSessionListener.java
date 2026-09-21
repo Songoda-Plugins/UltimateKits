@@ -51,6 +51,7 @@ public final class PlayerSessionListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         pendingRewards.deliverAll(player);
+        pendingRewards.unload(player.getUniqueId());
         cooldowns.unload(player.getUniqueId());
         runCleanups(player.getUniqueId());
     }

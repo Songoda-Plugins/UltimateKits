@@ -78,16 +78,25 @@ class DecorLifecycleTest {
         assertThat(holograms.shown).isEmpty();
     }
 
+    /**
+     * Design 6.3: the block is kept, but nothing decorates it and nothing about another world's
+     * comings and goings reaches it, because its own world is not there to be touched.
+     */
     @Test
     void aBlockWhoseWorldIsNotLoadedStaysDormant() {
         BlockPosition inTheNether = new BlockPosition("nether", 0, 64, 0);
         when(repository.findAll()).thenReturn(List.of(KitBlockEntity.at(inTheNether, "tools")));
 
         blocks.loadAll();
+        lifecycle.onKitChanged("tools");
+        lifecycle.onReload();
+        lifecycle.onWorldUnload(world);
 
         assertThat(activePositions()).isEmpty();
         assertThat(holograms.shown).isEmpty();
+        assertThat(holograms.refreshed).isEmpty();
         assertThat(holograms.hidden).isEmpty();
+        assertThat(blocks.getBlock(inTheNether)).isPresent();
     }
 
     @Test

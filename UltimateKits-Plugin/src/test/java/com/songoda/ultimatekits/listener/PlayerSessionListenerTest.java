@@ -77,7 +77,7 @@ class PlayerSessionListenerTest {
     }
 
     @Test
-    void quittingPaysWhatIsOwedBeforeTheCooldownsAreDropped() {
+    void quittingPaysWhatIsOwedBeforeTheSessionIsDropped() {
         PlayerMock player = server.addPlayer("Ada");
 
         listener.onQuit(new PlayerQuitEvent(player, (Component) null,
@@ -85,6 +85,7 @@ class PlayerSessionListenerTest {
 
         InOrder order = inOrder(pendingRewards, cooldowns);
         order.verify(pendingRewards).deliverAll(player);
+        order.verify(pendingRewards).unload(player.getUniqueId());
         order.verify(cooldowns).unload(player.getUniqueId());
     }
 

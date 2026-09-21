@@ -7,24 +7,29 @@ import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;
 import com.songoda.ultimatekits.api.kit.Kit;
+import com.songoda.ultimatekits.api.kit.KitAnimation;
+import com.songoda.ultimatekits.config.GeneralSettingsView;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 public final class GiveMessages {
 
     private final CooldownManager cooldowns;
+    private final GeneralSettingsView settings;
 
-    public GiveMessages(CooldownManager cooldowns) {
+    public GiveMessages(CooldownManager cooldowns, GeneralSettingsView settings) {
         this.cooldowns = cooldowns;
+        this.settings = settings;
     }
 
-    public static String keyFor(GiveSource source, GiveResult result) {
+    private static String keyFor(GiveSource source, GiveResult result) {
         if (result instanceof GiveResult.Refused refused) {
             return refusalKey(refused.reason());
         }
         return successKey(source);
     }
 
-    public static String successKey(GiveSource source) {
+    private static String successKey(GiveSource source) {
         return switch (source) {
             case PURCHASE -> "General.Kit Purchased";
             case KEY -> "General.Key Redeemed";
@@ -33,7 +38,7 @@ public final class GiveMessages {
         };
     }
 
-    public static String refusalKey(GiveResult.Reason reason) {
+    private static String refusalKey(GiveResult.Reason reason) {
         return switch (reason) {
             case NO_PERMISSION -> "General.No Permission";
             case COOLDOWN -> "General.Cooldown";
@@ -43,11 +48,24 @@ public final class GiveMessages {
             case INSUFFICIENT_FUNDS -> "General.Cannot Afford";
             case CANCELLED -> "General.Give Cancelled";
             case NOT_FOR_SALE -> "General.Not For Sale";
+            case NOT_READY -> "General.Not Ready";
+            case NO_REWARDS -> "General.No Rewards";
         };
     }
 
     public void send(Player player, Kit kit, GiveSource source, GiveResult result) {
         Lang.send(player, keyFor(source, result), placeholdersFor(player, kit, result));
+        if (result instanceof GiveResult.Given && shouldPlaySound(kit)) {
+            player.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
+        }
+    }
+
+    /**
+     * A roulette kit plays the same sound itself when the spin lands on the reward, which is the
+     * moment the player is actually given anything.
+     */
+    private boolean shouldPlaySound(Kit kit) {
+        return settings.playClaimSound() && kit.animation() != KitAnimation.ROULETTE;
     }
 
     private MiniMessagePlaceholder[] placeholdersFor(Player player, Kit kit, GiveResult result) {

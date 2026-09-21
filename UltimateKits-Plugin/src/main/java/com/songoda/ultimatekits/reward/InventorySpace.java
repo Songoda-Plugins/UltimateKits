@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.reward;
 
 import com.songoda.ultimatekits.api.kit.KitItem;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
@@ -33,6 +34,16 @@ public final class InventorySpace {
 
     public static boolean fits(PlayerInventory inventory, List<KitItem> rewards) {
         return freeSlots(inventory) >= slotsNeeded(rewards);
+    }
+
+    /**
+     * Hands the player an item, dropping at his feet whatever his inventory would not take. The
+     * one way anything reaches a player, so no caller can forget the overflow.
+     */
+    public static void give(Player player, ItemStack item) {
+        for (ItemStack left : player.getInventory().addItem(item).values()) {
+            player.getWorld().dropItem(player.getLocation(), left);
+        }
     }
 
     private static boolean isEmpty(ItemStack item) {

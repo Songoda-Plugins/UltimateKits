@@ -5,7 +5,7 @@ import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitCategory;
 import com.songoda.ultimatekits.api.kit.KitManager;
-import com.songoda.ultimatekits.command.Permissions;
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.economy.Economy;
 import com.songoda.ultimatekits.gui.ItemText;
 import com.songoda.ultimatekits.gui.Texts;
@@ -89,7 +89,7 @@ public final class KitSelectorModel {
         if (kit.link().isPresent()) {
             return Optional.of(texts.text("Gui.Selector.Kit Link"));
         }
-        return kit.price().map(price -> texts.text("Gui.Selector.Kit Price",
+        return kit.salePrice().map(price -> texts.text("Gui.Selector.Kit Price",
                 new MiniMessagePlaceholder("price", economy.format(price))));
     }
 

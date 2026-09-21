@@ -193,6 +193,27 @@ class KitDirectoryTest {
         assertThat(Files.exists(kits.resolve("other.yml"))).isTrue();
     }
 
+    /**
+     * A hand-named {@code .yaml} file is a kit file too, so it must be found both when a new kit
+     * would take its name and when the kit it holds is deleted.
+     */
+    @Test
+    void aYamlFileCountsAsAKitFile() throws IOException {
+        entry("good", oneReward(), false);
+        Files.writeString(kits.resolve("good.yaml"), "good:\n  Delay: 0\n");
+        Files.writeString(kits.resolve("notes.txt"), "not a kit");
+
+        assertThat(directory.exists("good")).isTrue();
+        assertThat(directory.exists("notes")).isFalse();
+
+        directory.load();
+        assertThat(logged).isEmpty();
+
+        directory.delete("good");
+        assertThat(Files.exists(kits.resolve("good.yaml"))).isFalse();
+        assertThat(Files.exists(kits.resolve("notes.txt"))).isTrue();
+    }
+
     @Test
     void deletingAnUnknownKitLeavesEveryFileAlone() {
         entry("good", oneReward(), true);

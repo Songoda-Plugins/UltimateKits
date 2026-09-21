@@ -151,6 +151,60 @@ class CooldownManagerImplTest {
         assertThat(cooldowns.getRemaining(playerId, kit)).contains(Duration.ofSeconds(45));
     }
 
+    /**
+     * Until the rows arrive the cache cannot tell a player who has never claimed from one who
+     * claimed a moment ago, so it answers the way that cannot give a kit away twice, and names the
+     * longest wait the kit could possibly impose rather than a shorter one it cannot vouch for.
+     */
+    @Test
+    void aPlayerWhoseRowsAreStillInFlightCountsAsClaimed() throws Exception {
+        LinkedBlockingQueue<Runnable> mainThread = new LinkedBlockingQueue<>();
+        CooldownManagerImpl deferred =
+                new CooldownManagerImpl(repository, new WriteQueue(Runnable::run), clock, mainThread::add);
+        when(repository.findByPlayerUuid(playerId.toString())).thenReturn(List.of());
+
+        CompletableFuture<Void> loaded = deferred.load(playerId);
+
+        assertThat(deferred.isLoading(playerId)).isTrue();
+        assertThat(deferred.hasClaimed(playerId, kit)).isTrue();
+        assertThat(deferred.getRemaining(playerId, kit)).contains(Duration.ofSeconds(60));
+
+        Runnable publish = mainThread.poll(5, TimeUnit.SECONDS);
+        assertThat(publish).isNotNull();
+        publish.run();
+        loaded.join();
+
+        assertThat(deferred.hasClaimed(playerId, kit)).isFalse();
+        assertThat(deferred.getRemaining(playerId, kit)).isEmpty();
+    }
+
+    @Test
+    void aKitWithNoCooldownHasNothingToWaitForEvenWhileTheRowsAreInFlight() {
+        LinkedBlockingQueue<Runnable> mainThread = new LinkedBlockingQueue<>();
+        CooldownManagerImpl deferred =
+                new CooldownManagerImpl(repository, new WriteQueue(Runnable::run), clock, mainThread::add);
+        when(repository.findByPlayerUuid(playerId.toString())).thenReturn(List.of());
+        KitDefinition free = new KitDefinition("free");
+
+        deferred.load(playerId);
+
+        assertThat(deferred.getRemaining(playerId, free)).isEmpty();
+    }
+
+    @Test
+    void unloadStopsAPlayerCountingAsLoading() {
+        LinkedBlockingQueue<Runnable> mainThread = new LinkedBlockingQueue<>();
+        CooldownManagerImpl deferred =
+                new CooldownManagerImpl(repository, new WriteQueue(Runnable::run), clock, mainThread::add);
+        when(repository.findByPlayerUuid(playerId.toString())).thenReturn(List.of());
+
+        deferred.load(playerId);
+        deferred.unload(playerId);
+
+        assertThat(deferred.isLoading(playerId)).isFalse();
+        assertThat(deferred.hasClaimed(playerId, kit)).isFalse();
+    }
+
     @Test
     void theCacheIsPublishedThroughTheSuppliedMainThreadExecutor() throws Exception {
         LinkedBlockingQueue<Runnable> mainThread = new LinkedBlockingQueue<>();
@@ -163,9 +217,10 @@ class CooldownManagerImplTest {
 
         Runnable publish = mainThread.poll(5, TimeUnit.SECONDS);
         assertThat(publish).isNotNull();
-        assertThat(deferred.hasClaimed(playerId, kit)).isFalse();
+        assertThat(deferred.isLoading(playerId)).isTrue();
         publish.run();
         loaded.join();
+        assertThat(deferred.isLoading(playerId)).isFalse();
         assertThat(deferred.hasClaimed(playerId, kit)).isTrue();
     }
 

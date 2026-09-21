@@ -22,6 +22,16 @@ public interface CooldownManager {
     Optional<Duration> getRemaining(UUID playerId, Kit kit);
 
     /**
+     * Returns whether the given player's stored claims are still being read. While they are, the
+     * other methods answer as if every kit had just been claimed, because the real answer is not
+     * known yet.
+     *
+     * @param playerId the player's unique id
+     * @return true if the player's claims have not been read yet
+     */
+    boolean isLoading(UUID playerId);
+
+    /**
      * Returns whether the given player has ever claimed the given kit.
      *
      * @param playerId the player's unique id

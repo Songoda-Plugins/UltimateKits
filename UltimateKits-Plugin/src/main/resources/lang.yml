@@ -26,6 +26,8 @@ General:
   Cannot Afford: "<prefix><red>You cannot afford to buy kit <yellow><kit><red>."
   Give Cancelled: "<prefix><red>Another plugin stopped you from receiving kit <yellow><kit><red>."
   Not For Sale: "<prefix><red>Kit <yellow><kit><red> is not for sale."
+  Not Ready: "<prefix><red>Your kit data is still loading. Please try again in a moment."
+  No Rewards: "<prefix><red>Kit <yellow><kit><red> has nothing to give."
 
   # Previewing, buying and links.
   Previewing Kit: "<prefix><green>You are now previewing kit <yellow><kit><green>."
@@ -104,7 +106,6 @@ Commands:
   Category Renamed: "<prefix><green>Category renamed to <yellow><value><green>."
   Category Icon Set: "<prefix><green>Category icon updated."
   Category Removed: "<prefix><green>Category <yellow><value><green> removed. Its kits were kept."
-  Edit Cancelled: "<prefix><yellow>Edit cancelled."
 
 # The core's own back-button label.
 GUI:
@@ -178,8 +179,6 @@ Gui:
       - "<yellow>ultimatekits.claim.<value>"
     Switch To Item Editing: "<yellow>Switch To Item Editing"
     Switch To Item Moving: "<yellow>Switch To Item Moving"
-    Switch To Your Inventory: "<yellow>Switch To Your Inventory"
-    Switch To Kit Functions: "<yellow>Switch To Kit Functions"
     General Options: "<yellow>General Options"
     Selling Options: "<yellow>Selling Options"
     Gui Options: "<yellow>GUI Options"
@@ -297,7 +296,6 @@ Hologram:
   Link: "<yellow>Left-Click for Buy Link!"
   Preview Any Click: "<gray>Click to Preview!"
   Preview Right Click: "<gray>Right-Click to Preview!"
-  Display Item Name: "<dark_purple><kit>"
 
 Items:
   Key:

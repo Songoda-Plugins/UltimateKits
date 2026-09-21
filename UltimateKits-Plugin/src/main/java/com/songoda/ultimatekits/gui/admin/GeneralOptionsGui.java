@@ -40,8 +40,7 @@ public final class GeneralOptionsGui {
         style.applyBorder(gui, ROWS);
         gui.addItem(option(Material.CLOCK, "Gui.GeneralOptions.Delay Name",
                         "Gui.GeneralOptions.Delay Lore", delayText),
-                GuiStyle.guard(NAME, (event, holder, item) ->
-                        changeDelay.accept((Player) event.getWhoClicked())), DELAY_COLUMN, 1);
+                GuiStyle.click(NAME, changeDelay), DELAY_COLUMN, 1);
         gui.addItem(option(Material.BOOK, "Gui.GeneralOptions.Category Name",
                         "Gui.GeneralOptions.Category Lore", categoryText),
                 GuiStyle.guard(NAME, (event, holder, item) -> {
@@ -55,13 +54,10 @@ public final class GeneralOptionsGui {
         gui.addItem(style.labelled(new ItemStack(Material.TNT),
                         context.texts().text("Gui.GeneralOptions.Destroy Name"),
                         context.texts().lines("Gui.GeneralOptions.Destroy Lore")),
-                GuiStyle.guard(NAME, (event, holder, item) ->
-                        destroy.accept((Player) event.getWhoClicked())), DESTROY_COLUMN, 1);
-        gui.addItem(style.backButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> back.accept((Player) event.getWhoClicked())), BACK_COLUMN, 0);
-        gui.addItem(style.exitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_COLUMN, 0);
-        gui.show(viewer);
+                GuiStyle.click(NAME, destroy), DESTROY_COLUMN, 1);
+        gui.addItem(style.backButton(), GuiStyle.click(NAME, back), BACK_COLUMN, 0);
+        gui.addItem(style.exitButton(), GuiStyle.click(NAME, Player::closeInventory), EXIT_COLUMN, 0);
+        style.show(context.plugin(), gui, ROWS, viewer);
     }
 
     private ItemStack option(Material material, String nameKey, String loreKey, String value) {

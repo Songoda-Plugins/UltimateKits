@@ -1,6 +1,5 @@
 package com.songoda.ultimatekits.gui.player;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerTask;
 import com.songoda.core.vortexcore.gui.PaginatedGui;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.kit.Kit;
@@ -42,34 +41,22 @@ public final class PreviewGui {
         int[] reserved = reservedSlots(back, edit);
         int rows = style.rowsFor(items.size(), candidate -> style.contentSlots(candidate, reserved));
         int[] pattern = style.contentSlots(rows, reserved);
-        PaginatedGui gui = new PaginatedGui(
-                context.title("Gui.Preview.Title", new MiniMessagePlaceholder("kit", kit.displayName())), rows);
-        gui.setPageIndicatorSlot(-1);
-        gui.setPreviousButtonSupplier(style::previousPageButton);
-        gui.setNextButtonSupplier(style::nextPageButton);
-        gui.setSlotPattern(pattern);
-        style.applyBorder(gui, rows);
+        PaginatedGui gui = style.paginated(NAME, context.title("Gui.Preview.Title",
+                new MiniMessagePlaceholder("kit", kit.displayName())), rows, pattern);
         items.forEach(gui::addItem);
-        gui.addStaticItem(style.exitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_SLOT % 9, EXIT_SLOT / 9);
+        gui.addStaticItem(style.exitButton(), GuiStyle.click(NAME, Player::closeInventory),
+                EXIT_SLOT % 9, EXIT_SLOT / 9);
         if (back != null) {
-            gui.addStaticItem(style.backButton(), GuiStyle.guard(NAME,
-                    (event, holder, item) -> back.accept((Player) event.getWhoClicked())),
-                    BACK_SLOT % 9, BACK_SLOT / 9);
+            gui.addStaticItem(style.backButton(), GuiStyle.click(NAME, back), BACK_SLOT % 9, BACK_SLOT / 9);
         }
         if (edit != null) {
-            gui.addStaticItem(editButton(), GuiStyle.guard(NAME,
-                    (event, holder, item) -> edit.accept((Player) event.getWhoClicked())),
-                    EDIT_SLOT % 9, EDIT_SLOT / 9);
+            gui.addStaticItem(editButton(), GuiStyle.click(NAME, edit), EDIT_SLOT % 9, EDIT_SLOT / 9);
         }
         if (buy != null) {
-            gui.addStaticItem(style.buyButton(buy.priceText(), buy.free()), GuiStyle.guard(NAME,
-                    (event, holder, item) -> buy.action().accept((Player) event.getWhoClicked())),
-                    BUY_COLUMN, rows - 1);
+            gui.addStaticItem(style.buyButton(buy.priceText(), buy.free()),
+                    GuiStyle.click(NAME, buy.action()), BUY_COLUMN, rows - 1);
         }
-        SchedulerTask refresh = style.startBorderRefresh(context.plugin(), gui, rows);
-        gui.setOnClose(event -> GuiStyle.cancel(refresh));
-        gui.show(viewer);
+        style.show(context.plugin(), gui, rows, viewer);
         style.fillPagingGaps(gui, rows, items.size(), pattern.length);
     }
 

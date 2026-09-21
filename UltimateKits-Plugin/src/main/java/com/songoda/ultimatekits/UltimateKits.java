@@ -98,9 +98,9 @@ public final class UltimateKits extends SongodaPlugin {
         startDecorations();
         loadKitBlocks();
         decor.start();
-        startStarterKit();
         kitManager.addDeletionListener(cooldowns::forgetKit);
         new ImportRunner(List.of(new DefaultKits(kitManager)), getLogger()).runAll();
+        startStarterKit();
         UltimateKitsProvider.register(api);
         getServer().getServicesManager().register(UltimateKitsApi.class, api, this, ServicePriority.Normal);
     }
@@ -108,7 +108,8 @@ public final class UltimateKits extends SongodaPlugin {
     /**
      * Built here rather than injected as a {@code @RegisterListener} so it can share the same
      * {@code registerReloadHook} used by {@link #startDecorations()}: the one warning for an
-     * unknown starter kit belongs to config load and reload, never to a join.
+     * unknown starter kit belongs to config load and reload, never to a join. Started after the
+     * importers, so a first start does not warn about the kit they are about to create.
      */
     private void startStarterKit() {
         StarterKitListener starterKit = new StarterKitListener(this, kitManager, giver, settings);

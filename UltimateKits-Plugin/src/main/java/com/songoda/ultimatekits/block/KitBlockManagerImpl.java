@@ -104,12 +104,6 @@ public final class KitBlockManagerImpl implements KitBlockManager {
         return true;
     }
 
-    public void unbindAll(String kitKey) {
-        for (KitBlock block : getBlocks(kitKey)) {
-            unbind(block.position());
-        }
-    }
-
     public void setType(BlockPosition position, KitBlockType type) {
         change(position, block -> block.setType(type));
     }

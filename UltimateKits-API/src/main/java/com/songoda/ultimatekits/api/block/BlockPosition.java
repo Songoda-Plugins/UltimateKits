@@ -51,13 +51,4 @@ public record BlockPosition(String worldName, int x, int y, int z) {
         }
         return Optional.of(new Location(world, x, y, z));
     }
-
-    /**
-     * Resolves this position to a block in the currently loaded world of the same name.
-     *
-     * @return the resolved block, or empty if no world with this name is loaded
-     */
-    public Optional<Block> toBlock() {
-        return toLocation().map(Location::getBlock);
-    }
 }

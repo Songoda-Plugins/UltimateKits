@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -78,6 +79,25 @@ class PendingRewardsImplTest {
         assertThat(pending.deliver(player, owed.id())).isFalse();
 
         verify(deliverer, times(1)).deliver(player, "tools", owed.rewards());
+        verify(repository, times(1)).delete(any(PendingRewardEntity.class));
+    }
+
+    /**
+     * The row only goes once something was really handed over, so a delivery that throws leaves
+     * exactly one payout owed rather than one owed and one already given.
+     */
+    @Test
+    void aDeliveryThatThrowsLeavesTheRewardOwed() {
+        PendingReward owed = pending.add(playerId, kit, GiveSource.KEY, List.of(Rewards.command("say hi")));
+        doThrow(new IllegalStateException("the economy went away")).when(deliverer)
+                .deliver(player, "tools", owed.rewards());
+
+        assertThatThrownBy(() -> pending.deliver(player, owed.id()))
+                .isInstanceOf(IllegalStateException.class);
+
+        verify(repository, never()).delete(any(PendingRewardEntity.class));
+        doNothing().when(deliverer).deliver(player, "tools", owed.rewards());
+        assertThat(pending.deliver(player, owed.id())).isTrue();
         verify(repository, times(1)).delete(any(PendingRewardEntity.class));
     }
 
@@ -232,6 +252,37 @@ class PendingRewardsImplTest {
         verify(repository).delete(row);
     }
 
+    /**
+     * The read lands on the main thread after the quit, and nothing would evict what it cached.
+     */
+    @Test
+    void rowsReadForAPlayerWhoAlreadyQuitAreDropped() {
+        LinkedBlockingQueue<Runnable> mainThread = new LinkedBlockingQueue<>();
+        PendingRewardsImpl deferred =
+                new PendingRewardsImpl(repository, codec, deliverer, new WriteQueue(Runnable::run), mainThread::add);
+        when(repository.findByPlayerUuid(playerId.toString()))
+                .thenReturn(List.of(row(UUID.randomUUID(), playerId, "tools", List.of(Rewards.money(3)))));
+
+        CompletableFuture<Void> restored = deferred.restore(playerId);
+        deferred.unload(playerId);
+        mainThread.forEach(Runnable::run);
+        restored.join();
+        deferred.deliverAll(player);
+
+        verifyNoInteractions(deliverer);
+    }
+
+    @Test
+    void unloadForgetsWhatIsOwedWithoutDeletingTheRow() {
+        pending.add(playerId, kit, GiveSource.KEY, List.of(Rewards.command("say hi")));
+
+        pending.unload(playerId);
+        pending.deliverAll(player);
+
+        verifyNoInteractions(deliverer);
+        verify(repository, never()).delete(any(PendingRewardEntity.class));
+    }
+
     @Test
     void restoreIgnoresRewardsAlreadyOwedInMemory() {
         PendingReward owed = pending.add(playerId, kit, GiveSource.KEY, List.of(Rewards.command("say hi")));
@@ -291,18 +342,6 @@ class PendingRewardsImplTest {
         InOrder order = inOrder(repository);
         order.verify(repository).save(any(PendingRewardEntity.class));
         order.verify(repository).delete(any(PendingRewardEntity.class));
-    }
-
-    @Test
-    void aDelivererThatThrowsLeavesTheRowIntact() {
-        PendingReward owed = pending.add(playerId, kit, GiveSource.KEY, List.of(Rewards.command("say hi")));
-        doThrow(new IllegalStateException("inventory exploded"))
-                .when(deliverer).deliver(any(), any(), any());
-
-        assertThatThrownBy(() -> pending.deliver(player, owed.id()))
-                .isInstanceOf(IllegalStateException.class);
-
-        verify(repository, never()).delete(any(PendingRewardEntity.class));
     }
 
     @Test

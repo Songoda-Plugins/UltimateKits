@@ -74,7 +74,7 @@ public final class UltimateKitsWiring {
         menus = MenuContext.create(plugin, settings);
         giver = new KitGiverImpl(cooldowns, cooldowns, economy, new RewardSelector(new RewardRoller(random), random),
                 deliverer, roulettePresenter(), pendingRewards, settings, plugin.getServer().getPluginManager());
-        giveMessages = new GiveMessages(cooldowns);
+        giveMessages = new GiveMessages(cooldowns, settings);
         keyItems = new KeyItems(plugin, settings, menus.texts(), menus.itemText());
         crateItems = new CrateItems(plugin, menus.texts(), menus.itemText());
     }

@@ -9,6 +9,7 @@ import com.songoda.core.vortexcore.command.annotation.TabArgs;
 import com.songoda.core.vortexcore.command.annotation.TabComplete;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.UltimateKits;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;
@@ -24,15 +25,14 @@ import com.songoda.ultimatekits.kit.KitCreationException;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.kit.KitNames;
+import com.songoda.ultimatekits.reward.InventorySpace;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -200,7 +200,7 @@ public final class KitAdminCommand {
             return;
         }
         for (Player recipient : recipients.get()) {
-            handOut(recipient, keyItems.create(kit, definition.get(), stack.getAsInt()));
+            InventorySpace.give(recipient, keyItems.create(kit, definition.get(), stack.getAsInt()));
             announceKey(recipient, kit);
         }
         confirm(sender, target, recipients.get(), stack.getAsInt(), definition.get().name(),
@@ -236,7 +236,7 @@ public final class KitAdminCommand {
             return;
         }
         for (Player recipient : recipients.get()) {
-            handOut(recipient, crateItems.create(kit.get(), definition.get(), stack.getAsInt()));
+            InventorySpace.give(recipient, crateItems.create(kit.get(), definition.get(), stack.getAsInt()));
             Lang.send(recipient, "General.Crate Received",
                     new MiniMessagePlaceholder("kit", kit.get().displayName()),
                     new MiniMessagePlaceholder("value", definition.get().name()));
@@ -316,7 +316,7 @@ public final class KitAdminCommand {
         String kitKey = bound.get().kitKey();
         kitBlocks.unbind(position);
         Lang.send(sender, "Commands.Block Unbound",
-                new MiniMessagePlaceholder("kit", displayNameOf(kitKey)),
+                new MiniMessagePlaceholder("kit", kits.displayNameOf(kitKey)),
                 new MiniMessagePlaceholder("value", Lang.translateBlockName(block.getType())));
     }
 
@@ -376,13 +376,6 @@ public final class KitAdminCommand {
                 () -> Lang.send(recipient, "General.Any Key Received"));
     }
 
-    private static void handOut(Player player, ItemStack item) {
-        Map<Integer, ItemStack> overflow = player.getInventory().addItem(item);
-        for (ItemStack left : overflow.values()) {
-            player.getWorld().dropItem(player.getLocation(), left);
-        }
-    }
-
     /**
      * Design 7 row 8 again: one message to the sender, whether he named a player or everyone.
      */
@@ -404,9 +397,5 @@ public final class KitAdminCommand {
         }
         Lang.send(sender, "Commands.No Permission");
         return false;
-    }
-
-    private String displayNameOf(String kitKey) {
-        return kits.getKit(kitKey).map(Kit::displayName).orElse(kitKey);
     }
 }

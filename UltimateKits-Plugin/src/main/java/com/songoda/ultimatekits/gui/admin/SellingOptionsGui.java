@@ -40,21 +40,16 @@ public final class SellingOptionsGui {
                 new MiniMessagePlaceholder("kit", kit.displayName())), ROWS);
         gui.setCancelClick(true);
         style.applyBorder(gui, ROWS);
-        gui.addItem(notForSaleButton(kit), GuiStyle.guard(NAME, (event, holder, item) ->
-                clearSale.accept((Player) event.getWhoClicked())), FREE_COLUMN, 1);
+        gui.addItem(notForSaleButton(kit), GuiStyle.click(NAME, clearSale), FREE_COLUMN, 1);
         gui.addItem(option(Material.PAPER, "Gui.SellingOptions.Link Name",
                         "Gui.SellingOptions.Link Lore", linkText),
-                GuiStyle.guard(NAME, (event, holder, item) ->
-                        setLink.accept((Player) event.getWhoClicked())), LINK_COLUMN, 1);
+                GuiStyle.click(NAME, setLink), LINK_COLUMN, 1);
         gui.addItem(option(Material.SUNFLOWER, "Gui.SellingOptions.Price Name",
                         "Gui.SellingOptions.Price Lore", priceText),
-                GuiStyle.guard(NAME, (event, holder, item) ->
-                        setPrice.accept((Player) event.getWhoClicked())), PRICE_COLUMN, 1);
-        gui.addItem(style.backButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> back.accept((Player) event.getWhoClicked())), BACK_COLUMN, 0);
-        gui.addItem(style.exitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_COLUMN, 0);
-        gui.show(viewer);
+                GuiStyle.click(NAME, setPrice), PRICE_COLUMN, 1);
+        gui.addItem(style.backButton(), GuiStyle.click(NAME, back), BACK_COLUMN, 0);
+        gui.addItem(style.exitButton(), GuiStyle.click(NAME, Player::closeInventory), EXIT_COLUMN, 0);
+        style.show(context.plugin(), gui, ROWS, viewer);
     }
 
     private ItemStack notForSaleButton(Kit kit) {

@@ -8,6 +8,7 @@ import com.songoda.core.vortexcore.command.annotation.SubCommand;
 import com.songoda.core.vortexcore.command.annotation.TabComplete;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.api.give.GiveRequest;
 import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;
@@ -57,8 +58,7 @@ public final class KitCommand {
             Lang.send(sender, "Commands.No Such Kit");
             return;
         }
-        GiveResult result = giver.give(GiveRequest.claim(player, kit));
-        messages.send(player, kit, GiveSource.CLAIM, result);
+        menus.claimOrBuy(player, kit);
     }
 
     /**
@@ -87,10 +87,7 @@ public final class KitCommand {
 
     @TabComplete(command = "", argIndex = 0)
     public List<String> completeKit(CommandSender sender) {
-        if (sender instanceof Player player && !player.hasPermission(Permissions.ADMIN)) {
-            return Completions.kitKeys(kits.getVisibleKits(player));
-        }
-        return Completions.kitKeys(kits.getKits());
+        return Completions.kitKeysFor(sender, kits);
     }
 
     @TabComplete(command = "{kit}", argIndex = 1)

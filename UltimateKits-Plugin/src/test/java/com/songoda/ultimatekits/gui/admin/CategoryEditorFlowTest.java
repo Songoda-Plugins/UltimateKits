@@ -1,7 +1,6 @@
 package com.songoda.ultimatekits.gui.admin;
 
 import com.songoda.ultimatekits.api.block.KitBlockManager;
-import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitCategory;
 import com.songoda.ultimatekits.category.CategoriesConfig;
 import com.songoda.ultimatekits.category.CategoryDefinition;
@@ -115,7 +114,6 @@ class CategoryEditorFlowTest {
         assertThat(categories.all()).isEmpty();
         assertThat(kits.getKit("donor")).isPresent();
         assertThat(donorKit.categoryKey()).isEmpty();
-        assertThat(kits.getUncategorisedKits()).extracting(Kit::key).containsExactly("donor");
     }
 
     /**

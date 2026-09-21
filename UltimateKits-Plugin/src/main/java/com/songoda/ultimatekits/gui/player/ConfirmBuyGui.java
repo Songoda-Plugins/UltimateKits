@@ -1,6 +1,5 @@
 package com.songoda.ultimatekits.gui.player;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerTask;
 import com.songoda.core.vortexcore.gui.Gui;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.kit.Kit;
@@ -34,13 +33,11 @@ public final class ConfirmBuyGui {
         gui.setCancelClick(true);
         style.applyBorder(gui, ROWS);
         gui.addItem(kitIcon(kit, priceText), KIT_COLUMN, 0);
-        gui.addItem(style.button(style.buyButtonMaterial(), "Gui.Confirm.Yes"), GuiStyle.guard(NAME,
-                (event, holder, item) -> yes.accept((Player) event.getWhoClicked())), YES_COLUMN, 1);
-        gui.addItem(style.button(style.exitButtonMaterial(), "Gui.Confirm.No"), GuiStyle.guard(NAME,
-                (event, holder, item) -> no.accept((Player) event.getWhoClicked())), NO_COLUMN, 1);
-        SchedulerTask refresh = style.startBorderRefresh(context.plugin(), gui, ROWS);
-        gui.setOnClose(event -> GuiStyle.cancel(refresh));
-        gui.show(viewer);
+        gui.addItem(style.button(style.buyButtonMaterial(), "Gui.Confirm.Yes"),
+                GuiStyle.click(NAME, yes), YES_COLUMN, 1);
+        gui.addItem(style.button(style.exitButtonMaterial(), "Gui.Confirm.No"),
+                GuiStyle.click(NAME, no), NO_COLUMN, 1);
+        style.show(context.plugin(), gui, ROWS, viewer);
     }
 
     private ItemStack kitIcon(Kit kit, String priceText) {

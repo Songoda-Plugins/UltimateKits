@@ -40,21 +40,16 @@ public final class CategoryEditorGui {
         int[] reserved = {CREATE_SLOT, EXIT_SLOT};
         int rows = style.rowsFor(categories.size(), candidate -> style.contentSlots(candidate, reserved));
         int[] pattern = style.contentSlots(rows, reserved);
-        PaginatedGui gui = new PaginatedGui(context.title("Gui.CategoryEditor.Title"), rows);
-        gui.setPageIndicatorSlot(-1);
-        gui.setPreviousButtonSupplier(style::previousPageButton);
-        gui.setNextButtonSupplier(style::nextPageButton);
-        gui.setSlotPattern(pattern);
-        style.applyBorder(gui, rows);
-        gui.addStaticItem(createButton(), GuiStyle.guard(NAME, (event, holder, item) ->
-                actions.create().accept((Player) event.getWhoClicked())), CREATE_SLOT % 9, CREATE_SLOT / 9);
-        gui.addStaticItem(style.exitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_SLOT % 9, EXIT_SLOT / 9);
+        PaginatedGui gui = style.paginated(NAME, context.title("Gui.CategoryEditor.Title"), rows, pattern);
+        gui.addStaticItem(createButton(), GuiStyle.click(NAME, actions.create()),
+                CREATE_SLOT % 9, CREATE_SLOT / 9);
+        gui.addStaticItem(style.exitButton(), GuiStyle.click(NAME, Player::closeInventory),
+                EXIT_SLOT % 9, EXIT_SLOT / 9);
         for (KitCategory category : categories) {
             gui.addItem(icon(category), GuiStyle.guard(NAME, (event, holder, item) ->
                     click(actions, category, event)));
         }
-        gui.show(viewer);
+        style.show(context.plugin(), gui, rows, viewer);
         style.fillPagingGaps(gui, rows, categories.size(), pattern.length);
     }
 

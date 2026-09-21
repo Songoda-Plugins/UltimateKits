@@ -41,22 +41,11 @@ public final class PreviewKitCommand {
             Lang.send(sender, "Commands.No Such Kit");
             return;
         }
-        if (!mayPreview(player, kit)) {
-            Lang.send(sender, "Commands.No Permission");
-            return;
-        }
         menus.openPreview(player, kit);
     }
 
     @TabComplete(command = "", argIndex = 0)
     public List<String> completeKit(CommandSender sender) {
-        if (sender instanceof Player player && !player.hasPermission(Permissions.ADMIN)) {
-            return Completions.kitKeys(kits.getVisibleKits(player));
-        }
-        return Completions.kitKeys(kits.getKits());
-    }
-
-    private boolean mayPreview(Player player, Kit kit) {
-        return player.hasPermission(Permissions.ADMIN) || kits.getVisibleKits(player).contains(kit);
+        return Completions.kitKeysFor(sender, kits);
     }
 }

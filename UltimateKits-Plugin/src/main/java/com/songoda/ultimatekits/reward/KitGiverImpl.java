@@ -1,5 +1,6 @@
 package com.songoda.ultimatekits.reward;
 
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.event.KitGivenEvent;
 import com.songoda.ultimatekits.api.event.KitPreGiveEvent;
@@ -75,6 +76,9 @@ public final class KitGiverImpl implements KitGiver {
         if (!hasPermission(request)) {
             return Optional.of(GiveResult.Reason.NO_PERMISSION);
         }
+        if (request.kit().items().isEmpty()) {
+            return Optional.of(GiveResult.Reason.NO_REWARDS);
+        }
         Optional<GiveResult.Reason> waiting = checkCooldown(request);
         return waiting.isPresent() ? waiting : checkPurchase(request);
     }
@@ -84,16 +88,24 @@ public final class KitGiverImpl implements KitGiver {
     }
 
     private static String permissionNode(GiveRequest request) {
-        String action = request.source() == GiveSource.PURCHASE ? "buy" : "claim";
-        return "ultimatekits." + action + "." + request.kit().key();
+        return request.source() == GiveSource.PURCHASE
+                ? Permissions.buy(request.kit())
+                : Permissions.claim(request.kit());
     }
 
+    /**
+     * A player whose claims are still being read is refused: answering from an empty cache would
+     * hand out a kit that is really on cooldown, which relogging would then repeat at will.
+     */
     private Optional<GiveResult.Reason> checkCooldown(GiveRequest request) {
-        if (request.ignoreCooldown()) {
+        Kit kit = request.kit();
+        if (request.ignoreCooldown() || !(kit.isSingleUse() || kit.delaySeconds() > 0)) {
             return Optional.empty();
         }
         UUID playerId = request.player().getUniqueId();
-        Kit kit = request.kit();
+        if (cooldowns.isLoading(playerId)) {
+            return Optional.of(GiveResult.Reason.NOT_READY);
+        }
         if (kit.isSingleUse()) {
             return cooldowns.hasClaimed(playerId, kit)
                     ? Optional.of(GiveResult.Reason.ALREADY_CLAIMED)
@@ -108,7 +120,7 @@ public final class KitGiverImpl implements KitGiver {
         if (request.source() != GiveSource.PURCHASE) {
             return Optional.empty();
         }
-        Optional<BigDecimal> price = request.kit().price();
+        Optional<BigDecimal> price = request.kit().salePrice();
         if (price.isEmpty()) {
             return Optional.of(GiveResult.Reason.NOT_FOR_SALE);
         }
@@ -125,9 +137,6 @@ public final class KitGiverImpl implements KitGiver {
         Kit kit = request.kit();
         if (kit.animation() != KitAnimation.ROULETTE) {
             return selector.select(kit, request.itemLimit(), request.multiplier());
-        }
-        if (kit.items().isEmpty()) {
-            return List.of();
         }
         List<KitItem> spins = new ArrayList<>();
         for (int spin = 0; spin < request.multiplier(); spin++) {
@@ -174,7 +183,7 @@ public final class KitGiverImpl implements KitGiver {
     }
 
     private static Optional<BigDecimal> priceToPay(GiveRequest request) {
-        return request.source() == GiveSource.PURCHASE ? request.kit().price() : Optional.empty();
+        return request.source() == GiveSource.PURCHASE ? request.kit().salePrice() : Optional.empty();
     }
 
     private GiveResult.Reason withdrawalRefusal() {

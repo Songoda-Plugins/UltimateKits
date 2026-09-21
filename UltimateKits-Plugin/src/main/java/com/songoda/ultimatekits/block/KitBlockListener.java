@@ -3,20 +3,17 @@ package com.songoda.ultimatekits.block;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
 import com.songoda.core.vortexcore.vinject.annotation.RegisterListener;
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;
-import com.songoda.ultimatekits.api.give.GiveRequest;
-import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;
-import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.api.kit.Kit;
-import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.block.decor.DisplayItemTag;
-import com.songoda.ultimatekits.command.Permissions;
 import com.songoda.ultimatekits.crate.CrateItems;
 import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.key.KeyItems;
 import com.songoda.ultimatekits.key.KeyRedeemService;
+import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.reward.GiveMessages;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -43,8 +40,7 @@ import java.util.Optional;
 public final class KitBlockListener implements Listener {
 
     private final KitBlockManagerImpl blocks;
-    private final KitManager kits;
-    private final KitGiver giver;
+    private final KitManagerImpl kits;
     private final GiveMessages giveMessages;
     private final Menus menus;
     private final DisplayItemTag displayItems;
@@ -52,12 +48,11 @@ public final class KitBlockListener implements Listener {
     private final KeyRedeemService keys;
     private final CrateItems crateItems;
 
-    public KitBlockListener(KitBlockManagerImpl blocks, KitManager kits, KitGiver giver,
+    public KitBlockListener(KitBlockManagerImpl blocks, KitManagerImpl kits,
                             GiveMessages giveMessages, Menus menus, DisplayItemTag displayItems,
                             KeyItems keyItems, KeyRedeemService keys, CrateItems crateItems) {
         this.blocks = blocks;
         this.kits = kits;
-        this.giver = giver;
         this.giveMessages = giveMessages;
         this.menus = menus;
         this.displayItems = displayItems;
@@ -106,7 +101,7 @@ public final class KitBlockListener implements Listener {
         String kitKey = bound.get().kitKey();
         blocks.unbind(position);
         Lang.send(event.getPlayer(), "Commands.Block Unbound",
-                new MiniMessagePlaceholder("kit", displayNameOf(kitKey)),
+                new MiniMessagePlaceholder("kit", kits.displayNameOf(kitKey)),
                 new MiniMessagePlaceholder("value", Lang.translateBlockName(event.getBlock().getType())));
     }
 
@@ -145,25 +140,12 @@ public final class KitBlockListener implements Listener {
         }
         switch (outcome) {
             case PREVIEW -> menus.openPreview(player, kit);
-            case CLAIM_OR_BUY -> claimOrBuy(player, kit);
+            case CLAIM_OR_BUY -> menus.claimOrBuy(player, kit);
             case REDEEM_KEY -> redeem(player, kit);
             case NEED_KEY -> Lang.send(player, "General.Need Key");
             default -> {
             }
         }
-    }
-
-    /**
-     * Design 7.5: a kit the player cannot claim but may buy goes through the buy flow, and the
-     * cooldown is untouched until something is actually delivered.
-     */
-    private void claimOrBuy(Player player, Kit kit) {
-        if (kit.isBuyable() && !player.hasPermission(Permissions.claim(kit))) {
-            menus.openBuy(player, kit);
-            return;
-        }
-        GiveResult result = giver.give(GiveRequest.claim(player, kit));
-        giveMessages.send(player, kit, GiveSource.CLAIM, result);
     }
 
     /**
@@ -198,9 +180,5 @@ public final class KitBlockListener implements Listener {
         EquipmentSlot hand = event.getHand();
         return hand != null
                 && crateItems.read(event.getPlayer().getInventory().getItem(hand)).isPresent();
-    }
-
-    private String displayNameOf(String kitKey) {
-        return kits.getKit(kitKey).map(Kit::displayName).orElse(kitKey);
     }
 }

@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.command;
 
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.api.give.GiveRequest;
 import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;
@@ -77,30 +78,18 @@ class KitCommandTest {
         lang.verify(() -> Lang.send(console, "Commands.Kit Usage"));
     }
 
+    /**
+     * The command takes the same route as the selector and a kit block, so a kit the player may
+     * only buy opens the buy flow instead of being refused for a missing claim permission.
+     */
     @Test
-    void aClaimIsGivenAndItsResultIsReported() {
+    void aClaimTakesTheSameRouteAsEveryOtherClaim() {
         PlayerMock player = server.addPlayer("Ada");
-        GiveResult result = new GiveResult.Given(List.of());
-        when(giver.give(any())).thenReturn(result);
 
         command.claim(player, kit);
 
-        ArgumentCaptor<GiveRequest> request = ArgumentCaptor.forClass(GiveRequest.class);
-        verify(giver).give(request.capture());
-        assertThat(request.getValue().source()).isEqualTo(GiveSource.CLAIM);
-        assertThat(request.getValue().ignoreCooldown()).isFalse();
-        verify(messages).send(player, kit, GiveSource.CLAIM, result);
-    }
-
-    @Test
-    void aRefusedClaimIsReportedTheSameWay() {
-        PlayerMock player = server.addPlayer("Ada");
-        GiveResult result = new GiveResult.Refused(GiveResult.Reason.COOLDOWN);
-        when(giver.give(any())).thenReturn(result);
-
-        command.claim(player, kit);
-
-        verify(messages).send(player, kit, GiveSource.CLAIM, result);
+        verify(menus).claimOrBuy(player, kit);
+        verifyNoInteractions(giver, messages);
     }
 
     @Test

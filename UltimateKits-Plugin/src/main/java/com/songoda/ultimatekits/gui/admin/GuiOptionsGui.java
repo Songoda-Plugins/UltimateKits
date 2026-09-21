@@ -57,13 +57,10 @@ public final class GuiOptionsGui {
                         context.texts().lines("Gui.GuiOptions.Hidden Lore", new MiniMessagePlaceholder("value",
                                 context.texts().text(kit.hidden()
                                         ? "Gui.GuiOptions.Hidden" : "Gui.GuiOptions.Visible")))),
-                GuiStyle.guard(NAME, (event, holder, item) ->
-                        toggleHidden.accept((Player) event.getWhoClicked())), HIDDEN_COLUMN, 1);
-        gui.addItem(style.backButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> back.accept((Player) event.getWhoClicked())), BACK_COLUMN, 0);
-        gui.addItem(style.exitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_COLUMN, 0);
-        gui.show(viewer);
+                GuiStyle.click(NAME, toggleHidden), HIDDEN_COLUMN, 1);
+        gui.addItem(style.backButton(), GuiStyle.click(NAME, back), BACK_COLUMN, 0);
+        gui.addItem(style.exitButton(), GuiStyle.click(NAME, Player::closeInventory), EXIT_COLUMN, 0);
+        style.show(context.plugin(), gui, ROWS, viewer);
     }
 
     private static void either(boolean rightClick, Consumer<Player> onRight, Consumer<Player> onLeft,

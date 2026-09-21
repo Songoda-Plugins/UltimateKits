@@ -107,6 +107,7 @@ class KitGiverImplTest {
 
     @Test
     void refusesWhenOnCooldown() {
+        kit.setDelaySeconds(600);
         when(cooldowns.getRemaining(PLAYER_ID, kit)).thenReturn(Optional.of(Duration.ofMinutes(5)));
 
         assertThat(giver.give(GiveRequest.claim(player, kit)))
@@ -393,15 +394,72 @@ class KitGiverImplTest {
         verify(inventory, never()).getItem(anyInt());
     }
 
+    /**
+     * A roulette kit with nothing in it used to record a cooldown and write a pending row for a
+     * reward that did not exist, leaving the player with nothing and a wait.
+     */
     @Test
-    void anEmptyRouletteKitDeliversNothingWithoutSpinning() {
+    void anEmptyRouletteKitIsRefusedBeforeAnythingIsRecorded() {
         kit.setAnimation(KitAnimation.ROULETTE);
+        kit.setDelaySeconds(600);
         kit.setItems(List.of());
-        when(pending.add(any(), any(), any(), any()))
-                .thenReturn(new PendingReward(UUID.randomUUID(), PLAYER_ID, "tools", GiveSource.CLAIM, List.of()));
 
-        assertThat(giver.give(GiveRequest.claim(player, kit))).isEqualTo(new GiveResult.Given(List.of()));
+        assertThat(giver.give(GiveRequest.claim(player, kit)))
+                .isEqualTo(new GiveResult.Refused(GiveResult.Reason.NO_REWARDS));
         verify(selector, never()).spin(any());
+        verifyNoInteractions(recorder, pending, presenter, deliverer);
+    }
+
+    @Test
+    void anEmptyKitIsRefusedEvenWhenTheGiveIsForced() {
+        kit.setItems(List.of());
+
+        assertThat(giver.give(GiveRequest.forced(player, kit, GiveSource.COMMAND)))
+                .isEqualTo(new GiveResult.Refused(GiveResult.Reason.NO_REWARDS));
+        verifyNoInteractions(recorder, deliverer);
+    }
+
+    /**
+     * The cache is empty until the player's rows arrive, so answering from it would hand out a kit
+     * that is really on cooldown - repeatable at will by relogging.
+     */
+    @Test
+    void refusesWhileTheClaimsAreStillBeingRead() {
+        kit.setDelaySeconds(600);
+        when(cooldowns.isLoading(PLAYER_ID)).thenReturn(true);
+
+        assertThat(giver.give(GiveRequest.claim(player, kit)))
+                .isEqualTo(new GiveResult.Refused(GiveResult.Reason.NOT_READY));
+        verifyNoInteractions(recorder, deliverer, pending, presenter);
+    }
+
+    @Test
+    void aSingleUseKitIsAlsoRefusedWhileTheClaimsAreStillBeingRead() {
+        kit.setDelaySeconds(-1);
+        when(cooldowns.isLoading(PLAYER_ID)).thenReturn(true);
+
+        assertThat(giver.give(GiveRequest.claim(player, kit)))
+                .isEqualTo(new GiveResult.Refused(GiveResult.Reason.NOT_READY));
+        verifyNoInteractions(recorder, deliverer);
+    }
+
+    /**
+     * A key or a crate ignores the cooldown altogether, so it has nothing to wait for.
+     */
+    @Test
+    void aRequestThatIgnoresTheCooldownIsGivenWhileTheClaimsAreStillBeingRead() {
+        kit.setDelaySeconds(600);
+        when(cooldowns.isLoading(PLAYER_ID)).thenReturn(true);
+
+        assertThat(giver.give(GiveRequest.forced(player, kit, GiveSource.KEY)))
+                .isInstanceOf(GiveResult.Given.class);
+    }
+
+    @Test
+    void aKitWithNoDelayIsGivenWhileTheClaimsAreStillBeingRead() {
+        when(cooldowns.isLoading(PLAYER_ID)).thenReturn(true);
+
+        assertThat(giver.give(GiveRequest.claim(player, kit))).isInstanceOf(GiveResult.Given.class);
     }
 
     private void cancelPreGiveEvent() {

@@ -57,7 +57,7 @@ class KeyRedeemServiceTest {
     private final KitGiver giver = mock(KitGiver.class);
     private final GeneralSettingsView settings = mock(GeneralSettingsView.class);
     private final KeysConfig definitions = new KeysConfig();
-    private final KitDefinition tools = new KitDefinition("tools");
+    private final KitDefinition tools = kitWithAReward();
 
     private ServerMock server;
     private PlayerMock player;
@@ -267,6 +267,12 @@ class KeyRedeemServiceTest {
                 .isInstanceOf(IllegalStateException.class);
 
         assertThat(held().getAmount()).isEqualTo(3);
+    }
+
+    private static KitDefinition kitWithAReward() {
+        KitDefinition kit = new KitDefinition("tools");
+        kit.setItems(List.of(new KitItem.CommandReward("say hi", RewardOptions.defaults())));
+        return kit;
     }
 
     private KitGiverImpl giverDelivering(RewardDeliverer deliverer) {

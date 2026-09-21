@@ -66,6 +66,17 @@ public sealed interface GiveResult permits GiveResult.Given, GiveResult.Refused 
         /**
          * The kit is not configured to be purchased.
          */
-        NOT_FOR_SALE
+        NOT_FOR_SALE,
+
+        /**
+         * The player's stored claims have not been read yet, so whether the kit may be claimed is
+         * not known. The request is refused rather than risking a second claim.
+         */
+        NOT_READY,
+
+        /**
+         * The kit has no rewards to give.
+         */
+        NO_REWARDS
     }
 }

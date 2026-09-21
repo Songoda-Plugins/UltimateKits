@@ -11,7 +11,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.List;
-import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -46,10 +45,7 @@ public final class RewardDeliverer {
         if (settings.autoEquipArmor() && equipper.tryEquip(player, item)) {
             return;
         }
-        Map<Integer, ItemStack> overflow = player.getInventory().addItem(item);
-        for (ItemStack left : overflow.values()) {
-            player.getWorld().dropItem(player.getLocation(), left);
-        }
+        InventorySpace.give(player, item);
     }
 
     private void runCommand(Player player, String kitKey, KitItem.CommandReward reward) {

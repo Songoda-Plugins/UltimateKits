@@ -132,7 +132,6 @@ class KitManagerImplTest {
 
         assertThat(manager.categoryOf(orphan)).isEmpty();
         assertThat(manager.categoryOf(homed)).contains(donor);
-        assertThat(manager.getUncategorisedKits()).extracting(Kit::key).containsExactly("orphan");
     }
 
     @Test

@@ -5,7 +5,6 @@ import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitAnimation;
-import com.songoda.ultimatekits.api.kit.KitCategory;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.api.kit.RewardOptions;
 import com.songoda.ultimatekits.category.CategoryManager;
@@ -17,6 +16,7 @@ import com.songoda.ultimatekits.kit.KitDefinition;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.kit.KitNames;
 import com.songoda.ultimatekits.listener.SessionCleanup;
+import com.songoda.ultimatekits.reward.InventorySpace;
 import net.vortexdevelopment.vinject.annotation.component.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -28,7 +28,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -39,9 +38,9 @@ import java.util.function.UnaryOperator;
 import java.util.logging.Logger;
 
 /**
- * Everything the kit editor and its option menus do. The menus themselves only draw; the rules -
- * when the kit is saved, what a click changes and what happens to the items in the item area -
- * live here.
+ * The kit editor's own rules: when the kit is saved, what a click changes and what happens to the
+ * items in the item area. The menu itself only draws, and the option menus behind its function bar
+ * are {@link KitOptionsMenus}.
  *
  * <p>Design 6.1 in one sentence: the admin's inventory is never saved, cleared or replaced, and
  * whatever is in the item area goes back to the admin on every way out of the editor, including
@@ -52,31 +51,24 @@ public final class KitEditor implements SessionCleanup {
 
     private static final Logger LOGGER = Logger.getLogger(KitEditor.class.getName());
 
-    private final MenuContext context;
     private final KitManagerImpl kits;
-    private final CategoryManager categories;
     private final Economy economy;
-    private final Prompts prompts;
     private final EditorSessions sessions;
+    private final EditorPrompts dialogs;
     private final EditorItemLore markers;
     private final KitEditorGui editorGui;
-    private final GeneralOptionsGui generalGui;
-    private final SellingOptionsGui sellingGui;
-    private final GuiOptionsGui guiOptionsGui;
+    private final KitOptionsMenus options;
 
     public KitEditor(MenuContext context, KitManagerImpl kits, CategoryManager categories,
                      Economy economy, Prompts prompts, EditorSessions sessions) {
-        this.context = context;
         this.kits = kits;
-        this.categories = categories;
         this.economy = economy;
-        this.prompts = prompts;
         this.sessions = sessions;
+        this.dialogs = new EditorPrompts(kits, prompts, sessions);
         this.markers = new EditorItemLore(context.plugin(), economy, context.texts(), context.itemText());
         this.editorGui = new KitEditorGui(context);
-        this.generalGui = new GeneralOptionsGui(context);
-        this.sellingGui = new SellingOptionsGui(context);
-        this.guiOptionsGui = new GuiOptionsGui(context);
+        this.options = new KitOptionsMenus(context, kits, categories, economy, dialogs,
+                (admin, kitKey, back) -> open(admin, kitKey, back, false));
     }
 
     public void open(Player admin, Kit kit, @Nullable Consumer<Player> back) {
@@ -97,7 +89,7 @@ public final class KitEditor implements SessionCleanup {
 
     @Override
     public void onSessionEnd(UUID playerId) {
-        prompts.cancel(playerId);
+        dialogs.cancel(playerId);
         sessions.get(playerId).ifPresent(session -> {
             sessions.end(playerId);
             session.grid().ifPresent(grid -> finish(Bukkit.getPlayer(playerId), session, grid));
@@ -110,8 +102,8 @@ public final class KitEditor implements SessionCleanup {
      * session knows its inventory before the admin can click anything in it.
      */
     private void open(Player admin, String kitKey, @Nullable Consumer<Player> back, boolean functionMode) {
-        closeQuietly(admin);
-        KitDefinition kit = definition(admin, kitKey);
+        dialogs.closeQuietly(admin);
+        KitDefinition kit = dialogs.definition(admin, kitKey);
         if (kit == null) {
             return;
         }
@@ -128,9 +120,9 @@ public final class KitEditor implements SessionCleanup {
     private KitEditorGui.Actions actions(String kitKey, @Nullable Consumer<Player> back) {
         return new KitEditorGui.Actions(back,
                 admin -> toggleMode(admin, kitKey),
-                admin -> openGeneralOptions(admin, kitKey, back),
-                admin -> openSellingOptions(admin, kitKey, back),
-                admin -> openGuiOptions(admin, kitKey, back),
+                admin -> options.openGeneral(admin, kitKey, back),
+                admin -> options.openSelling(admin, kitKey, back),
+                admin -> options.openAppearance(admin, kitKey, back),
                 admin -> addCommand(admin, kitKey, back),
                 admin -> addMoney(admin, kitKey, back),
                 admin -> cloneKit(admin, kitKey, back),
@@ -168,7 +160,7 @@ public final class KitEditor implements SessionCleanup {
      */
     private void onOpenEditor(Player admin, String kitKey, BiConsumer<EditorSession, KitDefinition> action) {
         EditorSession session = sessions.get(admin.getUniqueId()).orElse(null);
-        KitDefinition kit = definition(admin, kitKey);
+        KitDefinition kit = dialogs.definition(admin, kitKey);
         if (session == null || kit == null) {
             return;
         }
@@ -222,7 +214,7 @@ public final class KitEditor implements SessionCleanup {
         changeOptions(kitKey, target, options -> new RewardOptions(
                 raise ? EditorItemLore.raiseChance(options) : EditorItemLore.lowerChance(options),
                 options.displayItem(), options.displayName(), options.displayLore()));
-        KitDefinition kit = definition(admin, kitKey);
+        KitDefinition kit = dialogs.definition(admin, kitKey);
         if (kit == null) {
             return;
         }
@@ -230,7 +222,7 @@ public final class KitEditor implements SessionCleanup {
     }
 
     private void promptDisplayItem(Player admin, String kitKey, Target target, @Nullable Consumer<Player> back) {
-        ask(admin, "Prompts.Item Display Material", (player, answer) -> {
+        dialogs.ask(admin, "Prompts.Item Display Material", (player, answer) -> {
             Material material = Material.matchMaterial(answer);
             if (material == null) {
                 Lang.send(player, "Commands.Unknown Material", new MiniMessagePlaceholder("value", answer));
@@ -244,14 +236,14 @@ public final class KitEditor implements SessionCleanup {
 
     private void promptOption(Player admin, String kitKey, Target target, @Nullable Consumer<Player> back,
                               String promptKey, ChangeFor change) {
-        ask(admin, promptKey, (player, answer) -> {
+        dialogs.ask(admin, promptKey, (player, answer) -> {
             changeOptions(kitKey, target, change.of(answer));
             open(player, kitKey, back, true);
         }, player -> open(player, kitKey, back, true));
     }
 
     private void addCommand(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        ask(admin, "Prompts.Kit Command", (player, answer) -> {
+        dialogs.ask(admin, "Prompts.Kit Command", (player, answer) -> {
             String command = answer.startsWith("/") ? answer.substring(1) : answer;
             if (append(kitKey, new KitItem.CommandReward(command, RewardOptions.defaults()))) {
                 Lang.send(player, "Commands.Command Added", new MiniMessagePlaceholder("value", command));
@@ -263,7 +255,7 @@ public final class KitEditor implements SessionCleanup {
     }
 
     private void addMoney(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        askNumber(admin, "Prompts.Kit Money", (player, amount) -> {
+        dialogs.askNumber(admin, "Prompts.Kit Money", (player, amount) -> {
             if (amount.signum() <= 0) {
                 Lang.send(player, "Commands.Not A Positive Number",
                         new MiniMessagePlaceholder("value", amount.toPlainString()));
@@ -282,7 +274,7 @@ public final class KitEditor implements SessionCleanup {
      * missing kit: reopening it is what reports it.
      */
     private void cloneKit(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        ask(admin, "Prompts.Kit Clone Name", (player, answer) ->
+        dialogs.ask(admin, "Prompts.Kit Clone Name", (player, answer) ->
                         kits.getDefinition(kitKey).ifPresentOrElse(
                                 source -> cloneInto(player, source, answer, back),
                                 () -> open(player, kitKey, back, false)),
@@ -366,11 +358,7 @@ public final class KitEditor implements SessionCleanup {
                     + " whose admin is offline; " + items.size() + " stack(s) stayed in the kit only.");
             return;
         }
-        for (ItemStack item : items) {
-            for (ItemStack left : admin.getInventory().addItem(item).values()) {
-                admin.getWorld().dropItemNaturally(admin.getLocation(), left);
-            }
-        }
+        items.forEach(item -> InventorySpace.give(admin, item));
     }
 
     private void drawPlain(Inventory grid, EditorSession session) {
@@ -379,219 +367,6 @@ public final class KitEditor implements SessionCleanup {
         for (int i = 0; i < slots.length; i++) {
             grid.setItem(slots[i], i < rewards.size() ? markers.decorate(rewards.get(i), false) : null);
         }
-    }
-
-    // -- option menus -----------------------------------------------------------------------
-
-    private void openGeneralOptions(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        admin.closeInventory();
-        KitDefinition kit = definition(admin, kitKey);
-        if (kit == null) {
-            return;
-        }
-        generalGui.open(admin, kit, delayText(kit), categoryText(kit),
-                viewer -> open(viewer, kitKey, back, false),
-                viewer -> promptDelay(viewer, kitKey, back),
-                viewer -> promptCategory(viewer, kitKey, back),
-                viewer -> clearCategory(viewer, kitKey, back),
-                viewer -> promptDestroy(viewer, kitKey, back));
-    }
-
-    private void promptDelay(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        askNumber(admin, "Prompts.Kit Delay", (player, seconds) -> {
-            withKit(kitKey, kit -> kit.setDelaySeconds(seconds.longValue()));
-            openGeneralOptions(player, kitKey, back);
-        }, player -> openGeneralOptions(player, kitKey, back));
-    }
-
-    private void promptCategory(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        ask(admin, "Prompts.Kit Category", (player, answer) -> {
-            Optional<KitCategory> category = categories.findByDisplayName(answer);
-            if (category.isEmpty()) {
-                Lang.send(player, "Commands.Unknown Category");
-            } else {
-                withKit(kitKey, kit -> kit.setCategoryKey(category.get().key()));
-                Lang.send(player, "Commands.Category Assigned",
-                        new MiniMessagePlaceholder("kit", displayName(kitKey)),
-                        new MiniMessagePlaceholder("value", category.get().displayName()));
-            }
-            openGeneralOptions(player, kitKey, back);
-        }, player -> openGeneralOptions(player, kitKey, back));
-    }
-
-    private void clearCategory(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        withKit(kitKey, KitDefinition::clearCategory);
-        Lang.send(admin, "Commands.Category Cleared", new MiniMessagePlaceholder("kit", displayName(kitKey)));
-        openGeneralOptions(admin, kitKey, back);
-    }
-
-    private void promptDestroy(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        ask(admin, "Prompts.Kit Destroy", new MiniMessagePlaceholder("kit", kitKey), (player, answer) -> {
-            if (!answer.equals(kitKey)) {
-                Lang.send(player, "Commands.Kit Not Destroyed");
-                openGeneralOptions(player, kitKey, back);
-                return;
-            }
-            kits.deleteKit(kitKey);
-            Lang.send(player, "Commands.Kit Destroyed");
-        }, player -> openGeneralOptions(player, kitKey, back));
-    }
-
-    private void openSellingOptions(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        closeQuietly(admin);
-        KitDefinition kit = definition(admin, kitKey);
-        if (kit == null) {
-            return;
-        }
-        sellingGui.open(admin, kit, kit.link().orElseGet(this::unset),
-                kit.price().map(economy::format).orElseGet(this::unset),
-                viewer -> open(viewer, kitKey, back, false),
-                viewer -> clearSale(viewer, kitKey, back),
-                viewer -> promptLink(viewer, kitKey, back),
-                viewer -> promptPrice(viewer, kitKey, back));
-    }
-
-    private void clearSale(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        withKit(kitKey, KitDefinition::clearSale);
-        openSellingOptions(admin, kitKey, back);
-    }
-
-    private void promptLink(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        ask(admin, "Prompts.Kit Link", (player, answer) -> {
-            boolean hadPrice = kits.getDefinition(kitKey).flatMap(KitDefinition::price).isPresent();
-            withKit(kitKey, kit -> kit.setLink(answer));
-            if (hadPrice) {
-                Lang.send(player, "Commands.Link Replaces Price");
-            }
-            openSellingOptions(player, kitKey, back);
-        }, player -> openSellingOptions(player, kitKey, back));
-    }
-
-    private void promptPrice(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        if (!economy.isAvailable()) {
-            Lang.send(admin, "Commands.No Economy Plugin");
-            return;
-        }
-        askNumber(admin, "Prompts.Kit Price", (player, amount) -> {
-            if (amount.signum() <= 0) {
-                Lang.send(player, "Commands.Not A Positive Number",
-                        new MiniMessagePlaceholder("value", amount.toPlainString()));
-                openSellingOptions(player, kitKey, back);
-                return;
-            }
-            boolean hadLink = kits.getDefinition(kitKey).flatMap(KitDefinition::link).isPresent();
-            withKit(kitKey, kit -> kit.setPrice(amount));
-            if (hadLink) {
-                Lang.send(player, "Commands.Price Replaces Link");
-            }
-            openSellingOptions(player, kitKey, back);
-        }, player -> openSellingOptions(player, kitKey, back));
-    }
-
-    private void openGuiOptions(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        closeQuietly(admin);
-        KitDefinition kit = definition(admin, kitKey);
-        if (kit == null) {
-            return;
-        }
-        guiOptionsGui.open(admin, kit, kit.title().orElseGet(this::unset),
-                viewer -> open(viewer, kitKey, back, false),
-                viewer -> promptTitle(viewer, kitKey, back),
-                viewer -> resetTitle(viewer, kitKey, back),
-                viewer -> setDisplayItem(viewer, kitKey, back),
-                viewer -> removeDisplayItem(viewer, kitKey, back),
-                viewer -> toggleHidden(viewer, kitKey, back));
-    }
-
-    private void promptTitle(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        ask(admin, "Prompts.Kit Title", (player, answer) -> {
-            withKit(kitKey, kit -> kit.setTitle(answer));
-            Lang.send(player, "Commands.Title Set", new MiniMessagePlaceholder("value", answer),
-                    new MiniMessagePlaceholder("kit", displayName(kitKey)));
-            openGuiOptions(player, kitKey, back);
-        }, player -> openGuiOptions(player, kitKey, back));
-    }
-
-    private void resetTitle(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        withKit(kitKey, KitDefinition::clearTitle);
-        Lang.send(admin, "Commands.Title Reset", new MiniMessagePlaceholder("kit", displayName(kitKey)));
-        openGuiOptions(admin, kitKey, back);
-    }
-
-    private void setDisplayItem(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        ItemStack hand = admin.getInventory().getItemInMainHand();
-        if (hand.getType().isAir()) {
-            Lang.send(admin, "Commands.Must Hold Item");
-            return;
-        }
-        withKit(kitKey, kit -> kit.setDisplayItem(hand.clone()));
-        Lang.send(admin, "Commands.Display Item Set", new MiniMessagePlaceholder("kit", displayName(kitKey)));
-        openGuiOptions(admin, kitKey, back);
-    }
-
-    private void removeDisplayItem(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        withKit(kitKey, KitDefinition::clearDisplayItem);
-        Lang.send(admin, "Commands.Display Item Reset", new MiniMessagePlaceholder("kit", displayName(kitKey)));
-        openGuiOptions(admin, kitKey, back);
-    }
-
-    private void toggleHidden(Player admin, String kitKey, @Nullable Consumer<Player> back) {
-        withKit(kitKey, kit -> kit.setHidden(!kit.hidden()));
-        openGuiOptions(admin, kitKey, back);
-    }
-
-    // -- shared -----------------------------------------------------------------------------
-
-    /**
-     * A prompt outlives the tick it was asked in, so only the admin's id is kept and the player is
-     * looked up again when the answer arrives (design 6.5).
-     */
-    private void ask(Player admin, String promptKey, BiConsumer<Player, String> onAnswer,
-                     Consumer<Player> onCancel) {
-        UUID adminId = admin.getUniqueId();
-        closeQuietly(admin);
-        prompts.ask(admin, promptKey, answer -> later(adminId, player -> onAnswer.accept(player, answer)),
-                () -> later(adminId, onCancel));
-    }
-
-    private void ask(Player admin, String promptKey, MiniMessagePlaceholder placeholder,
-                     BiConsumer<Player, String> onAnswer, Consumer<Player> onCancel) {
-        UUID adminId = admin.getUniqueId();
-        closeQuietly(admin);
-        prompts.ask(admin, promptKey, placeholder,
-                answer -> later(adminId, player -> onAnswer.accept(player, answer)),
-                () -> later(adminId, onCancel));
-    }
-
-    private void askNumber(Player admin, String promptKey, BiConsumer<Player, BigDecimal> onAnswer,
-                           Consumer<Player> onCancel) {
-        UUID adminId = admin.getUniqueId();
-        closeQuietly(admin);
-        prompts.askNumber(admin, promptKey, amount -> later(adminId, player -> onAnswer.accept(player, amount)),
-                () -> later(adminId, onCancel));
-    }
-
-    /**
-     * An answer arrives with the admin's screen already cleared: anything they opened while typing
-     * saves and hands its items back first, so what the answer adds is not overwritten a moment
-     * later by a menu that was drawn before it.
-     */
-    private void later(UUID adminId, Consumer<Player> action) {
-        Player player = Bukkit.getPlayer(adminId);
-        if (player == null) {
-            return;
-        }
-        closeQuietly(player);
-        action.accept(player);
-    }
-
-    /**
-     * Closes a menu the plugin is about to replace. The session still saves and hands its items
-     * back; it just does not tell the admin they finished editing, because they did not.
-     */
-    private void closeQuietly(Player admin) {
-        sessions.get(admin.getUniqueId()).ifPresent(EditorSession::markReopening);
-        admin.closeInventory();
     }
 
     private void redraw(EditorSession session, KitDefinition kit) {
@@ -628,7 +403,7 @@ public final class KitEditor implements SessionCleanup {
      * editor, so the admin can rearrange the item area before the answer arrives.
      */
     private void changeOptions(String kitKey, Target target, UnaryOperator<RewardOptions> change) {
-        withKit(kitKey, kit -> {
+        kits.update(kitKey, kit -> {
             List<KitItem> rewards = new ArrayList<>(kit.items());
             int at = EditorSession.indexOf(rewards, target.index(), target.reward());
             if (at < 0) {
@@ -638,40 +413,6 @@ public final class KitEditor implements SessionCleanup {
             rewards.set(at, EditorSession.withOptions(reward, change.apply(reward.options())));
             kit.setItems(rewards);
         });
-    }
-
-    private void withKit(String kitKey, Consumer<KitDefinition> change) {
-        kits.getDefinition(kitKey).ifPresent(kit -> {
-            change.accept(kit);
-            kits.save(kit);
-        });
-    }
-
-    private @Nullable KitDefinition definition(Player admin, String kitKey) {
-        KitDefinition kit = kits.getDefinition(kitKey).orElse(null);
-        if (kit == null) {
-            closeQuietly(admin);
-            Lang.send(admin, "Commands.Unknown Kit", new MiniMessagePlaceholder("kit", kitKey));
-        }
-        return kit;
-    }
-
-    private String displayName(String kitKey) {
-        return kits.getKit(kitKey).map(Kit::displayName).orElse(kitKey);
-    }
-
-    private String delayText(KitDefinition kit) {
-        return kit.delaySeconds() > 0
-                ? context.texts().time(kit.delaySeconds())
-                : String.valueOf(kit.delaySeconds());
-    }
-
-    private String categoryText(KitDefinition kit) {
-        return kits.categoryOf(kit).map(KitCategory::displayName).orElseGet(this::unset);
-    }
-
-    private String unset() {
-        return context.texts().text("Gui.Editor.Unset");
     }
 
     private interface ChangeFor {

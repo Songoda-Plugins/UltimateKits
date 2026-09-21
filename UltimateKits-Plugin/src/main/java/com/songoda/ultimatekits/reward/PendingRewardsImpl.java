@@ -25,6 +25,7 @@ public final class PendingRewardsImpl implements PendingRewards {
     private final WriteQueue writes;
     private final Executor mainThread;
     private final Map<UUID, Owed> owed = new ConcurrentHashMap<>();
+    private final Map<UUID, Object> loading = new ConcurrentHashMap<>();
 
     public PendingRewardsImpl(PendingRewardRepository repository, RewardBlobCodec codec,
                               RewardDeliverer deliverer, WriteQueue writes, Executor mainThread) {
@@ -47,13 +48,22 @@ public final class PendingRewardsImpl implements PendingRewards {
         return reward;
     }
 
+    /**
+     * A delivery that throws puts the reward back: the row is only deleted once something was
+     * really handed over, so a failure is retried on the next join rather than paid twice.
+     */
     @Override
     public boolean deliver(Player player, UUID pendingId) {
         Owed claim = owed.remove(pendingId);
         if (claim == null) {
             return false;
         }
-        deliverer.deliver(player, claim.reward().kitKey(), claim.reward().rewards());
+        try {
+            deliverer.deliver(player, claim.reward().kitKey(), claim.reward().rewards());
+        } catch (RuntimeException e) {
+            owed.put(pendingId, claim);
+            throw e;
+        }
         writes.submit(() -> repository.delete(claim.entity()),
                 () -> "Could not delete the delivered pending reward " + claim.reward().id());
         return true;
@@ -73,16 +83,35 @@ public final class PendingRewardsImpl implements PendingRewards {
      * main thread, so a join can deliver them.
      */
     public CompletableFuture<Void> restore(UUID playerId) {
+        Object token = new Object();
+        loading.put(playerId, token);
         return writes.readAfterPendingWrites(() -> repository.findByPlayerUuid(playerId.toString()))
-                .thenAcceptAsync(this::cache, mainThread)
+                .thenAcceptAsync(rows -> cache(playerId, token, rows), mainThread)
                 .exceptionally(error -> {
+                    loading.remove(playerId, token);
                     LOGGER.log(Level.SEVERE, error, () -> "Could not read the pending rewards of " + playerId
                             + "; they stay in the database and are retried on the next join");
                     return null;
                 });
     }
 
-    private void cache(List<PendingRewardEntity> rows) {
+    /**
+     * Forgets what the player is owed when they leave. The rows stay in the database until
+     * something is really delivered, so the next join reads them again.
+     */
+    public void unload(UUID playerId) {
+        loading.remove(playerId);
+        owed.values().removeIf(claim -> claim.reward().playerId().equals(playerId));
+    }
+
+    /**
+     * Rows read for a player who has already quit are discarded: the continuation runs after
+     * {@code unload}, and nothing would evict the entries it would otherwise re-insert.
+     */
+    private void cache(UUID playerId, Object token, List<PendingRewardEntity> rows) {
+        if (!loading.remove(playerId, token)) {
+            return;
+        }
         for (PendingRewardEntity row : rows) {
             if (!owed.containsKey(row.pendingIdValue())) {
                 restoreRow(row);

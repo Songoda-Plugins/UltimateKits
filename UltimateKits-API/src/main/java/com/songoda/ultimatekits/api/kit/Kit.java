@@ -107,12 +107,22 @@ public interface Kit {
     }
 
     /**
+     * Returns the amount this kit is really sold for. A configured price of zero or less is not a
+     * sale: no economy accepts such a charge, so the kit is treated as not being for sale at all.
+     *
+     * @return the kit's sale price, or empty if the kit is not sold for money
+     */
+    default Optional<BigDecimal> salePrice() {
+        return price().filter(amount -> amount.signum() > 0);
+    }
+
+    /**
      * Returns whether this kit can be bought, either through the server's economy or an
      * external link.
      *
      * @return true if the kit is buyable
      */
     default boolean isBuyable() {
-        return price().isPresent() || link().isPresent();
+        return salePrice().isPresent() || link().isPresent();
     }
 }

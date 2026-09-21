@@ -49,7 +49,7 @@ public final class HologramLines {
         if (kit.link().isPresent()) {
             return texts.text("Hologram.Link");
         }
-        return kit.price()
+        return kit.salePrice()
                 .map(price -> buyLine(price, texts, economy))
                 .orElseGet(() -> texts.text("Hologram.Claim"));
     }

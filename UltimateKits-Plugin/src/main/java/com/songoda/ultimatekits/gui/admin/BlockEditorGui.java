@@ -1,6 +1,5 @@
 package com.songoda.ultimatekits.gui.admin;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerTask;
 import com.songoda.core.vortexcore.gui.Gui;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.block.KitBlock;
@@ -42,17 +41,11 @@ public final class BlockEditorGui {
                 new MiniMessagePlaceholder("kit", kit.displayName())), ROWS);
         gui.setCancelClick(true);
         style.applyBorder(gui, ROWS);
-        gui.addItem(typeButton(block.type()), GuiStyle.guard(NAME,
-                (event, holder, item) -> switchType.accept((Player) event.getWhoClicked())), TYPE_COLUMN, 1);
-        gui.addItem(decorButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> decorOptions.accept((Player) event.getWhoClicked())), DECOR_COLUMN, 1);
-        gui.addItem(editKitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> editKit.accept((Player) event.getWhoClicked())), EDIT_KIT_COLUMN, 1);
-        gui.addItem(style.exitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_COLUMN, 0);
-        SchedulerTask refresh = style.startBorderRefresh(context.plugin(), gui, ROWS);
-        gui.setOnClose(event -> GuiStyle.cancel(refresh));
-        gui.show(viewer);
+        gui.addItem(typeButton(block.type()), GuiStyle.click(NAME, switchType), TYPE_COLUMN, 1);
+        gui.addItem(decorButton(), GuiStyle.click(NAME, decorOptions), DECOR_COLUMN, 1);
+        gui.addItem(editKitButton(), GuiStyle.click(NAME, editKit), EDIT_KIT_COLUMN, 1);
+        gui.addItem(style.exitButton(), GuiStyle.click(NAME, Player::closeInventory), EXIT_COLUMN, 0);
+        style.show(context.plugin(), gui, ROWS, viewer);
     }
 
     private ItemStack typeButton(KitBlockType current) {

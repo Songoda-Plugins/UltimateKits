@@ -5,8 +5,6 @@ import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlockType;
 import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;
-import com.songoda.ultimatekits.api.give.KitGiver;
-import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.block.decor.DisplayItemTag;
 import com.songoda.ultimatekits.crate.CrateDefinitionEntry;
 import com.songoda.ultimatekits.crate.CrateItems;
@@ -19,6 +17,7 @@ import com.songoda.ultimatekits.key.KeyItems;
 import com.songoda.ultimatekits.key.KeyRedeemService;
 import com.songoda.ultimatekits.key.KeyTag;
 import com.songoda.ultimatekits.kit.KitDefinition;
+import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.persistence.WriteQueue;
 import com.songoda.ultimatekits.reward.GiveMessages;
 import org.bukkit.Material;
@@ -61,7 +60,7 @@ class KitBlockListenerTest {
     private static final BlockPosition SPAWN = new BlockPosition("world", 10, 64, 20);
 
     private final KitBlockRepository repository = mock(KitBlockRepository.class);
-    private final KitManager kits = mock(KitManager.class);
+    private final KitManagerImpl kits = mock(KitManagerImpl.class);
     private final GiveMessages giveMessages = mock(GiveMessages.class);
     private final KeyItems keyItems = mock(KeyItems.class);
     private final KeyRedeemService keys = mock(KeyRedeemService.class);
@@ -92,8 +91,9 @@ class KitBlockListenerTest {
         when(kits.getKit(anyString())).thenReturn(Optional.empty());
         when(kits.getKit("tools")).thenReturn(Optional.of(tools));
         crateItems = new CrateItems(plugin, new FakeTexts(), new LegacyItemText());
+        when(kits.displayNameOf(anyString())).thenReturn("Tools");
         server.getPluginManager().registerEvents(new KitBlockListener(blocks, kits,
-                mock(KitGiver.class), giveMessages, menus, tag, keyItems, keys, crateItems), plugin);
+                giveMessages, menus, tag, keyItems, keys, crateItems), plugin);
         server.getPluginManager().registerEvents(
                 new CrateListener(crateItems, crates, kits, giveMessages, menus), plugin);
     }

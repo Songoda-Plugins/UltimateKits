@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.gui;
 
 import com.songoda.ultimatekits.config.InterfaceSettingsView;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -9,6 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -108,6 +110,26 @@ class GuiStyleTest {
                         assertThat(pattern).contains(placement.slot());
                     });
         }
+    }
+
+    /**
+     * The core draws the paging buttons from inside its own click handling, where nothing of ours
+     * can catch a throw, so the supplier has to.
+     */
+    @Test
+    void aPagingButtonThatCannotBeDrawnLeavesItsSlotEmpty() {
+        Supplier<ItemStack> guarded = GuiStyle.pagingButton("Gui.Preview", () -> {
+            throw new IllegalStateException("the language file went away");
+        });
+
+        assertThat(guarded.get()).isNull();
+    }
+
+    @Test
+    void aPagingButtonThatCanBeDrawnIsPassedThrough() {
+        ItemStack button = new ItemStack(Material.PLAYER_HEAD);
+
+        assertThat(GuiStyle.pagingButton("Gui.Preview", () -> button).get()).isSameAs(button);
     }
 
     private static List<Placement> placements(int rewards, int[] pattern) {

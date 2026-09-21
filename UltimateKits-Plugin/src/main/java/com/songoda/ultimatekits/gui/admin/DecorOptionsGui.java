@@ -1,6 +1,5 @@
 package com.songoda.ultimatekits.gui.admin;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerTask;
 import com.songoda.core.vortexcore.gui.Gui;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.block.DecorFlags;
@@ -53,13 +52,9 @@ public final class DecorOptionsGui {
                 DISPLAY_ITEM_COLUMN, toggleDisplayItems);
         toggle(gui, overrideIcon(kit), "Gui.Decor.Display Item Override Name", flags.displayItemOverride(),
                 context.texts().lines("Gui.Decor.Display Item Override Lore"), OVERRIDE_COLUMN, toggleOverride);
-        gui.addItem(style.backButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> back.accept((Player) event.getWhoClicked())), BACK_COLUMN, 0);
-        gui.addItem(style.exitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_COLUMN, 0);
-        SchedulerTask refresh = style.startBorderRefresh(context.plugin(), gui, ROWS);
-        gui.setOnClose(event -> GuiStyle.cancel(refresh));
-        gui.show(viewer);
+        gui.addItem(style.backButton(), GuiStyle.click(NAME, back), BACK_COLUMN, 0);
+        gui.addItem(style.exitButton(), GuiStyle.click(NAME, Player::closeInventory), EXIT_COLUMN, 0);
+        style.show(context.plugin(), gui, ROWS, viewer);
     }
 
     private void toggle(Gui gui, Material material, String nameKey, boolean on, List<String> extraLore,
@@ -71,8 +66,8 @@ public final class DecorOptionsGui {
                         int column, Consumer<Player> action) {
         List<String> lore = new ArrayList<>(extraLore);
         lore.add(context.texts().text(on ? "Gui.Decor.Enabled" : "Gui.Decor.Disabled"));
-        gui.addItem(context.style().labelled(icon, context.texts().text(nameKey), lore), GuiStyle.guard(NAME,
-                (event, holder, item) -> action.accept((Player) event.getWhoClicked())), column, 1);
+        gui.addItem(context.style().labelled(icon, context.texts().text(nameKey), lore),
+                GuiStyle.click(NAME, action), column, 1);
     }
 
     private static ItemStack overrideIcon(Kit kit) {

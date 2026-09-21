@@ -67,9 +67,21 @@ public final class CooldownManagerImpl implements CooldownManager, CooldownRecor
     }
 
     @Override
+    public boolean isLoading(UUID playerId) {
+        return loading.containsKey(playerId);
+    }
+
+    /**
+     * A player whose rows are still in flight is told the whole delay is left: an upper bound is
+     * the only honest answer while the real claim time is unknown, and it never reports less.
+     */
+    @Override
     public Optional<Duration> getRemaining(UUID playerId, Kit kit) {
         if (kit.isSingleUse() || kit.delaySeconds() == 0) {
             return Optional.empty();
+        }
+        if (isLoading(playerId)) {
+            return Optional.of(Duration.ofSeconds(kit.delaySeconds()));
         }
         CooldownEntity claim = claimOf(playerId, kit);
         if (claim == null) {
@@ -82,7 +94,7 @@ public final class CooldownManagerImpl implements CooldownManager, CooldownRecor
 
     @Override
     public boolean hasClaimed(UUID playerId, Kit kit) {
-        return claimOf(playerId, kit) != null;
+        return isLoading(playerId) || claimOf(playerId, kit) != null;
     }
 
     @Override

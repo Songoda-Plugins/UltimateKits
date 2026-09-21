@@ -1,4 +1,4 @@
-package com.songoda.ultimatekits.command;
+package com.songoda.ultimatekits;
 
 import com.songoda.ultimatekits.api.kit.Kit;
 

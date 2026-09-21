@@ -130,19 +130,6 @@ class KitBlockManagerImplTest {
     }
 
     @Test
-    void unbindAllLeavesTheOtherKitsBlocksAlone() {
-        KitBlockManagerImpl blocks = manager();
-        KitBlock tools = blocks.bind(SPAWN, "tools");
-        KitBlock weapons = blocks.bind(NEXT_DOOR, "weapons");
-
-        blocks.unbindAll("tools");
-
-        assertThat(blocks.getBlocks()).containsExactly(weapons);
-        verify(repository).delete((KitBlockEntity) tools);
-        verify(repository, never()).delete((KitBlockEntity) weapons);
-    }
-
-    @Test
     void settingTypeAndDecorUpdatesTheSameEntity() {
         KitBlockManagerImpl blocks = manager();
         KitBlock bound = blocks.bind(SPAWN, "tools");
@@ -196,18 +183,29 @@ class KitBlockManagerImplTest {
         assertThat(seen).containsExactly("bound");
     }
 
+    /**
+     * Design 6.3 from the storage side: a block whose world is missing is handed out exactly as it
+     * was stored and nothing writes it back, so the row survives a session the world spent
+     * unloaded. Whether it is decorated is {@code DecorLifecycle}'s business.
+     */
     @Test
-    void blockWithUnloadedWorldStaysDormantAndUnmodified() {
+    void aBlockWhoseWorldIsMissingIsKeptAsStoredAndNeverWrittenBack() {
         ServerMock server = MockBukkit.mock();
         try {
             server.addSimpleWorld("world");
             BlockPosition inMissingWorld = new BlockPosition("the_nether", 0, 70, 0);
-            when(repository.findAll()).thenReturn(List.of(KitBlockEntity.at(inMissingWorld, "tools")));
+            KitBlockEntity stored = KitBlockEntity.at(inMissingWorld, "tools");
+            stored.setType(KitBlockType.CRATE);
+            stored.setDecor(new DecorFlags(false, true, false, true));
+            when(repository.findAll()).thenReturn(List.of(stored));
 
             KitBlockManagerImpl blocks = manager();
 
-            assertThat(inMissingWorld.toLocation()).isEmpty();
-            assertThat(blocks.getBlock(inMissingWorld)).isPresent();
+            assertThat(blocks.getBlock(inMissingWorld)).hasValueSatisfying(block -> {
+                assertThat(block.kitKey()).isEqualTo("tools");
+                assertThat(block.type()).isEqualTo(KitBlockType.CRATE);
+                assertThat(block.decor()).isEqualTo(new DecorFlags(false, true, false, true));
+            });
             assertThat(blocks.getBlocks("tools")).hasSize(1);
             verify(repository).findAll();
             verifyNoMoreInteractions(repository);

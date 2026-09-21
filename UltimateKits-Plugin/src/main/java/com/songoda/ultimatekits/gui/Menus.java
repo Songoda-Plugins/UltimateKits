@@ -12,7 +12,7 @@ import com.songoda.ultimatekits.api.give.GiveSource;
 import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitCategory;
-import com.songoda.ultimatekits.command.Permissions;
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.block.KitBlockManagerImpl;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.config.Settings;
@@ -217,10 +217,23 @@ public final class Menus {
         openPreview(player, kit, null);
     }
 
+    /**
+     * The only gate on previewing: the preview permission, refused here however the preview was
+     * reached - command, block, crate or menu. A hidden kit previews normally; an admin who binds
+     * one to a block, or a crate that names one, is deliberately handing out that access.
+     */
     public void openPreview(Player player, Kit kit, @Nullable Consumer<Player> back) {
+        if (!mayPreview(player, kit)) {
+            Lang.send(player, "Commands.No Permission");
+            return;
+        }
         Lang.send(player, "General.Previewing Kit", new MiniMessagePlaceholder("kit", kit.displayName()));
         previewGui.open(player, kit, previewModel.previewItems(kit, player), back,
                 buyOption(player, kit, back), editOption(player, kit, back));
+    }
+
+    boolean mayPreview(Player player, Kit kit) {
+        return player.hasPermission(Permissions.ADMIN) || kits.mayPreview(player, kit);
     }
 
     public void openBuy(Player player, Kit kit) {
@@ -247,9 +260,15 @@ public final class Menus {
                 viewer -> claimOrBuy(viewer, kit, back));
     }
 
+    public void claimOrBuy(Player player, Kit kit) {
+        claimOrBuy(player, kit, null);
+    }
+
     /**
      * Only the routing lives here: which of the two requests the pipeline is given. Every rule
      * the request is judged by - permission, cooldown, price, inventory space - stays in it.
+     * Design 7.5: a kit the player cannot claim but may buy goes through the buy flow, so the
+     * cooldown is untouched until something is actually delivered.
      */
     private void claimOrBuy(Player player, Kit kit, @Nullable Consumer<Player> back) {
         if (kit.isBuyable() && !player.hasPermission(Permissions.claim(kit))) {
@@ -316,6 +335,6 @@ public final class Menus {
     }
 
     private String priceText(Kit kit) {
-        return economy.format(kit.price().orElse(BigDecimal.ZERO));
+        return economy.format(kit.salePrice().orElse(BigDecimal.ZERO));
     }
 }

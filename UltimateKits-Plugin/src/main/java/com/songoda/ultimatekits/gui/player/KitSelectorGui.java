@@ -1,6 +1,5 @@
 package com.songoda.ultimatekits.gui.player;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerTask;
 import com.songoda.core.vortexcore.gui.PaginatedGui;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.kit.Kit;
@@ -48,27 +47,18 @@ public final class KitSelectorGui {
         int[] reserved = back == null ? new int[]{INFO_SLOT} : new int[]{INFO_SLOT, BACK_SLOT};
         int rows = style.rowsFor(entries.size(), candidate -> style.contentSlots(candidate, reserved));
         int[] pattern = style.contentSlots(rows, reserved);
-        PaginatedGui gui = new PaginatedGui(context.title("Gui.Selector.Title"), rows);
-        gui.setPageIndicatorSlot(-1);
-        gui.setPreviousButtonSupplier(style::previousPageButton);
-        gui.setNextButtonSupplier(style::nextPageButton);
-        gui.setSlotPattern(pattern);
-        style.applyBorder(gui, rows);
+        PaginatedGui gui = style.paginated(NAME, context.title("Gui.Selector.Title"), rows, pattern);
         gui.addStaticItem(infoBook(viewer), INFO_SLOT % 9, INFO_SLOT / 9);
-        gui.addStaticItem(style.exitButton(), GuiStyle.guard(NAME,
-                (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_COLUMN, rows - 1);
+        gui.addStaticItem(style.exitButton(), GuiStyle.click(NAME, Player::closeInventory),
+                EXIT_COLUMN, rows - 1);
         if (back != null) {
-            gui.addStaticItem(style.backButton(), GuiStyle.guard(NAME,
-                    (event, holder, item) -> back.accept((Player) event.getWhoClicked())),
-                    BACK_SLOT % 9, BACK_SLOT / 9);
+            gui.addStaticItem(style.backButton(), GuiStyle.click(NAME, back), BACK_SLOT % 9, BACK_SLOT / 9);
         }
         for (KitSelectorModel.Entry entry : entries) {
             gui.addItem(icon(entry, edit), GuiStyle.guard(NAME, (event, holder, item) ->
                     click(entry.kit(), edit, onPreview, onClaim, event)));
         }
-        SchedulerTask refresh = style.startBorderRefresh(context.plugin(), gui, rows);
-        gui.setOnClose(event -> GuiStyle.cancel(refresh));
-        gui.show(viewer);
+        style.show(context.plugin(), gui, rows, viewer);
         style.fillPagingGaps(gui, rows, entries.size(), pattern.length);
     }
 

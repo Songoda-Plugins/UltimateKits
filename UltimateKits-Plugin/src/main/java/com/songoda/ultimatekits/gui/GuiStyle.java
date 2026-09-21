@@ -9,7 +9,9 @@ import com.songoda.core.vortexcore.gui.GuiItem;
 import com.songoda.core.vortexcore.gui.PaginatedGui;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.config.InterfaceSettingsView;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryInteractEvent;
@@ -22,6 +24,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.IntStream;
@@ -38,6 +41,7 @@ public final class GuiStyle {
     private static final int MIN_ROWS = 3;
     private static final int MAX_ROWS = 6;
     private static final int REFRESH_TICKS = 20;
+    private static final int NO_PAGE_INDICATOR = -1;
     private static final int PREVIOUS_PAGE_COLUMN = 3;
     private static final int NEXT_PAGE_COLUMN = 5;
 
@@ -71,27 +75,63 @@ public final class GuiStyle {
         paint(gui::addStaticItem, rows, settings.rainbowGlass());
     }
 
-    public void randomizeBorder(Gui gui, int rows) {
+    private void randomizeBorder(Gui gui, int rows) {
         if (settings.rainbowGlass()) {
             paint(gui::addItem, rows, true);
         }
     }
 
-    public void randomizeBorder(PaginatedGui gui, int rows) {
+    private void randomizeBorder(PaginatedGui gui, int rows) {
         if (settings.rainbowGlass()) {
             paint(gui::addStaticItem, rows, true);
         }
     }
 
     /**
-     * Design 6.8: one task per open menu, and the menu cancels it when it closes.
+     * Design 6.8: one task per open menu, and the menu cancels it when it closes. Every menu shows
+     * itself through this, so none of them can forget either half.
      */
-    public @Nullable SchedulerTask startBorderRefresh(Plugin plugin, Gui gui, int rows) {
-        return borderRefresh(plugin, () -> randomizeBorder(gui, rows));
+    public void show(Plugin plugin, Gui gui, int rows, Player viewer) {
+        SchedulerTask refresh = borderRefresh(plugin, () -> randomizeBorder(gui, rows));
+        gui.setOnClose(event -> cancel(refresh));
+        gui.show(viewer);
     }
 
-    public @Nullable SchedulerTask startBorderRefresh(Plugin plugin, PaginatedGui gui, int rows) {
-        return borderRefresh(plugin, () -> randomizeBorder(gui, rows));
+    public void show(Plugin plugin, PaginatedGui gui, int rows, Player viewer) {
+        SchedulerTask refresh = borderRefresh(plugin, () -> randomizeBorder(gui, rows));
+        gui.setOnClose(event -> cancel(refresh));
+        gui.show(viewer);
+    }
+
+    /**
+     * A paged menu with its border, its paging buttons and the slots its content may use. The
+     * page indicator is switched off: the buttons say which way there is more.
+     */
+    public PaginatedGui paginated(String menu, Component title, int rows, int[] pattern) {
+        PaginatedGui gui = new PaginatedGui(title, rows);
+        gui.setPageIndicatorSlot(NO_PAGE_INDICATOR);
+        gui.setPreviousButtonSupplier(pagingButton(menu, this::previousPageButton));
+        gui.setNextButtonSupplier(pagingButton(menu, this::nextPageButton));
+        gui.setSlotPattern(pattern);
+        applyBorder(gui, rows);
+        return gui;
+    }
+
+    /**
+     * Design 6.5 for the paging buttons. The core draws them from inside its own click handling,
+     * where a handler cannot be wrapped and a throw would escape into Bukkit half-way through the
+     * page change, so the failure is logged and the button left undrawn instead - the core puts
+     * whatever this returns straight into the slot, and null clears it.
+     */
+    static Supplier<@Nullable ItemStack> pagingButton(String menu, Supplier<ItemStack> button) {
+        return () -> {
+            try {
+                return button.get();
+            } catch (RuntimeException e) {
+                LOGGER.log(Level.SEVERE, e, () -> "Menu " + menu + " failed to draw a paging button");
+                return null;
+            }
+        };
     }
 
     /**
@@ -220,6 +260,13 @@ public final class GuiStyle {
                 event.getWhoClicked().closeInventory();
             }
         };
+    }
+
+    /**
+     * The common shape: a button that does one thing to whoever clicked it.
+     */
+    public static ClickConsumer<InventoryClickEvent, GuiHolder, GuiItem> click(String menu, Consumer<Player> action) {
+        return guard(menu, (event, holder, item) -> action.accept((Player) event.getWhoClicked()));
     }
 
     /**

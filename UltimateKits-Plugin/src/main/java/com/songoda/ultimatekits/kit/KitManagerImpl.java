@@ -1,5 +1,6 @@
 package com.songoda.ultimatekits.kit;
 
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.api.kit.Kit;
@@ -24,7 +25,6 @@ import java.util.logging.Logger;
 @Component
 public final class KitManagerImpl implements KitManager {
 
-    private static final String PREVIEW_PERMISSION = "ultimatekits.preview.";
     private static final Logger LOGGER = Logger.getLogger(KitManagerImpl.class.getName());
 
     private final KitDirectory directory;
@@ -51,6 +51,24 @@ public final class KitManagerImpl implements KitManager {
 
     public Optional<KitDefinition> getDefinition(String key) {
         return Optional.ofNullable(kits.get(key));
+    }
+
+    /**
+     * The name to show for a kit key, falling back on the key itself so a message about a kit that
+     * has just been deleted still names something the admin recognises.
+     */
+    public String displayNameOf(String key) {
+        return getKit(key).map(Kit::displayName).orElse(key);
+    }
+
+    /**
+     * Changes a kit and saves it in one step, so no caller can mutate a kit and forget the save.
+     */
+    public void update(String key, Consumer<KitDefinition> change) {
+        getDefinition(key).ifPresent(kit -> {
+            change.accept(kit);
+            save(kit);
+        });
     }
 
     @Override
@@ -134,13 +152,6 @@ public final class KitManagerImpl implements KitManager {
         return kit.categoryKey().flatMap(categories::get);
     }
 
-    public List<Kit> getUncategorisedKits() {
-        return ordered().stream()
-                .filter(kit -> categoryOf(kit).isEmpty())
-                .map(Kit.class::cast)
-                .toList();
-    }
-
     public void deleteCategory(String categoryKey) {
         categories.delete(categoryKey);
         for (KitDefinition kit : List.copyOf(kits.values())) {
@@ -191,8 +202,12 @@ public final class KitManagerImpl implements KitManager {
         return -1;
     }
 
-    private boolean mayPreview(Player viewer, KitDefinition kit) {
-        return !settings.requirePreviewPermission() || viewer.hasPermission(PREVIEW_PERMISSION + kit.key());
+    /**
+     * Design 7 row 1: previewing is free unless {@code Kits.Require Preview Permission} is on. The
+     * hidden flag is not consulted - it keeps a kit out of the listing, not out of reach.
+     */
+    public boolean mayPreview(Player viewer, Kit kit) {
+        return !settings.requirePreviewPermission() || viewer.hasPermission(Permissions.preview(kit));
     }
 
     private List<KitDefinition> ordered() {
