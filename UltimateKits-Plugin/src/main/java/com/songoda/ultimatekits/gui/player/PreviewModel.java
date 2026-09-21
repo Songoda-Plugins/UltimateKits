@@ -8,6 +8,7 @@ import com.songoda.ultimatekits.config.GeneralSettingsView;
 import com.songoda.ultimatekits.economy.Economy;
 import com.songoda.ultimatekits.gui.ItemText;
 import com.songoda.ultimatekits.gui.Texts;
+import com.songoda.ultimatekits.hook.PlaceholderApiLore;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -52,6 +53,16 @@ public final class PreviewModel {
             itemText.prependLore(icon, List.of(texts.text("Gui.Preview.Chance Lore",
                     new MiniMessagePlaceholder("value", options.chancePercent()))));
         }
+        return applyPlaceholders(icon, viewer);
+    }
+
+    private static ItemStack applyPlaceholders(ItemStack icon, Player viewer) {
+        ItemMeta meta = icon.getItemMeta();
+        if (meta == null || !meta.hasLore()) {
+            return icon;
+        }
+        meta.setLore(PlaceholderApiLore.apply(meta.getLore(), viewer));
+        icon.setItemMeta(meta);
         return icon;
     }
 

@@ -1000,10 +1000,10 @@ Tests:
 - `StarterKitListenerTest`: first join gives; returning player does not; missing kit does nothing.
 - `PlaceholderApiLoreTest`: identity when PlaceholderAPI is absent.
 
-- [ ] **Step 1: Implement with tests**
-- [ ] **Step 2: `mvn -B verify` green**
-- [ ] **Step 3: Review gate**
-- [ ] **Step 4: Commit** – `feat: add starter kits and PlaceholderAPI support in kit previews`
+- [x] **Step 1: Implement with tests**
+- [x] **Step 2: `mvn -B verify` green**
+- [x] **Step 3: Review gate**
+- [x] **Step 4: Commit** – `feat: add starter kits and PlaceholderAPI support in kit previews`
 
 ---
 

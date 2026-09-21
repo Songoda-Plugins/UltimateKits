@@ -4,6 +4,7 @@ import com.songoda.core.SongodaPlugin;
 import com.songoda.ultimatekits.api.UltimateKitsApi;
 import com.songoda.ultimatekits.api.UltimateKitsApiImpl;
 import com.songoda.ultimatekits.api.UltimateKitsProvider;
+import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.block.KitBlockManagerImpl;
 import com.songoda.ultimatekits.block.decor.Decor;
 import com.songoda.ultimatekits.block.decor.DecorLifecycle;
@@ -18,6 +19,7 @@ import com.songoda.ultimatekits.gui.MenuContext;
 import com.songoda.ultimatekits.gui.admin.KitEditor;
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
+import com.songoda.ultimatekits.listener.StarterKitListener;
 import com.songoda.ultimatekits.persistence.WriteQueue;
 import com.songoda.ultimatekits.reward.PendingRewardsImpl;
 import com.songoda.ultimatekits.startup.DefaultKits;
@@ -71,6 +73,8 @@ public final class UltimateKits extends SongodaPlugin {
     private DisplayItemTag displayItemTag;
     @Inject
     private KitEditor kitEditor;
+    @Inject
+    private KitGiver giver;
 
     private DecorLifecycle decor;
 
@@ -94,10 +98,22 @@ public final class UltimateKits extends SongodaPlugin {
         startDecorations();
         loadKitBlocks();
         decor.start();
+        startStarterKit();
         kitManager.addDeletionListener(cooldowns::forgetKit);
         new ImportRunner(List.of(new DefaultKits(kitManager)), getLogger()).runAll();
         UltimateKitsProvider.register(api);
         getServer().getServicesManager().register(UltimateKitsApi.class, api, this, ServicePriority.Normal);
+    }
+
+    /**
+     * Built here rather than injected as a {@code @RegisterListener} so it can share the same
+     * {@code registerReloadHook} used by {@link #startDecorations()}: the one warning for an
+     * unknown starter kit belongs to config load and reload, never to a join.
+     */
+    private void startStarterKit() {
+        StarterKitListener starterKit = new StarterKitListener(this, kitManager, giver, settings);
+        getServer().getPluginManager().registerEvents(starterKit, this);
+        registerReloadHook(starterKit);
     }
 
     /**
