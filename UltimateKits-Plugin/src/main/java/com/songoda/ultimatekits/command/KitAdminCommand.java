@@ -92,8 +92,11 @@ public final class KitAdminCommand {
         try {
             Kit kit = kits.createKit(KitNames.normalizeKey(name));
             Lang.send(sender, "Commands.Kit Created", new MiniMessagePlaceholder("kit", kit.displayName()));
+            if (sender instanceof Player admin) {
+                menus.openKitEditor(admin, kit);
+            }
         } catch (KitCreationException e) {
-            Lang.send(sender, creationFailureKey(e), new MiniMessagePlaceholder("value", name));
+            Lang.send(sender, e.messageKey(), new MiniMessagePlaceholder("value", name));
         }
     }
 
@@ -123,6 +126,37 @@ public final class KitAdminCommand {
             return;
         }
         targetedBlock(sender).ifPresent(block -> openBlockEditor(sender, block));
+    }
+
+    /**
+     * The editor for a kit the admin names, rather than for the block in front of them.
+     */
+    @SubCommand("edit {kit}")
+    public void editKit(@Sender CommandSender sender, @Param("kit") Kit kit) {
+        if (!mayAdminister(sender)) {
+            return;
+        }
+        if (!(sender instanceof Player admin)) {
+            Lang.send(sender, "Commands.Players Only");
+            return;
+        }
+        if (kit == null) {
+            Lang.send(sender, "Commands.No Such Kit");
+            return;
+        }
+        menus.openKitEditor(admin, kit);
+    }
+
+    @SubCommand("categories")
+    public void categories(@Sender CommandSender sender) {
+        if (!mayAdminister(sender)) {
+            return;
+        }
+        if (!(sender instanceof Player admin)) {
+            Lang.send(sender, "Commands.Players Only");
+            return;
+        }
+        menus.openCategoryEditor(admin);
     }
 
     @SubCommand("remove")
@@ -214,7 +248,7 @@ public final class KitAdminCommand {
     @TabComplete(command = "", argIndex = 0)
     public List<String> completeSubCommand(CommandSender sender) {
         return sender.hasPermission(Permissions.ADMIN)
-                ? List.of("reload", "createkit", "set", "edit", "remove", "key", "crate")
+                ? List.of("reload", "createkit", "set", "edit", "categories", "remove", "key", "crate")
                 : List.of();
     }
 
@@ -255,6 +289,11 @@ public final class KitAdminCommand {
 
     @TabComplete(command = "set {kit}", argIndex = 1)
     public List<String> completeKit(CommandSender sender) {
+        return sender.hasPermission(Permissions.ADMIN) ? Completions.kitKeys(kits.getKits()) : List.of();
+    }
+
+    @TabComplete(command = "edit {kit}", argIndex = 1)
+    public List<String> completeEditKit(CommandSender sender) {
         return sender.hasPermission(Permissions.ADMIN) ? Completions.kitKeys(kits.getKits()) : List.of();
     }
 
@@ -369,13 +408,5 @@ public final class KitAdminCommand {
 
     private String displayNameOf(String kitKey) {
         return kits.getKit(kitKey).map(Kit::displayName).orElse(kitKey);
-    }
-
-    private static String creationFailureKey(KitCreationException failure) {
-        return switch (failure.reason()) {
-            case INVALID_KEY -> "Commands.Invalid Kit Name";
-            case KIT_EXISTS -> "Commands.Kit Exists";
-            case FILE_EXISTS -> "Commands.Kit File Exists";
-        };
     }
 }

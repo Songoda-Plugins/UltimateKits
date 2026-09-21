@@ -3,6 +3,7 @@ package com.songoda.ultimatekits.gui;
 import com.songoda.core.vortexcore.text.AdventureUtils;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.UltimateKits;
+import org.bukkit.plugin.Plugin;
 import com.songoda.ultimatekits.config.Settings;
 import net.kyori.adventure.text.Component;
 
@@ -11,7 +12,7 @@ import java.util.Random;
 /**
  * What every player menu needs to draw itself. Built once by the composition root.
  */
-public record MenuContext(UltimateKits plugin, GuiStyle style, Texts texts, ItemText itemText) {
+public record MenuContext(Plugin plugin, GuiStyle style, Texts texts, ItemText itemText) {
 
     public static MenuContext create(UltimateKits plugin, Settings settings) {
         Texts texts = new LangTexts();

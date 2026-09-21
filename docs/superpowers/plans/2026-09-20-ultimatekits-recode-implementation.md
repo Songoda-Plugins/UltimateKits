@@ -968,13 +968,13 @@ Tests:
 - `CategoryEditorFlowTest`: create/rename/delete through `CategoryManager` with the model used by
   the GUI (test the model, not slots).
 
-- [ ] **Step 1: Prototype the core `Gui` behaviour on the run server; record findings; delete the prototype**
-- [ ] **Step 2: `Prompts`, `EditorLayout`, `EditorSession`, `EditorItemLore` with tests**
-- [ ] **Step 3: Kit editor GUI + close/return + save; disable hook; quit cleanup**
-- [ ] **Step 4: Option GUIs, category editor, preview Edit button, selector reorder, commands**
-- [ ] **Step 5: `mvn -B verify` green; server smoke test: create a kit, drag items in, close, reopen shows items and the admin's inventory is unchanged; `/kitadmin reload` while an editor is open does not lose items**
-- [ ] **Step 6: Review gate (focus: §6.1, §6.5, prompt/quit races, save frequency)**
-- [ ] **Step 7: Commit** (two commits allowed: `feat: add the kit editor` and `feat: add kit option and category editor menus`)
+- [x] **Step 1: Prototype the core `Gui` behaviour on the run server; record findings; delete the prototype**
+- [x] **Step 2: `Prompts`, `EditorLayout`, `EditorSession`, `EditorItemLore` with tests**
+- [x] **Step 3: Kit editor GUI + close/return + save; disable hook; quit cleanup**
+- [x] **Step 4: Option GUIs, category editor, preview Edit button, selector reorder, commands**
+- [x] **Step 5: `mvn -B verify` green; server smoke test: create a kit, drag items in, close, reopen shows items and the admin's inventory is unchanged; `/kitadmin reload` while an editor is open does not lose items**
+- [x] **Step 6: Review gate (focus: §6.1, §6.5, prompt/quit races, save frequency)**
+- [x] **Step 7: Commit** (two commits allowed: `feat: add the kit editor` and `feat: add kit option and category editor menus`)
 
 ---
 

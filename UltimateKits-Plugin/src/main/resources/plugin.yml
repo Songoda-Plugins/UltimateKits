@@ -18,7 +18,7 @@ commands:
   kitadmin:
     description: Administrate kits, kit blocks and the plugin configuration.
     aliases: [kp, uk, ultimatekits]
-    usage: /kitadmin <reload|createkit|set|edit|remove|key|crate>
+    usage: /kitadmin <reload|createkit|set|edit|categories|remove|key|crate>
 permissions:
   ultimatekits.admin:
     description: >-

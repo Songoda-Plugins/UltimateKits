@@ -18,8 +18,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * What a kit block does and how it is decorated (feature spec 5.10). The "Edit kit" slot stays
- * empty until the kit editor arrives.
+ * What a kit block does and how it is decorated (feature spec 5.10).
  */
 public final class BlockEditorGui {
 
@@ -27,6 +26,7 @@ public final class BlockEditorGui {
     private static final int ROWS = 3;
     private static final int TYPE_COLUMN = 2;
     private static final int DECOR_COLUMN = 4;
+    private static final int EDIT_KIT_COLUMN = 6;
     private static final int EXIT_COLUMN = 8;
 
     private final MenuContext context;
@@ -36,7 +36,7 @@ public final class BlockEditorGui {
     }
 
     public void open(Player viewer, KitBlock block, Kit kit, Consumer<Player> switchType,
-                     Consumer<Player> decorOptions) {
+                     Consumer<Player> decorOptions, Consumer<Player> editKit) {
         GuiStyle style = context.style();
         Gui gui = new Gui(context.title("Gui.BlockEditor.Title",
                 new MiniMessagePlaceholder("kit", kit.displayName())), ROWS);
@@ -46,6 +46,8 @@ public final class BlockEditorGui {
                 (event, holder, item) -> switchType.accept((Player) event.getWhoClicked())), TYPE_COLUMN, 1);
         gui.addItem(decorButton(), GuiStyle.guard(NAME,
                 (event, holder, item) -> decorOptions.accept((Player) event.getWhoClicked())), DECOR_COLUMN, 1);
+        gui.addItem(editKitButton(), GuiStyle.guard(NAME,
+                (event, holder, item) -> editKit.accept((Player) event.getWhoClicked())), EDIT_KIT_COLUMN, 1);
         gui.addItem(style.exitButton(), GuiStyle.guard(NAME,
                 (event, holder, item) -> event.getWhoClicked().closeInventory()), EXIT_COLUMN, 0);
         SchedulerTask refresh = style.startBorderRefresh(context.plugin(), gui, ROWS);
@@ -66,6 +68,12 @@ public final class BlockEditorGui {
     private String typeLine(KitBlockType type, KitBlockType current) {
         String label = context.texts().text("Gui.BlockEditor.Type " + name(type));
         return (type == current ? "<gold>" : "<gray>") + label;
+    }
+
+    private ItemStack editKitButton() {
+        return context.style().labelled(new ItemStack(Material.DIAMOND_PICKAXE),
+                context.texts().text("Gui.BlockEditor.Edit Kit Name"),
+                List.of(context.texts().text("Gui.BlockEditor.Edit Kit Lore")));
     }
 
     private ItemStack decorButton() {

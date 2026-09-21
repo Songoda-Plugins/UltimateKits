@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits.listener;
 
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
+import com.songoda.ultimatekits.gui.admin.KitEditor;
 import com.songoda.ultimatekits.reward.PendingRewardsImpl;
 import net.kyori.adventure.text.Component;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -30,8 +31,9 @@ class PlayerSessionListenerTest {
 
     private final CooldownManagerImpl cooldowns = mock(CooldownManagerImpl.class);
     private final PendingRewardsImpl pendingRewards = mock(PendingRewardsImpl.class);
+    private final KitEditor editor = mock(KitEditor.class);
     private final PlayerSessionListener listener =
-            new PlayerSessionListener(cooldowns, pendingRewards, Runnable::run);
+            new PlayerSessionListener(cooldowns, pendingRewards, Runnable::run, editor);
 
     private ServerMock server;
 
@@ -65,7 +67,7 @@ class PlayerSessionListenerTest {
         PlayerMock player = server.addPlayer("Ada");
         List<Runnable> deferred = new ArrayList<>();
         PlayerSessionListener deferring =
-                new PlayerSessionListener(cooldowns, pendingRewards, deferred::add);
+                new PlayerSessionListener(cooldowns, pendingRewards, deferred::add, editor);
 
         deferring.onJoin(new PlayerJoinEvent(player, (Component) null));
         player.disconnect();
@@ -99,5 +101,15 @@ class PlayerSessionListenerTest {
                 PlayerQuitEvent.QuitReason.DISCONNECTED));
 
         assertThat(cleaned).containsExactly(player.getUniqueId());
+    }
+
+    @Test
+    void quittingEndsTheAdminsEditorSession() {
+        PlayerMock player = server.addPlayer("Ada");
+
+        listener.onQuit(new PlayerQuitEvent(player, (Component) null,
+                PlayerQuitEvent.QuitReason.DISCONNECTED));
+
+        verify(editor).onSessionEnd(player.getUniqueId());
     }
 }

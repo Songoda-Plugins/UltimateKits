@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.listener;
 
 import com.songoda.core.vortexcore.vinject.annotation.RegisterListener;
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
+import com.songoda.ultimatekits.gui.admin.KitEditor;
 import com.songoda.ultimatekits.reward.PendingRewardsImpl;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -28,10 +29,11 @@ public final class PlayerSessionListener implements Listener {
     private final List<SessionCleanup> cleanups = new CopyOnWriteArrayList<>();
 
     public PlayerSessionListener(CooldownManagerImpl cooldowns, PendingRewardsImpl pendingRewards,
-                                 Executor mainThread) {
+                                 Executor mainThread, KitEditor editor) {
         this.cooldowns = cooldowns;
         this.pendingRewards = pendingRewards;
         this.mainThread = mainThread;
+        addCleanup(editor);
     }
 
     public void addCleanup(SessionCleanup cleanup) {

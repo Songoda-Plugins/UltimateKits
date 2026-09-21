@@ -12,13 +12,15 @@ import com.songoda.ultimatekits.api.give.GiveSource;
 import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitCategory;
-import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.command.Permissions;
 import com.songoda.ultimatekits.block.KitBlockManagerImpl;
+import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.config.Settings;
 import com.songoda.ultimatekits.economy.Economy;
 import com.songoda.ultimatekits.gui.admin.BlockEditorGui;
+import com.songoda.ultimatekits.gui.admin.CategoryEditor;
 import com.songoda.ultimatekits.gui.admin.DecorOptionsGui;
+import com.songoda.ultimatekits.gui.admin.KitEditor;
 import com.songoda.ultimatekits.gui.player.CategorySelectorGui;
 import com.songoda.ultimatekits.gui.player.ConfirmBuyGui;
 import com.songoda.ultimatekits.gui.player.KitSelectorGui;
@@ -48,7 +50,7 @@ import java.util.function.UnaryOperator;
 @Component
 public final class Menus {
 
-    private final KitManager kits;
+    private final KitManagerImpl kits;
     private final KitBlockManagerImpl blocks;
     private final KitGiver giver;
     private final GiveMessages giveMessages;
@@ -63,10 +65,15 @@ public final class Menus {
     private final ConfirmBuyGui confirmGui;
     private final BlockEditorGui blockEditorGui;
     private final DecorOptionsGui decorOptionsGui;
+    private final KitEditor editor;
+    private final CategoryEditor categoryEditor;
 
-    public Menus(MenuContext context, KitManager kits, KitBlockManagerImpl blocks, KitGiver giver,
-                 GiveMessages giveMessages, CooldownManager cooldowns, Economy economy, Settings settings) {
+    public Menus(MenuContext context, KitManagerImpl kits, KitBlockManagerImpl blocks, KitGiver giver,
+                 GiveMessages giveMessages, CooldownManager cooldowns, Economy economy, Settings settings,
+                 KitEditor editor, CategoryEditor categoryEditor) {
         this.kits = kits;
+        this.editor = editor;
+        this.categoryEditor = categoryEditor;
         this.blocks = blocks;
         this.giver = giver;
         this.giveMessages = giveMessages;
@@ -90,7 +97,8 @@ public final class Menus {
     public void openBlockEditor(Player player, BlockPosition position) {
         onBlock(player, position, (block, kit) -> blockEditorGui.open(player, block, kit,
                 viewer -> cycleType(viewer, position),
-                viewer -> openDecorOptions(viewer, position)));
+                viewer -> openDecorOptions(viewer, position),
+                viewer -> openKitEditor(viewer, kit, reviewer -> openBlockEditor(reviewer, position))));
     }
 
     public void openDecorOptions(Player player, BlockPosition position) {
@@ -128,33 +136,81 @@ public final class Menus {
     }
 
     public void openKits(Player player) {
+        openKits(player, false);
+    }
+
+    private void openKits(Player player, boolean reordering) {
         List<MenuButton> categories = categoryButtons(player);
         if (categories.isEmpty()) {
-            openSelector(player, selectorModel.entries(player, null), null, this::openKits);
+            openSelector(player, selectorModel.entries(player, null), null, this::openKits, reordering);
             return;
         }
         categoryGui.open(player, categories);
     }
 
     public void openCategory(Player player, KitCategory category) {
-        openSelector(player, selectorModel.entries(player, category.key()),
-                this::openKits, viewer -> openCategory(viewer, category));
+        openCategory(player, category, false);
+    }
+
+    private void openCategory(Player player, KitCategory category, boolean reordering) {
+        openSelector(player, selectorModel.entries(player, category.key()), this::openKits,
+                (viewer, mode) -> openCategory(viewer, category, mode), reordering);
     }
 
     public void openUncategorised(Player player) {
-        openSelector(player, selectorModel.uncategorisedEntries(player),
-                this::openKits, this::openUncategorised);
+        openUncategorised(player, false);
+    }
+
+    private void openUncategorised(Player player, boolean reordering) {
+        openSelector(player, selectorModel.uncategorisedEntries(player), this::openKits,
+                this::openUncategorised, reordering);
     }
 
     /**
      * {@code up} is where the selector's own back button goes; {@code reopen} is how the menus it
-     * opens come back to it, rebuilt from the services rather than re-shown (design 6.5).
+     * opens come back to it, rebuilt from the services rather than re-shown (design 6.5), with the
+     * reorder mode it should come back in.
      */
     private void openSelector(Player player, List<KitSelectorModel.Entry> entries,
-                              @Nullable Consumer<Player> up, Consumer<Player> reopen) {
+                              @Nullable Consumer<Player> up, BiConsumer<Player, Boolean> reopen,
+                              boolean reordering) {
+        Consumer<Player> back = viewer -> reopen.accept(viewer, false);
         selectorGui.open(player, entries, up,
-                (viewer, kit) -> openPreview(viewer, kit, reopen),
-                (viewer, kit) -> claimOrBuy(viewer, kit, reopen));
+                (viewer, kit) -> openPreview(viewer, kit, back),
+                (viewer, kit) -> claimOrBuy(viewer, kit, back),
+                editMode(player, reopen, reordering));
+    }
+
+    private KitSelectorGui.@Nullable EditMode editMode(Player player, BiConsumer<Player, Boolean> reopen,
+                                                       boolean reordering) {
+        if (!player.hasPermission(Permissions.ADMIN)) {
+            return null;
+        }
+        return new KitSelectorGui.EditMode(reordering,
+                viewer -> reopen.accept(viewer, !reordering),
+                (viewer, kit) -> move(viewer, kit, reopen, true),
+                (viewer, kit) -> move(viewer, kit, reopen, false));
+    }
+
+    private void move(Player player, Kit kit, BiConsumer<Player, Boolean> reopen, boolean left) {
+        if (left) {
+            kits.moveLeft(kit.key());
+        } else {
+            kits.moveRight(kit.key());
+        }
+        reopen.accept(player, true);
+    }
+
+    public void openKitEditor(Player player, Kit kit) {
+        openKitEditor(player, kit, null);
+    }
+
+    public void openKitEditor(Player player, Kit kit, @Nullable Consumer<Player> back) {
+        editor.open(player, kit, back);
+    }
+
+    public void openCategoryEditor(Player player) {
+        categoryEditor.open(player);
     }
 
     public void openPreview(Player player, Kit kit) {
@@ -163,7 +219,8 @@ public final class Menus {
 
     public void openPreview(Player player, Kit kit, @Nullable Consumer<Player> back) {
         Lang.send(player, "General.Previewing Kit", new MiniMessagePlaceholder("kit", kit.displayName()));
-        previewGui.open(player, kit, previewModel.previewItems(kit, player), back, buyOption(player, kit, back));
+        previewGui.open(player, kit, previewModel.previewItems(kit, player), back,
+                buyOption(player, kit, back), editOption(player, kit, back));
     }
 
     public void openBuy(Player player, Kit kit) {
@@ -173,6 +230,13 @@ public final class Menus {
     public void openConfirmBuy(Player player, Kit kit, @Nullable Consumer<Player> back) {
         confirmGui.open(player, kit, priceText(kit),
                 viewer -> purchase(viewer, kit), viewer -> cancelPurchase(viewer, back));
+    }
+
+    private @Nullable Consumer<Player> editOption(Player player, Kit kit, @Nullable Consumer<Player> back) {
+        if (!player.hasPermission(Permissions.ADMIN)) {
+            return null;
+        }
+        return viewer -> editor.open(viewer, kit, reviewer -> openPreview(reviewer, kit, back));
     }
 
     private @Nullable PreviewGui.BuyOption buyOption(Player player, Kit kit, @Nullable Consumer<Player> back) {

@@ -15,6 +15,7 @@ import com.songoda.ultimatekits.block.decor.WorldListener;
 import com.songoda.ultimatekits.config.Settings;
 import com.songoda.ultimatekits.economy.Economy;
 import com.songoda.ultimatekits.gui.MenuContext;
+import com.songoda.ultimatekits.gui.admin.KitEditor;
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.persistence.WriteQueue;
@@ -68,6 +69,8 @@ public final class UltimateKits extends SongodaPlugin {
     private MenuContext menuContext;
     @Inject
     private DisplayItemTag displayItemTag;
+    @Inject
+    private KitEditor kitEditor;
 
     private DecorLifecycle decor;
 
@@ -129,10 +132,14 @@ public final class UltimateKits extends SongodaPlugin {
     }
 
     /**
-     * The write queue is closed last: it drains on close, and everything above it still writes.
+     * The core's {@code GuiManager.disable()} has already closed every open menu by the time this
+     * runs, so an editor on screen has handed its items back; {@code closeAll} is for a session
+     * that somehow survived that. The write queue is closed last: it drains on close, and
+     * everything above it still writes.
      */
     @Override
     protected void onPluginDisable() {
+        kitEditor.closeAll();
         if (decor != null) {
             decor.shutdown();
         }

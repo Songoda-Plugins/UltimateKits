@@ -27,4 +27,16 @@ public final class KitCreationException extends IllegalArgumentException {
     public String key() {
         return key;
     }
+
+    /**
+     * The language key that tells the admin what went wrong. It lives here so the command and the
+     * editor cannot drift apart on which message belongs to which reason.
+     */
+    public String messageKey() {
+        return switch (reason) {
+            case INVALID_KEY -> "Commands.Invalid Kit Name";
+            case KIT_EXISTS -> "Commands.Kit Exists";
+            case FILE_EXISTS -> "Commands.Kit File Exists";
+        };
+    }
 }

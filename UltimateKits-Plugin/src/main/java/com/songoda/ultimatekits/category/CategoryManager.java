@@ -41,6 +41,19 @@ public final class CategoryManager {
         return category;
     }
 
+    /**
+     * Whether a category with this display name already exists. The name is reduced to a key
+     * first, so "Donor  KITS" and "<gold>donor kits" are the same category, exactly as
+     * {@link #create} would decide.
+     */
+    public boolean isTaken(String displayName) {
+        try {
+            return config.categories().containsKey(keyFor(displayName));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     public void rename(String key, String displayName) {
         update(key, category -> category.setDisplayName(displayName));
     }

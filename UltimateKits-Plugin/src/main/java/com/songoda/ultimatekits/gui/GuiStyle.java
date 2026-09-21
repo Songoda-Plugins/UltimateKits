@@ -11,6 +11,8 @@ import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.config.InterfaceSettingsView;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -119,6 +122,13 @@ public final class GuiStyle {
         return settings.buyButton();
     }
 
+    /**
+     * The pane the editor pads its frame with; the same material the borders use.
+     */
+    public ItemStack backgroundPane() {
+        return blank(settings.rainbowGlass() ? randomGlass() : settings.glassBackground());
+    }
+
     public ItemStack randomGlassPane() {
         return blank(randomGlass());
     }
@@ -208,6 +218,39 @@ public final class GuiStyle {
                 LOGGER.log(Level.SEVERE, e, () -> "Menu " + menu + " failed to handle a click from "
                         + event.getWhoClicked().getName());
                 event.getWhoClicked().closeInventory();
+            }
+        };
+    }
+
+    /**
+     * The same protection for the hooks the core calls with the raw event, which is where the
+     * editor decides what a click may do; a throw there would otherwise be swallowed by Bukkit and
+     * leave the menu half-updated.
+     */
+    public static <E extends InventoryInteractEvent> Consumer<E> guardEvent(String menu, Consumer<E> handler) {
+        return event -> {
+            try {
+                handler.accept(event);
+            } catch (RuntimeException e) {
+                LOGGER.log(Level.SEVERE, e, () -> "Menu " + menu + " failed to handle an interaction from "
+                        + event.getWhoClicked().getName());
+                event.setCancelled(true);
+                event.getWhoClicked().closeInventory();
+            }
+        };
+    }
+
+    /**
+     * A close handler that throws would strand whatever the menu was holding, so the failure is
+     * logged rather than passed to Bukkit, which would only print it.
+     */
+    public static Consumer<InventoryCloseEvent> guardClose(String menu, Consumer<InventoryCloseEvent> handler) {
+        return event -> {
+            try {
+                handler.accept(event);
+            } catch (RuntimeException e) {
+                LOGGER.log(Level.SEVERE, e, () -> "Menu " + menu + " failed to close cleanly for "
+                        + event.getPlayer().getName());
             }
         };
     }
