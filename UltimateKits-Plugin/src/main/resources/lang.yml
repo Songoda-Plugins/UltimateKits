@@ -43,6 +43,7 @@ General:
   Key Not Placeable: "<prefix><red>Kit keys cannot be placed as blocks."
   Unusable Key: "<prefix><red>This key's type is no longer configured. Ask an administrator about it."
   Unusable Crate: "<prefix><red>This crate's type is no longer configured. Ask an administrator about it."
+  Sneak To Break Kit Block: "<prefix><yellow>Sneak while breaking a kit block to remove it."
 
   # Cooldown states shown in menus and holograms.
   Cooldown Ready: "<green>Ready for use!"

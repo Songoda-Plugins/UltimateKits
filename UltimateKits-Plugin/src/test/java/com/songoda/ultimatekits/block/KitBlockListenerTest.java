@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits.block;
 
 import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlockType;
 import com.songoda.ultimatekits.api.give.GiveResult;
@@ -105,12 +106,46 @@ class KitBlockListenerTest {
     }
 
     @Test
-    void breakingAKitBlockUnbindsIt() {
+    void anAdminBreakingAKitBlockWhileSneakingUnbindsIt() {
         blocks.bind(SPAWN, "tools");
+        BlockBreakEvent event = breakEvent(false, true, true);
 
-        server.getPluginManager().callEvent(breakEvent(false));
+        server.getPluginManager().callEvent(event);
 
+        assertThat(event.isCancelled()).isFalse();
         assertThat(blocks.getBlock(SPAWN)).isEmpty();
+    }
+
+    /**
+     * Left clicks are how a kit block is used, so a player spamming them to claim would otherwise
+     * mine the block away on any server without a protection plugin.
+     */
+    @Test
+    void aPlayerWithoutAdminCannotBreakAKitBlock() {
+        blocks.bind(SPAWN, "tools");
+        clearInvocations(repository);
+        BlockBreakEvent event = breakEvent(false, false, true);
+
+        server.getPluginManager().callEvent(event);
+
+        assertThat(event.isCancelled()).isTrue();
+        assertThat(blocks.getBlock(SPAWN)).isPresent();
+        verifyNoInteractions(repository);
+    }
+
+    /**
+     * An admin in creative breaks a block with the same left click that claims from it.
+     */
+    @Test
+    void anAdminWhoIsNotSneakingIsToldHowToBreakAKitBlock() {
+        blocks.bind(SPAWN, "tools");
+        BlockBreakEvent event = breakEvent(false, true, false);
+
+        server.getPluginManager().callEvent(event);
+
+        assertThat(event.isCancelled()).isTrue();
+        assertThat(blocks.getBlock(SPAWN)).isPresent();
+        lang.verify(() -> Lang.send(event.getPlayer(), "General.Sneak To Break Kit Block"));
     }
 
     /**
@@ -122,7 +157,7 @@ class KitBlockListenerTest {
         blocks.bind(SPAWN, "tools");
         clearInvocations(repository);
 
-        server.getPluginManager().callEvent(breakEvent(true));
+        server.getPluginManager().callEvent(breakEvent(true, true, true));
 
         assertThat(blocks.getBlock(SPAWN)).isPresent();
         verifyNoInteractions(repository);
@@ -132,7 +167,7 @@ class KitBlockListenerTest {
     void breakingABlockThatIsNotBoundChangesNothing() {
         clearInvocations(repository);
 
-        server.getPluginManager().callEvent(breakEvent(false));
+        server.getPluginManager().callEvent(breakEvent(false, true, true));
 
         verifyNoInteractions(repository);
     }
@@ -295,8 +330,10 @@ class KitBlockListenerTest {
         return new EntityPickupItemEvent(server.addPlayer(), item, 0);
     }
 
-    private BlockBreakEvent breakEvent(boolean cancelled) {
+    private BlockBreakEvent breakEvent(boolean cancelled, boolean admin, boolean sneaking) {
         PlayerMock breaker = server.addPlayer();
+        breaker.addAttachment(plugin, Permissions.ADMIN, admin);
+        breaker.setSneaking(sneaking);
         Block block = world.getBlockAt(SPAWN.x(), SPAWN.y(), SPAWN.z());
         block.setType(Material.CHEST);
         BlockBreakEvent event = new BlockBreakEvent(block, breaker);

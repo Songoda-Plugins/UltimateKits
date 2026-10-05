@@ -87,6 +87,25 @@ public final class KitBlockListener implements Listener {
     }
 
     /**
+     * Left clicks are how a kit block is used, so without this a player claiming from one would
+     * mine it away. Sneaking is the admin's way past the click handling (feature spec 3.5).
+     */
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
+    public void onBreakAttempt(BlockBreakEvent event) {
+        if (blocks.getBlock(BlockPosition.of(event.getBlock())).isEmpty()) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (player.hasPermission(Permissions.ADMIN) && player.isSneaking()) {
+            return;
+        }
+        event.setCancelled(true);
+        if (player.hasPermission(Permissions.ADMIN)) {
+            Lang.send(player, "General.Sneak To Break Kit Block");
+        }
+    }
+
+    /**
      * Only a break that really happened unbinds. A protection plugin cancels the event and leaves
      * the block standing; deleting the record then would destroy the binding of a block that is
      * still there.
