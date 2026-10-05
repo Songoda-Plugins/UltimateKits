@@ -73,17 +73,60 @@ read the log for `SEVERE`, `Exception`, `Could not pass event` and any VInject o
 warning naming our classes. Delete `run/plugins/UltimateKits/` first when you want a clean
 first-install run.
 
-**Honest caveat: no client can join this server.** `online-mode=true` and there is no account to
-log in with, so no player path is ever reached by a real packet. Every player-driven path in this
-project was exercised by a **throwaway probe plugin** built in the scratchpad, copied into
-`run/plugins/`, and deleted afterwards — never part of the repo. It builds a `java.lang.reflect
-.Proxy` `Player` and `PlayerInventory`, swaps `Bukkit.server` for a delegating proxy so
-`getPlayerExact` finds it, calls `getPluginCommand(...).execute(sender, …)` directly
-(`Bukkit.dispatchCommand` throws for a proxy sender on Paper), and fires real
-`PlayerInteractEvent` / `InventoryClickEvent` objects at the real registered listeners. Everything
-below the entry point is production code; the click itself is not. What a vanilla client actually
-sends for a drag, a shift-click or a number-key swap has never been tested here — say so when you
-report a smoke run.
+## End-to-end tests (real packets)
+
+`e2e/` drives `run/` with a [Mineflayer](https://github.com/PrismarineJS/mineflayer) bot — a
+headless Node client that joins over the network, so every chat command, window click and claim
+goes through Paper's own packet handling and Paper builds the events. Needs a Node that runs `.ts`
+natively (≥ 22.18; developed on 26), `curl`, `python3`, `ss`.
+
+```sh
+e2e/run.sh --build                # build + copy the plugin, then run every e2e/*.test.ts
+e2e/run.sh kits.test.ts           # one file, current jar in run/plugins
+```
+
+`run.sh` leaves nothing half-done: it refuses to start if port 25565 is busy or `tsc` reports a
+type error, then temporarily switches `run/` to `online-mode=false`, drops ViaVersion +
+ViaBackwards in (Mineflayer speaks at most 26.1; Via translates to the server's 26.2 — builds come
+from Modrinth and are cached in `e2e/.cache/`), starts the server with a FIFO on stdin, runs the
+tests, stops the server, fails on `SEVERE` / `Exception` / `Could not pass event` in
+`run/console-e2e.log`, and restores `run/` on any exit. If it ever dies hard,
+`run/server.properties.e2e-backup` is left behind and the next run refuses to start until you move
+it back.
+
+**TypeScript without a build step.** Node strips the types and runs the `.ts` files directly; `tsc`
+only type-checks (`noEmit`). `tsconfig.json` sets `erasableSyntaxOnly`, so `tsc` rejects what Node
+cannot strip — no `enum`, `namespace` or constructor parameter properties. Relative imports carry
+the `.ts` extension, types come in through `import type` / inline `type`. Run the check alone with
+`npm run typecheck` in `e2e/`.
+
+Writing a test: copy `kits.test.ts`, reuse `e2e/lib/bot.ts`. The bot is a fresh random offline
+name per run (cooldowns don't leak between runs) and starts **without op** — op it with
+`serverCommand('op …')` when a scenario needs permissions. Server-side setup (`give`, `clear`,
+`setblock`) goes through `serverCommand`, which writes to the console FIFO. The scenarios assume
+the default `tools` kit from `DefaultKits`; delete `run/plugins/UltimateKits/` if your local config
+has drifted.
+
+**A click that is refused must be paired with a control.** "Nothing moved" also passes when the
+bot's click did nothing at all — a malformed packet, a drag onto an occupied slot, an empty
+cursor. Each refused-click check in `kits.test.ts` first runs the same click against a vanilla
+chest and requires the items to move there. That control caught a broken packet in the first run.
+
+Protocol traps: raw `window_click` writes need `cursorItem: Item.toNotch(window.selectedItem)`
+(26.x encodes it as a hashed slot); item names, lore and window titles arrive as NBT text
+components inside `item.components` (`custom_name` / `item_name` / `lore`) — `plainText` and
+`itemName` in `lib/bot.ts` unwrap them. `prismarine-item`'s typings claim an ES default export
+that does not exist at runtime; `lib/bot.ts` casts once instead of fighting it elsewhere. Bukkit's
+`isLeftClick()` is true for `SHIFT_LEFT`, so a shift-click on a kit icon previews; that is
+expected.
+
+**What this still does not prove.** Mineflayer composes its own packets — close to, not identical
+to, what a vanilla client sends — and Via translates them on the way in, a layer a real 26.2
+client never passes. Nothing is rendered: titles and lore are checked as text. `online-mode=true`
+stays the default for `run/`, so a real client still cannot join. Say so when you report an e2e
+run. Paths the bot does not reach yet (keys, crates, holograms, the editors) are still only covered
+by the older approach: a throwaway probe plugin with a `java.lang.reflect.Proxy` `Player` firing
+real events at the registered listeners, built in the scratchpad and never committed.
 
 ## Framework landmines
 

@@ -32,3 +32,7 @@ out/
 # OS files
 .DS_Store
 Thumbs.db
+
+# e2e harness
+node_modules/
+e2e/.cache/

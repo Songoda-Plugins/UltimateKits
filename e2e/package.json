@@ -1,0 +1,18 @@
+{
+  "name": "ultimatekits-e2e",
+  "private": true,
+  "description": "Drives the run/ dev server with a Mineflayer bot over real packets",
+  "type": "module",
+  "scripts": {
+    "test": "./run.sh",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "mineflayer": "4.39.0",
+    "prismarine-item": "1.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.4",
+    "typescript": "7.0.2"
+  }
+}
