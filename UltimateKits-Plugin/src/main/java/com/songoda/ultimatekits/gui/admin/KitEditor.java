@@ -321,31 +321,35 @@ public final class KitEditor implements SessionCleanup {
     }
 
     /**
-     * Saves what the admin built and gives the item area back. In function mode the grid holds
-     * decorated copies rather than the rewards themselves, so the kit is the source there and the
-     * grid is rewritten from it before anything is handed over.
+     * Saves what the admin built. The item area only goes back to the admin when the kit did not
+     * take it - the kit is gone or the save threw - so nothing put in can vanish (design 6.1). A
+     * grid in function mode only ever shows copies of the kit, so it has nothing to give back.
      */
     private void finish(@Nullable Player admin, EditorSession session, Inventory grid) {
         KitDefinition kit = kits.getDefinition(session.kitKey()).orElse(null);
+        boolean kept = false;
         try {
-            persist(session, kit, grid);
+            kept = persist(session, kit);
         } finally {
-            handBack(admin, session.takeItemsFromGrid(grid, markers), session.kitKey());
+            List<ItemStack> items = session.takeItemsFromGrid(grid, markers);
+            if (!kept) {
+                handBack(admin, items, session.kitKey());
+            }
         }
         if (admin != null && kit != null && !session.reopening()) {
             Lang.send(admin, "Commands.Kit Saved", new MiniMessagePlaceholder("kit", kit.displayName()));
         }
     }
 
-    private void persist(EditorSession session, @Nullable KitDefinition kit, Inventory grid) {
-        if (kit == null) {
-            return;
-        }
+    private boolean persist(EditorSession session, @Nullable KitDefinition kit) {
         if (session.functionMode()) {
-            drawPlain(grid, session);
-            return;
+            return true;
+        }
+        if (kit == null) {
+            return false;
         }
         saveFromGrid(session, kit);
+        return true;
     }
 
     /**
@@ -359,14 +363,6 @@ public final class KitEditor implements SessionCleanup {
             return;
         }
         items.forEach(item -> InventorySpace.give(admin, item));
-    }
-
-    private void drawPlain(Inventory grid, EditorSession session) {
-        int[] slots = EditorLayout.itemSlots();
-        List<KitItem> rewards = session.drawn();
-        for (int i = 0; i < slots.length; i++) {
-            grid.setItem(slots[i], i < rewards.size() ? markers.decorate(rewards.get(i), false) : null);
-        }
     }
 
     private void redraw(EditorSession session, KitDefinition kit) {

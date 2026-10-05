@@ -38,9 +38,11 @@ import java.util.Random;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -61,6 +63,7 @@ class KitEditorTest {
     private UUID adminId;
     private KitDefinition kit;
     private KitManagerImpl kits;
+    private KitDirectory directory;
     private EditorSessions sessions;
     private KitEditor editor;
     private MockedStatic<Lang> lang;
@@ -77,7 +80,7 @@ class KitEditorTest {
         adminId = admin.getUniqueId();
 
         kit = new KitDefinition("tools");
-        KitDirectory directory = mock(KitDirectory.class);
+        directory = mock(KitDirectory.class);
         when(directory.load()).thenReturn(List.of(kit));
         KitBlockManager blocks = mock(KitBlockManager.class);
         when(blocks.getBlocks(anyString())).thenReturn(List.of());
@@ -99,16 +102,17 @@ class KitEditorTest {
     }
 
     /**
-     * Design 6.1: closing the editor copies the item area into the kit and gives it back.
+     * What the admin put into the item area is now in the kit. Handing it back as well gave the
+     * admin a fresh copy of every reward each time a prompt or sub-menu closed the grid.
      */
     @Test
-    void closingTheEditorSavesTheKitAndHandsTheItemAreaBack() {
+    void closingTheEditorMovesTheItemAreaIntoTheKit() {
         Inventory grid = openEditorOn(sessions.start(adminId, "tools"), sword, apples);
 
         editor.onClosed(closeEventFor(grid));
 
         assertThat(sessions.get(adminId)).isEmpty();
-        assertThat(handedBack()).containsExactly(sword, apples);
+        assertThat(handedBack()).isEmpty();
         assertThat(kit.items()).containsExactly(
                 new KitItem.ItemReward(sword, RewardOptions.defaults()),
                 new KitItem.ItemReward(apples, RewardOptions.defaults()));
@@ -137,7 +141,7 @@ class KitEditorTest {
     }
 
     @Test
-    void theEditorOnScreenStillReturnsItsItemsAfterwards() {
+    void theEditorOnScreenStillSavesItsItemsAfterwards() {
         sessions.start(adminId, "tools");
         Inventory replacedGrid = openEditorOn(sessions.get(adminId).orElseThrow());
         EditorSession onScreen = sessions.start(adminId, "tools");
@@ -147,7 +151,7 @@ class KitEditorTest {
         editor.onClosed(closeEventFor(onScreenGrid));
 
         assertThat(sessions.get(adminId)).isEmpty();
-        assertThat(handedBack()).containsExactly(sword);
+        assertThat(handedBack()).isEmpty();
         assertThat(kit.items()).containsExactly(new KitItem.ItemReward(sword, RewardOptions.defaults()));
     }
 
@@ -212,28 +216,54 @@ class KitEditorTest {
 
         lang.verify(() -> Lang.send(any(), eq("Commands.Kit Saved"), any(MiniMessagePlaceholder.class)),
                 never());
-        assertThat(handedBack()).containsExactly(sword);
+        assertThat(handedBack()).isEmpty();
         assertThat(kit.items()).hasSize(1);
     }
 
     @Test
-    void quittingWithAnEditorOpenGivesTheItemsBack() {
+    void quittingWithAnEditorOpenSavesTheItemsIntoTheKit() {
         openEditorOn(sessions.start(adminId, "tools"), sword, apples);
 
         editor.onSessionEnd(adminId);
 
         assertThat(sessions.get(adminId)).isEmpty();
-        assertThat(handedBack()).containsExactly(sword, apples);
+        assertThat(kit.items()).hasSize(2);
+        assertThat(handedBack()).isEmpty();
     }
 
     @Test
-    void disableGivesBackWhateverAnEditorStillHolds() {
+    void disableSavesWhateverAnEditorStillHolds() {
         openEditorOn(sessions.start(adminId, "tools"), sword);
 
         editor.closeAll();
 
         assertThat(sessions.all()).isEmpty();
-        assertThat(handedBack()).containsExactly(sword);
+        assertThat(kit.items()).hasSize(1);
+        assertThat(handedBack()).isEmpty();
+    }
+
+    /**
+     * Design 6.1: whatever the admin put into the item area must end up somewhere. When the kit
+     * did not take it, the admin does.
+     */
+    @Test
+    void aKitDestroyedWhileItsEditorWasOpenGivesTheItemsBack() {
+        Inventory grid = openEditorOn(sessions.start(adminId, "tools"), sword, apples);
+        kits.deleteKit("tools");
+
+        editor.onClosed(closeEventFor(grid));
+
+        assertThat(handedBack()).containsExactly(sword, apples);
+    }
+
+    @Test
+    void aSaveThatFailsGivesTheItemsBack() {
+        Inventory grid = openEditorOn(sessions.start(adminId, "tools"), sword, apples);
+        doThrow(new IllegalStateException("disk full")).when(directory).save(kit);
+
+        assertThatThrownBy(() -> editor.onClosed(closeEventFor(grid))).hasMessage("disk full");
+
+        assertThat(handedBack()).containsExactly(sword, apples);
     }
 
     private Inventory openEditorOn(EditorSession session, ItemStack... items) {
