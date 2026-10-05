@@ -207,12 +207,12 @@ Gui:
     Title: "<dark_gray>General Options for <kit>"
     Delay Name: "<yellow>Change Delay"
     Delay Lore:
-      - "<gray>Currently set to: <yellow><value>"
+      - "<gray>Currently set to:<yellow> <value>"
       - "<gray>Use this to alter this kit's delay."
       - "<gray>Use -1 to make this kit single use only."
     Category Name: "<yellow>Set Category"
     Category Lore:
-      - "<gray>Currently set to: <yellow><value>"
+      - "<gray>Currently set to:<yellow> <value>"
       - "<gray>Adding this kit to a category will cause"
       - "<gray>it to be displayed in that category."
       - "<yellow>Right-Click <gray>to remove."
@@ -229,18 +229,18 @@ Gui:
     Not For Sale Lore: "<gray>Clears both the price and the link of this kit."
     Link Name: "<yellow>Set kit link"
     Link Lore:
-      - "<gray>Currently: <yellow><value>"
+      - "<gray>Currently:<yellow> <value>"
       - "<gray>A link kit sends the player to your store."
     Price Name: "<yellow>Set kit price"
     Price Lore:
-      - "<gray>Currently: <yellow><value>"
+      - "<gray>Currently:<yellow> <value>"
       - "<gray>A priced kit is bought with server money."
 
   GuiOptions:
     Title: "<dark_gray>GUI Options for <kit>"
     Title Name: "<yellow>Set Title"
     Title Lore:
-      - "<gray>Currently: <yellow><value>"
+      - "<gray>Currently:<yellow> <value>"
       - "<yellow>Left-Click <gray>to set the kit title used in"
       - "<gray>holograms and the kit menus."
       - "<yellow>Right-Click <gray>to reset."
@@ -250,7 +250,7 @@ Gui:
       - "<yellow>Right-Click <gray>to remove it."
     Hidden Name: "<yellow>Hide kit"
     Hidden Lore:
-      - "<gray>Currently: <yellow><value>"
+      - "<gray>Currently:<yellow> <value>"
       - "<gray>A hidden kit does not show up in /kit."
       - "<gray>Useful for starter kits and unobtainable kits."
     Hidden: "<red>Hidden"
