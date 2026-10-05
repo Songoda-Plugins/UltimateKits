@@ -1,0 +1,245 @@
+import {
+  sleep, log, serverCommand, plainText, itemName, itemLore, describeItem, topSlots, connect, chatSince, nextWindow,
+  closeWindow, inventoryCounts, describeCounts, createReport,
+  type Window, type Position,
+} from './lib/bot.ts'
+
+const username = 'E2E' + Math.random().toString(36).slice(2, 10)
+const bot = connect(username)
+const report = createReport()
+let kitBlock: Position
+
+async function chat(command: string, waitMs = 800): Promise<string> {
+  const mark = bot.chatLog.length
+  bot.chat(command)
+  await sleep(waitMs)
+  return chatSince(bot, mark)
+}
+
+async function lookAtKitBlock(): Promise<void> {
+  await bot.lookAt(kitBlock.offset(0.5, 0.5, 0.5), true)
+  await sleep(200)
+}
+
+async function rightClickKitBlock(): Promise<Window | null> {
+  await closeWindow(bot)
+  await lookAtKitBlock()
+  const opened = nextWindow(bot, 2500)
+  await bot.activateBlock(bot.blockAt(kitBlock)!)
+  return opened
+}
+
+async function leftClickKitBlock(): Promise<{ window: Window | null, chat: string }> {
+  await closeWindow(bot)
+  await lookAtKitBlock()
+  const mark = bot.chatLog.length
+  const opened = nextWindow(bot, 2000)
+  const digging = bot.dig(bot.blockAt(kitBlock)!, 'ignore').catch(() => undefined)
+  await sleep(150)
+  bot.stopDigging()
+  await digging
+  const window = await opened
+  return { window, chat: chatSince(bot, mark) }
+}
+
+function entitiesNearKitBlock(): string[] {
+  return Object.values(bot.entities)
+    .filter(entity => entity !== bot.entity && entity.position.distanceTo(kitBlock.offset(0.5, 1, 0.5)) < 3)
+    .map(entity => {
+      const meta = (entity.metadata ?? []) as unknown[]
+      const texts = meta.map(plainText).filter(text => text && text.length > 1 && !/^\d+$/.test(text))
+      return `${entity.name}${entity.displayName ? '(' + entity.displayName + ')' : ''} ${texts.join(' / ')}`
+    })
+}
+
+async function giveTo(command: string): Promise<void> {
+  serverCommand(command)
+  await sleep(700)
+}
+
+async function bindTheToolsKit(): Promise<void> {
+  const { x, y, z } = kitBlock
+  serverCommand(`setblock ${x} ${y} ${z} chest`)
+  await sleep(600)
+  await lookAtKitBlock()
+  const answer = await chat('/kitadmin set tools')
+  report.check('/kitadmin set binds the block', /Kit Tools set to/.test(answer), answer)
+  await sleep(2500)
+  const nearby = entitiesNearKitBlock()
+  log('entities near the kit block:', nearby.join(' | ') || '(none)')
+  report.check('a hologram appears over the new kit block', nearby.some(text => /Tools/.test(text)), nearby.join(' | '))
+}
+
+async function rightClickPreviews(): Promise<void> {
+  const window = await rightClickKitBlock()
+  report.check('right-click on a kit block opens the preview', /Previewing kit/.test(plainText(window?.title)), plainText(window?.title))
+  report.check('the right-click did not open the chest itself', plainText(window?.title) !== 'Chest')
+  await closeWindow(bot)
+}
+
+async function leftClickClaims(): Promise<void> {
+  const { chat: answer } = await leftClickKitBlock()
+  report.check('left-click on a CLAIM block claims the kit', /received kit Tools/.test(answer) && inventoryCounts(bot).stone_pickaxe === 1,
+    `${answer} / ${describeCounts(inventoryCounts(bot))}`)
+  const second = await leftClickKitBlock()
+  report.check('a second left-click is refused by the cooldown', /wait/.test(second.chat), second.chat)
+}
+
+async function sneakRightClickOpensBlockEditor(): Promise<Window | null> {
+  bot.setControlState('sneak', true)
+  await sleep(300)
+  const window = await rightClickKitBlock()
+  bot.setControlState('sneak', false)
+  await sleep(300)
+  report.check('sneak + right-click as admin opens the block editor', /This block contains/.test(plainText(window?.title)), plainText(window?.title))
+  return window
+}
+
+async function switchBlockType(expectedHologram: RegExp, label: string): Promise<void> {
+  const window = await sneakRightClickOpensBlockEditor()
+  if (!window) return
+  const typeSlot = topSlots(window).findIndex(item => /Switch kit type/.test(itemName(item)))
+  const reopened = nextWindow(bot, 2000)
+  await bot.clickWindow(typeSlot, 0, 0)
+  report.check(`switching to ${label} keeps the block editor open`, /This block contains/.test(plainText((await reopened)?.title)))
+  await closeWindow(bot)
+  await sleep(1500)
+  const nearby = entitiesNearKitBlock()
+  report.check(`the hologram follows the switch to ${label}`, nearby.some(text => expectedHologram.test(text)), nearby.join(' | '))
+}
+
+async function leftClickOnPreviewBlockPreviews(): Promise<void> {
+  const nearby = entitiesNearKitBlock()
+  report.check('a fresh binding is a PREVIEW block with a matching hologram', nearby.some(text => /Click to Preview!/.test(text)), nearby.join(' | '))
+  const { window } = await leftClickKitBlock()
+  report.check('left-click on a PREVIEW block previews', /Previewing kit/.test(plainText(window?.title)), plainText(window?.title))
+  await closeWindow(bot)
+}
+
+async function keyRedeemsOnCrateBlock(): Promise<void> {
+  serverCommand(`clear ${username}`)
+  await sleep(300)
+  const noKey = await leftClickKitBlock()
+  report.check('a crate block without a key asks for one', /need the right key/.test(noKey.chat), noKey.chat)
+
+  await giveTo(`kitadmin key tools Regular ${username} 2`)
+  const key = bot.inventory.items().find(item => item.name === 'tripwire_hook')
+  report.check('/kitadmin key gives two key items', key?.count === 2, describeItem(key))
+  log('key lore:', itemName(key), '|', itemLore(key).join(' | '))
+  await bot.equip(key!, 'hand')
+  await sleep(300)
+  const redeemed = await leftClickKitBlock()
+  const counts = inventoryCounts(bot)
+  const rewardCount = Object.entries(counts).filter(([name]) => name.startsWith('stone_')).reduce((sum, [, n]) => sum + n, 0)
+  report.check('left-click with a key redeems it', /redeemed a key/.test(redeemed.chat), redeemed.chat)
+  report.check('a Regular key gives 3 of the 5 rewards', rewardCount === 3, describeCounts(counts))
+  report.check('exactly one key was used', counts.tripwire_hook === 1, describeCounts(counts))
+}
+
+async function crateOpensFromTheHand(): Promise<void> {
+  serverCommand(`clear ${username}`)
+  await giveTo(`kitadmin crate ${username} tools Ultra 1`)
+  const crate = bot.inventory.items().find(item => /Crate/.test(itemName(item)))
+  report.check('/kitadmin crate gives a crate item', !!crate, describeItem(crate))
+  if (!crate) return
+  log('crate:', describeItem(crate), '|', itemLore(crate).join(' | '))
+  await bot.equip(crate, 'hand')
+  await bot.lookAt(bot.entity.position.offset(0, 5, 0), true)
+  const mark = bot.chatLog.length
+  bot.activateItem()
+  await sleep(1200)
+  bot.deactivateItem()
+  const answer = chatSince(bot, mark)
+  const counts = inventoryCounts(bot)
+  report.check('right-clicking the air with an Ultra crate gives all 5 rewards', /opened a crate/.test(answer) && counts.stone_pickaxe === 1 && counts.stone_axe === 1,
+    `${answer} / ${describeCounts(counts)}`)
+  report.check('the crate was consumed', !bot.inventory.items().some(item => /Crate/.test(itemName(item))), describeCounts(counts))
+}
+
+async function mine(): Promise<string> {
+  await lookAtKitBlock()
+  const mark = bot.chatLog.length
+  await bot.dig(bot.blockAt(kitBlock)!, 'ignore').catch(error => log('dig ended:', error.message))
+  await sleep(800)
+  return chatSince(bot, mark)
+}
+
+async function nonAdminCannotMineKitBlockAway(): Promise<void> {
+  serverCommand(`deop ${username}`)
+  serverCommand(`clear ${username}`)
+  await sleep(600)
+  const answer = await mine()
+  const block = bot.blockAt(kitBlock)
+  report.check('a non-admin cannot mine a kit block away', block?.name === 'chest', `${block?.name} / ${answer}`)
+}
+
+async function adminBreaksOnlyWhileSneaking(): Promise<void> {
+  serverCommand(`op ${username}`)
+  await sleep(600)
+  const standing = await mine()
+  report.check('an admin who is not sneaking is told how to break it', bot.blockAt(kitBlock)?.name === 'chest' && /Sneak while breaking/.test(standing), standing)
+  bot.setControlState('sneak', true)
+  await sleep(300)
+  const sneaking = await mine()
+  bot.setControlState('sneak', false)
+  report.check('an admin breaks it while sneaking, which unbinds it', bot.blockAt(kitBlock)?.name === 'air' && /unassigned/.test(sneaking), sneaking)
+  await sleep(1500)
+  const leftovers = entitiesNearKitBlock().filter(text => !/^item\(Item\) *$/.test(text))
+  report.check('no hologram or display item is left behind', leftovers.length === 0, leftovers.join(' | '))
+}
+
+async function run(): Promise<void> {
+  await sleep(1500)
+  serverCommand(`forceload add 195 195 205 205`)
+  serverCommand(`fill 195 99 195 205 99 205 stone`)
+  serverCommand(`fill 195 100 195 205 104 205 air`)
+  serverCommand('kill @e[type=item,x=195,y=99,z=195,dx=10,dy=6,dz=10]')
+  await sleep(1000)
+  serverCommand(`tp ${username} 200.5 100 200.5 -90 0`)
+  serverCommand(`gamemode survival ${username}`)
+  await sleep(2500)
+  kitBlock = bot.entity.position.floored().offset(2, 0, 0)
+  serverCommand(`op ${username}`)
+  await sleep(500)
+  await bindTheToolsKit()
+  await rightClickPreviews()
+  await leftClickOnPreviewBlockPreviews()
+  await switchBlockType(/Left-Click with a key/, 'CRATE')
+  await keyRedeemsOnCrateBlock()
+  await switchBlockType(/Left-Click to Claim/, 'CLAIM')
+  serverCommand(`clear ${username}`)
+  await sleep(300)
+  await leftClickClaims()
+  await crateOpensFromTheHand()
+  await nonAdminCannotMineKitBlockAway()
+  await adminBreaksOnlyWhileSneaking()
+}
+
+bot.once('spawn', async () => {
+  log(`spawned as ${username}, protocol ${bot.protocolVersion}`)
+  try {
+    await run()
+  } catch (error) {
+    report.error(error)
+  } finally {
+    if (kitBlock) {
+      serverCommand(`op ${username}`)
+      await sleep(300)
+      await lookAtKitBlock().catch(() => undefined)
+      bot.chat('/kitadmin remove')
+      await sleep(500)
+      serverCommand(`setblock ${kitBlock.x} ${kitBlock.y} ${kitBlock.z} air`)
+    }
+    serverCommand(`clear ${username}`)
+    serverCommand(`deop ${username}`)
+  }
+  log(report.summary())
+  bot.quit()
+  setTimeout(() => process.exit(report.failures() ? 1 : 0), 300)
+})
+bot.once('end', reason => {
+  if (!bot.entity) {
+    log('ERROR never spawned:', reason)
+    process.exit(1)
+  }
+})
