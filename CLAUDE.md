@@ -53,7 +53,7 @@ Stack: JUnit 5 (`junit-bom`), AssertJ, Mockito with the inline agent, MockBukkit
 mvn -B verify
 ```
 
-570 plugin tests and 13 API tests today. **The suite must report `Skipped: 0`** — see the
+579 plugin tests and 13 API tests today. **The suite must report `Skipped: 0`** — see the
 MockBukkit landmine; a skip there is a silently passing test, not a slow one. Coverage report
 lands in `UltimateKits-Plugin/target/site/jacoco/index.html`; the design's targets are 85 % for
 `reward`, `cooldown`, `block`, `key`, `crate`, `kit` and 70 % overall, as a signal, not a gate.
@@ -100,6 +100,12 @@ cannot strip — no `enum`, `namespace` or constructor parameter properties. Rel
 the `.ts` extension, types come in through `import type` / inline `type`. Run the check alone with
 `npm run typecheck` in `e2e/`.
 
+Scenarios: `kits.test.ts` (selector, refused clicks), `blocks.test.ts` (kit blocks, holograms,
+keys, crates, breaking), `admin.test.ts` (kit editor, option menus, prompts, categories),
+`player.test.ts` (preview, full inventory, single use, roulette, reorder, starter kit). `restart.ts`
+spans a server restart and is not a `*.test.ts`, so it only runs on request:
+`E2E_PHASE=setup e2e/run.sh restart.ts && E2E_PHASE=verify e2e/run.sh restart.ts`.
+
 Writing a test: copy `kits.test.ts`, reuse `e2e/lib/bot.ts`. The bot is a fresh random offline
 name per run (cooldowns don't leak between runs) and starts **without op** — op it with
 `serverCommand('op …')` when a scenario needs permissions. Server-side setup (`give`, `clear`,
@@ -124,9 +130,9 @@ expected.
 to, what a vanilla client sends — and Via translates them on the way in, a layer a real 26.2
 client never passes. Nothing is rendered: titles and lore are checked as text. `online-mode=true`
 stays the default for `run/`, so a real client still cannot join. Say so when you report an e2e
-run. Paths the bot does not reach yet (keys, crates, holograms, the editors) are still only covered
-by the older approach: a throwaway probe plugin with a `java.lang.reflect.Proxy` `Player` firing
-real events at the registered listeners, built in the scratchpad and never committed.
+run. Not reached by the bot yet: buying (no economy plugin on `run/`), MySQL, and the off-hand.
+Spawn protection is on in `run/`, so a scenario that breaks blocks as a non-op has to move away
+from spawn first (`blocks.test.ts` does).
 
 ## Framework landmines
 
@@ -175,9 +181,11 @@ Reload hooks that consume config use `priority = 0`.
 touches an unimplemented mock method is **skipped, not failed** — green suite, no signal. This is
 the whole reason the suite must report `Skipped: 0`.
 
-**Adventure refuses to initialise under MockBukkit.** `BukkitAdventureBridge` genuinely throws, so
-component-producing code sits behind seams — `Texts`/`LangTexts` with `FakeTexts` in the test
-tree, `ItemText`/`AdventureItemText` with `LegacyItemText`. That is why those interfaces exist;
+**Adventure refuses to initialise under MockBukkit.** With the September core the Adventure bridge
+genuinely threw there; the core has since dropped that bridge for Paper's own API, and whether
+MockBukkit serves it now is unverified. Component-producing code sits behind seams —
+`Texts`/`LangTexts` with `FakeTexts` in the test tree, `ItemText`/`AdventureItemText` with
+`LegacyItemText`. That is why those interfaces exist;
 they are not speculative abstraction.
 
 **`GuiManager.disable()` runs before `onPluginDisable`.** It calls `closeAll()`, which fires a real
@@ -191,6 +199,17 @@ an editor; `setCancelClick(false)` cancels nothing.
 
 **Derived repository queries parse `findBy…` / `deleteBy…` with `And` as the only separator.**
 `Or`, `OrderBy`, `Between` and `Like` do not work — use `query(...)`.
+
+**The core's YAML parser splits a list item at `": "`** (SongodaCore snapshot of 2026-10-04; the
+09-09 one was fine). `- "Damage: 5"` is read back as the map `{Damage=5}` and written out broken.
+Until the core is fixed, no shipped list entry in `lang.yml` contains `": "` — put the colon
+inside the colour tag (`"<gray>Currently:<yellow> <value>"`). Admin input saved into a kit (a
+command or lore line with `": "`) still hits it; only the core can fix that.
+
+**The core's GUI auto-update runs on an async thread** and streams the `Gui`'s item list while the
+main thread changes it, so a menu that redraws every tick (the roulette) logs a
+`ConcurrentModificationException` from `Gui.autoUpdate` about once a spin. Harmless to the spin,
+but it fails `e2e/run.sh`'s log scan; a core fix, not ours.
 
 **UUID columns are `VARCHAR(36)`,** not the core's UUID SQL type, which only MariaDB 10.7+
 accepts; table creation fails on MySQL otherwise.
