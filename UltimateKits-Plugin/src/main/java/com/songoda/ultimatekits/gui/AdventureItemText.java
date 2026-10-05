@@ -1,6 +1,5 @@
 package com.songoda.ultimatekits.gui;
 
-import com.songoda.core.vortexcore.spi.BukkitAdventureBridges;
 import com.songoda.core.vortexcore.text.AdventureUtils;
 import com.songoda.core.vortexcore.text.lang.Lang;
 import net.kyori.adventure.text.Component;
@@ -33,19 +32,22 @@ public final class AdventureItemText implements ItemText {
             return;
         }
         List<Component> combined = new ArrayList<>(AdventureUtils.formatComponent(lines));
-        if (BukkitAdventureBridges.get().hasItemLore(meta)) {
-            combined.addAll(BukkitAdventureBridges.get().getItemLore(meta));
+        if (meta.hasLore()) {
+            combined.addAll(meta.lore());
         }
-        BukkitAdventureBridges.get().applyItemLore(meta, combined);
+        meta.lore(combined);
         item.setItemMeta(meta);
     }
 
     @Override
     public String nameOf(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
-        if (meta == null || !BukkitAdventureBridges.get().hasItemName(meta)) {
-            return Lang.translateItemName(item.getType());
+        if (meta != null && meta.hasDisplayName()) {
+            return AdventureUtils.toMiniMessage(meta.displayName());
         }
-        return AdventureUtils.toMiniMessage(BukkitAdventureBridges.get().getItemName(meta));
+        if (meta != null && meta.hasItemName()) {
+            return AdventureUtils.toMiniMessage(meta.itemName());
+        }
+        return Lang.translateItemName(item.getType());
     }
 }

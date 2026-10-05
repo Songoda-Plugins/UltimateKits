@@ -5,9 +5,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 
 /**
- * Writes a name and a lore onto an item. The server implementation goes through the core's
- * Adventure bridge, which refuses to install outside a real server, so menu models take this
- * seam instead of calling the bridge themselves.
+ * Writes a name and a lore onto an item. The server implementation goes through Paper's
+ * Adventure item API, which MockBukkit cannot serve, so menu models take this seam instead.
  */
 public interface ItemText {
 
