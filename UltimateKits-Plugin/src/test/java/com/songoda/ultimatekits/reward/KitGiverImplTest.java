@@ -21,6 +21,8 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.InOrder;
@@ -380,6 +382,17 @@ class KitGiverImplTest {
         assertThat(giver.give(GiveRequest.forced(player, kit, GiveSource.COMMAND)))
                 .isEqualTo(new GiveResult.Given(List.of(reward)));
         verify(deliverer).deliver(player, "tools", List.of(reward));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = GiveSource.class, names = {"KEY", "CRATE", "COMMAND", "STARTER"})
+    void aGiveThatIgnoresTheCooldownDoesNotStartOne(GiveSource source) {
+        kit.setDelaySeconds(60);
+
+        assertThat(giver.give(GiveRequest.forced(player, kit, source))).isInstanceOf(GiveResult.Given.class);
+
+        verify(deliverer).deliver(player, "tools", List.of(reward));
+        verifyNoInteractions(recorder);
     }
 
     @Test

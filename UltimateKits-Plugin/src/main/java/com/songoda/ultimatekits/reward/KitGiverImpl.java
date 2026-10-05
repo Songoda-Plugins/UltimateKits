@@ -174,9 +174,10 @@ public final class KitGiverImpl implements KitGiver {
     }
 
     // A kit without a delay has nothing to remember: a row per player per free kit would be read
-    // back on every join and never answer a question.
+    // back on every join and never answer a question. A give that skipped the cooldown check is
+    // not the player's claim, so it must not start their wait either.
     private void recordClaim(GiveRequest request) {
-        if (request.kit().delaySeconds() == 0) {
+        if (request.ignoreCooldown() || request.kit().delaySeconds() == 0) {
             return;
         }
         recorder.record(request.player().getUniqueId(), request.kit(), Instant.now());
