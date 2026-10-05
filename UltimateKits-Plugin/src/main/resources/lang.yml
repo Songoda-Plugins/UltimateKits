@@ -48,7 +48,7 @@ General:
   # Cooldown states shown in menus and holograms.
   Cooldown Ready: "<green>Ready for use!"
   Cooldown Claimed: "<red>You already claimed this kit!"
-  Cooldown No Access: "<red>No Access.."
+  Cooldown No Access: "<red>No access."
 
 Commands:
   Kit Usage: "<prefix><gray>Use <yellow>/kit [name]<gray> to claim a kit."

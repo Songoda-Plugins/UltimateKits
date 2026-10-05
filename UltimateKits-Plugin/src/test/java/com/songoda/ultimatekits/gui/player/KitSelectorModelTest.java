@@ -124,6 +124,14 @@ class KitSelectorModelTest {
     }
 
     @Test
+    void onlyAKitTheViewerCannotGetTellsThemToRankUp() {
+        assertThat(loreOf(kit("tools"))).doesNotContain("Gui.Selector.Rank Up Hint");
+
+        when(viewer.hasPermission(anyString())).thenReturn(false);
+        assertThat(loreOf(kit("tools"))).contains("Gui.Selector.Rank Up Hint");
+    }
+
+    @Test
     void aPricedKitShowsItsPriceUntilTheViewerMayClaimItForFree() {
         KitDefinition tools = kit("tools");
         tools.setPrice(new BigDecimal("250"));
@@ -156,7 +164,7 @@ class KitSelectorModelTest {
         assertThat(entry.icon().getType()).isEqualTo(Material.DIAMOND_PICKAXE);
         assertThat(entry.icon().getItemMeta().getDisplayName()).isEqualTo("Tool Box");
         assertThat(entry.icon().getItemMeta().getLore()).containsExactly(
-                "Gui.Selector.Rank Up Hint", "cooldown General.Cooldown Ready", "hint one", "hint two");
+                "cooldown General.Cooldown Ready", "hint one", "hint two");
     }
 
     @Test

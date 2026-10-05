@@ -73,7 +73,9 @@ public final class KitSelectorModel {
     private List<String> lore(Player viewer, Kit kit) {
         List<String> lore = new ArrayList<>();
         saleLine(viewer, kit).ifPresent(lore::add);
-        lore.add(texts.text("Gui.Selector.Rank Up Hint"));
+        if (hasNoAccess(viewer, kit)) {
+            lore.add(texts.text("Gui.Selector.Rank Up Hint"));
+        }
         lore.add(texts.text("Gui.Selector.Cooldown", new MiniMessagePlaceholder("value", cooldownText(viewer, kit))));
         lore.addAll(texts.lines("Gui.Selector.Click Hints"));
         return List.copyOf(lore);
@@ -94,7 +96,7 @@ public final class KitSelectorModel {
     }
 
     private String cooldownText(Player viewer, Kit kit) {
-        if (!mayClaim(viewer, kit) && !mayBuy(viewer, kit)) {
+        if (hasNoAccess(viewer, kit)) {
             return texts.text("General.Cooldown No Access");
         }
         if (kit.isSingleUse() && cooldowns.hasClaimed(viewer.getUniqueId(), kit)) {
@@ -104,6 +106,10 @@ public final class KitSelectorModel {
                 .filter(remaining -> remaining.compareTo(Duration.ZERO) > 0)
                 .map(remaining -> texts.time(remaining.toSeconds()))
                 .orElseGet(() -> texts.text("General.Cooldown Ready"));
+    }
+
+    private static boolean hasNoAccess(Player viewer, Kit kit) {
+        return !mayClaim(viewer, kit) && !mayBuy(viewer, kit);
     }
 
     private static boolean mayClaim(Player viewer, Kit kit) {
