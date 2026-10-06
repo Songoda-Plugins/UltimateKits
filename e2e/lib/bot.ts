@@ -131,3 +131,22 @@ export function createReport() {
     summary: (): string => `${results.filter(Boolean).length}/${results.length} passed`,
   }
 }
+
+export type Hand = 'main' | 'off'
+let sequence = 1000
+
+// Mineflayer always clicks with the main hand. A vanilla client that gets no result from the main
+// hand repeats the click with the off hand, so a scenario has to send that second packet itself.
+export function useOnBlock(bot: Bot, position: Position, hand: Hand): void {
+  bot._client.write('block_place', {
+    location: position, direction: 1, hand: hand === 'main' ? 0 : 1,
+    cursorX: 0.5, cursorY: 1, cursorZ: 0.5, insideBlock: false, sequence: sequence++, worldBorderHit: false,
+  })
+}
+
+export function useItem(bot: Bot, hand: Hand): void {
+  bot._client.write('use_item', {
+    hand: hand === 'main' ? 0 : 1, sequence: sequence++,
+    rotation: { x: 0, y: 0 },
+  })
+}

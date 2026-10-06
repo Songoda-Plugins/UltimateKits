@@ -1,6 +1,6 @@
 import {
   sleep, log, serverCommand, plainText, itemName, itemLore, describeItem, topSlots, connect, chatSince, nextWindow,
-  closeWindow, inventoryCounts, describeCounts, createReport,
+  closeWindow, inventoryCounts, describeCounts, createReport, useOnBlock,
   type Window, type Position,
 } from './lib/bot.ts'
 
@@ -156,6 +156,46 @@ async function crateOpensFromTheHand(): Promise<void> {
   report.check('the crate was consumed', !bot.inventory.items().some(item => /Crate/.test(itemName(item))), describeCounts(counts))
 }
 
+// What a vanilla client sends for a right click with an empty main hand: the main hand first, and
+// the off hand only when the main hand had nothing to do with the block - true for stone, not for
+// a chest, which the client counts as used.
+async function offHandCrateOn(block: 'chest' | 'stone'): Promise<void> {
+  const target = kitBlock.offset(0, 0, 2)
+  serverCommand(`setblock ${target.x} ${target.y} ${target.z} ${block}`)
+  await sleep(600)
+  await bot.lookAt(target.offset(0.5, 0.5, 0.5), true)
+  await sleep(300)
+  await chat('/kitadmin set tools', 600)
+  serverCommand(`clear ${username}`)
+  serverCommand(`kitadmin crate ${username} tools Ultra 1`)
+  await sleep(800)
+  const crate = bot.inventory.items().find(item => /Crate/.test(itemName(item)))!
+  await bot.equip(crate, 'off-hand')
+  await sleep(400)
+  const mark = bot.chatLog.length
+  const opened = nextWindow(bot, 1500)
+  useOnBlock(bot, target, 'main')
+  if (block === 'stone') useOnBlock(bot, target, 'off')
+  const window = await opened
+  await sleep(800)
+  const answer = chatSince(bot, mark)
+  const above = bot.blockAt(target.offset(0, 1, 0))?.name
+  log(`off-hand crate on a ${block} kit block:`, title(window) || '(no menu)', '/', JSON.stringify(answer), '/ above:', above, '/', describeCounts(inventoryCounts(bot)))
+  report.check(`off-hand crate on a ${block} kit block: the click does one thing, not two`,
+    !(window && /opened a crate/.test(answer)), `${title(window) || '(no menu)'} / ${answer}`)
+  report.check(`off-hand crate on a ${block} kit block places no chest`, above === 'air', String(above))
+  await closeWindow(bot)
+  await bot.lookAt(target.offset(0.5, 0.5, 0.5), true)
+  await sleep(300)
+  await chat('/kitadmin remove', 500)
+  serverCommand(`setblock ${target.x} ${target.y} ${target.z} air`)
+  serverCommand(`setblock ${target.x} ${target.y + 1} ${target.z} air`)
+  serverCommand(`clear ${username}`)
+  await sleep(500)
+}
+
+const title = (window: Window | null | undefined) => plainText(window?.title)
+
 async function mine(): Promise<string> {
   await lookAtKitBlock()
   const mark = bot.chatLog.length
@@ -211,6 +251,8 @@ async function run(): Promise<void> {
   await sleep(300)
   await leftClickClaims()
   await crateOpensFromTheHand()
+  await offHandCrateOn('chest')
+  await offHandCrateOn('stone')
   await nonAdminCannotMineKitBlockAway()
   await adminBreaksOnlyWhileSneaking()
 }

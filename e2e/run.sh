@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Usage: e2e/run.sh [--build] [test.ts ...]   (default: every *.test.ts)
+#        E2E_ECONOMY=1 also installs Vault, EssentialsX and LuckPerms for the run (see economy.ts).
 set -euo pipefail
 
 E2E=$(cd "$(dirname "$0")" && pwd)
@@ -11,6 +12,9 @@ LOG=$RUN/console-e2e.log
 PROPS=$RUN/server.properties
 BACKUP=$PROPS.e2e-backup
 VIA_PLUGINS=(viaversion viabackwards)
+VAULT_URL=https://api.spiget.org/v2/resources/34315/download
+ESSENTIALS_VERSION=2.22.0
+ECONOMY_PLUGINS=(vault essentialsx luckperms)
 SERVER_PID=
 
 fail() { echo "e2e: $*" >&2; exit 1; }
@@ -44,6 +48,18 @@ install_via() {
     fi
     cp "$CACHE/$project-$version.jar" "$RUN/plugins/e2e-$project.jar"
   done
+}
+
+modrinth_url() {
+  curl -fsS "https://api.modrinth.com/v2/project/$1/version?loaders=%5B%22paper%22%5D" |
+    python3 -c "import sys, json; print(next(v['files'][0]['url'] for v in json.load(sys.stdin) if v['version_number'] == '$2' or '$2' in v['game_versions']))"
+}
+
+install_economy() {
+  [[ -f $CACHE/vault.jar ]] || curl -fsSL -A e2e -o "$CACHE/vault.jar" "$VAULT_URL"
+  [[ -f $CACHE/essentialsx.jar ]] || curl -fsSLo "$CACHE/essentialsx.jar" "$(modrinth_url essentialsx "$ESSENTIALS_VERSION")"
+  [[ -f $CACHE/luckperms.jar ]] || curl -fsSLo "$CACHE/luckperms.jar" "$(modrinth_url luckperms "$(server_version)")"
+  for plugin in "${ECONOMY_PLUGINS[@]}"; do cp "$CACHE/$plugin.jar" "$RUN/plugins/e2e-$plugin.jar"; done
 }
 
 switch_to_offline_mode() {
@@ -80,6 +96,8 @@ restore_run_dir() {
   rm -f "$FIFO"
   for project in "${VIA_PLUGINS[@]}"; do rm -f "$RUN/plugins/e2e-$project.jar"; done
   rm -rf "$RUN/plugins/ViaVersion" "$RUN/plugins/ViaBackwards"
+  for plugin in "${ECONOMY_PLUGINS[@]}"; do rm -f "$RUN/plugins/e2e-$plugin.jar"; done
+  rm -rf "$RUN/plugins/Vault" "$RUN/plugins/Essentials" "$RUN/plugins/LuckPerms"
   [[ -f $BACKUP ]] && mv "$BACKUP" "$PROPS"
   return 0
 }
@@ -113,6 +131,7 @@ main() {
   $build && build_plugin
   trap restore_run_dir EXIT
   install_via "$(server_version)"
+  [[ ${E2E_ECONOMY:-} != 1 ]] || install_economy
   switch_to_offline_mode
   start_server
 

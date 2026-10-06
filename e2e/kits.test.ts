@@ -128,6 +128,12 @@ async function rightClickClaimsThenCooldownRefuses(): Promise<void> {
 
 async function run(): Promise<void> {
   await sleep(1500)
+  serverCommand('forceload add 145 145 155 155')
+  serverCommand('fill 145 99 145 155 99 155 stone')
+  serverCommand('fill 145 100 145 155 104 155 air')
+  await sleep(1000)
+  serverCommand(`tp ${username} 150.5 100 150.5 -90 0`)
+  await sleep(2500)
   chestPosition = bot.entity.position.floored().offset(2, 0, 0)
   await kitMenuShowsTheDefaultKits()
   await disallowedClicksMoveNothing()

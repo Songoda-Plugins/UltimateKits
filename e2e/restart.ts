@@ -26,7 +26,7 @@ function decorNearTheBlock(): { displayItems: number, holograms: string[] } {
   return {
     displayItems: near.filter(entity => entity.name === 'item').length,
     holograms: near.filter(entity => entity.name === 'armor_stand')
-      .map(entity => ((entity.metadata ?? []) as unknown[]).map(plainText).find(text => text.length > 1) ?? ''),
+      .map(entity => Array.from((entity.metadata ?? []) as unknown[], plainText).find(text => text.length > 2) ?? ''),
   }
 }
 
