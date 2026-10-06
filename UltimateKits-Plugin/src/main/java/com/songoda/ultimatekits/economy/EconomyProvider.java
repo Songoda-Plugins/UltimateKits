@@ -7,9 +7,9 @@ import org.bukkit.OfflinePlayer;
 import java.math.BigDecimal;
 
 /**
- * The economy as it is right now. Every call asks the hook again, so an economy plugin that
- * enables after UltimateKits, or a Vault reload, is picked up by the callers that hold this for
- * the life of the server.
+ * The economy as it is right now. Every call asks the hook again, so an economy that
+ * {@link VaultHookListener} hooks after UltimateKits enabled is picked up by the callers that
+ * hold this for the life of the server.
  */
 public final class EconomyProvider implements Economy {
 

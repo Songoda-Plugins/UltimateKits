@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits;
 
 import com.songoda.core.SongodaPlugin;
+import com.songoda.core.vortexcore.hooks.plugin.vault.EconomyHook;
 import com.songoda.ultimatekits.api.UltimateKitsApi;
 import com.songoda.ultimatekits.api.UltimateKitsApiImpl;
 import com.songoda.ultimatekits.api.UltimateKitsProvider;
@@ -15,6 +16,7 @@ import com.songoda.ultimatekits.block.decor.ParticleDecor;
 import com.songoda.ultimatekits.block.decor.WorldListener;
 import com.songoda.ultimatekits.config.Settings;
 import com.songoda.ultimatekits.economy.Economy;
+import com.songoda.ultimatekits.economy.VaultHookListener;
 import com.songoda.ultimatekits.gui.MenuContext;
 import com.songoda.ultimatekits.gui.admin.KitEditor;
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
@@ -95,6 +97,7 @@ public final class UltimateKits extends SongodaPlugin {
 
     @Override
     protected void onPluginEnable() {
+        hookEconomy();
         startDecorations();
         loadKitBlocks();
         decor.start();
@@ -103,6 +106,12 @@ public final class UltimateKits extends SongodaPlugin {
         startStarterKit();
         UltimateKitsProvider.register(api);
         getServer().getServicesManager().register(UltimateKitsApi.class, api, this, ServicePriority.Normal);
+    }
+
+    private void hookEconomy() {
+        VaultHookListener vault = new VaultHookListener(EconomyHook::init);
+        vault.hookIfPresent(getServer().getPluginManager());
+        getServer().getPluginManager().registerEvents(vault, this);
     }
 
     /**
