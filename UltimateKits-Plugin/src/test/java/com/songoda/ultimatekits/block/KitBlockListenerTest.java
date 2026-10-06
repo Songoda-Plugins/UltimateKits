@@ -25,6 +25,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
+import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -96,7 +97,7 @@ class KitBlockListenerTest {
         server.getPluginManager().registerEvents(new KitBlockListener(blocks, kits,
                 giveMessages, menus, tag, keyItems, keys, crateItems), plugin);
         server.getPluginManager().registerEvents(
-                new CrateListener(crateItems, crates, kits, giveMessages, menus), plugin);
+                new CrateListener(crateItems, crates, kits, blocks, giveMessages, menus), plugin);
     }
 
     @AfterEach
@@ -281,6 +282,26 @@ class KitBlockListenerTest {
         verify(menus, never()).openPreview(any(), any());
     }
 
+    /**
+     * A vanilla client repeats a right click with the off hand when the main hand had nothing to
+     * do with the block, which is the case for any kit block that is not a container. The main
+     * hand already opened the block's menu by then.
+     */
+    @Test
+    void aCrateInTheOffHandIsNotSpentByAClickOnAKitBlock() {
+        PlayerMock player = server.addPlayer();
+        blocks.bind(SPAWN, "tools");
+        player.getInventory().setItem(EquipmentSlot.OFF_HAND, crate());
+        PlayerInteractEvent offHand = click(player, Action.RIGHT_CLICK_BLOCK, EquipmentSlot.OFF_HAND);
+
+        server.getPluginManager().callEvent(rightClick(player));
+        server.getPluginManager().callEvent(offHand);
+
+        verify(menus).openPreview(player, tools);
+        verify(crates, never()).open(any(), any());
+        assertThat(offHand.useItemInHand()).isEqualTo(Event.Result.DENY);
+    }
+
     @Test
     void anOrdinaryItemOverAKitBlockStillOpensTheBlocksMenu() {
         PlayerMock player = server.addPlayer();
@@ -314,10 +335,14 @@ class KitBlockListenerTest {
     }
 
     private PlayerInteractEvent click(PlayerMock player, Action action) {
+        return click(player, action, EquipmentSlot.HAND);
+    }
+
+    private PlayerInteractEvent click(PlayerMock player, Action action, EquipmentSlot hand) {
         Block block = world.getBlockAt(SPAWN.x(), SPAWN.y(), SPAWN.z());
         block.setType(Material.CHEST);
-        return new PlayerInteractEvent(player, action, player.getInventory().getItemInMainHand(),
-                block, BlockFace.UP, EquipmentSlot.HAND);
+        return new PlayerInteractEvent(player, action, player.getInventory().getItem(hand),
+                block, BlockFace.UP, hand);
     }
 
     private Item taggedItem() {

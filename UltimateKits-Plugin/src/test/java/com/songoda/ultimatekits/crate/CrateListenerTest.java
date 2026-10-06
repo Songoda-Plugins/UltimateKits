@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.crate;
 
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;
 import com.songoda.ultimatekits.api.kit.Kit;
@@ -69,7 +70,7 @@ class CrateListenerTest {
         when(kits.getKit(anyString())).thenReturn(Optional.empty());
         when(kits.getKit("tools")).thenReturn(Optional.of(tools));
         server.getPluginManager().registerEvents(
-                new CrateListener(crateItems, crates, kits, giveMessages, menus), plugin);
+                new CrateListener(crateItems, crates, kits, mock(KitBlockManager.class), giveMessages, menus), plugin);
     }
 
     @AfterEach

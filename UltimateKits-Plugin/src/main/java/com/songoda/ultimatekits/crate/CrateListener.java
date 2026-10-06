@@ -3,17 +3,21 @@ package com.songoda.ultimatekits.crate;
 import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
 import com.songoda.core.vortexcore.text.lang.Lang;
 import com.songoda.core.vortexcore.vinject.annotation.RegisterListener;
+import com.songoda.ultimatekits.api.block.BlockPosition;
+import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.api.give.GiveSource;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.reward.GiveMessages;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -31,14 +35,16 @@ public final class CrateListener implements Listener {
     private final CrateItems crateItems;
     private final CrateOpenService crates;
     private final KitManager kits;
+    private final KitBlockManager blocks;
     private final GiveMessages giveMessages;
     private final Menus menus;
 
     public CrateListener(CrateItems crateItems, CrateOpenService crates, KitManager kits,
-                         GiveMessages giveMessages, Menus menus) {
+                         KitBlockManager blocks, GiveMessages giveMessages, Menus menus) {
         this.crateItems = crateItems;
         this.crates = crates;
         this.kits = kits;
+        this.blocks = blocks;
         this.giveMessages = giveMessages;
         this.menus = menus;
     }
@@ -60,6 +66,9 @@ public final class CrateListener implements Listener {
             return;
         }
         event.setCancelled(true);
+        if (hand == EquipmentSlot.OFF_HAND && isKitBlock(event.getClickedBlock())) {
+            return;
+        }
         if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
             preview(event.getPlayer(), tag.get());
             return;
@@ -94,6 +103,16 @@ public final class CrateListener implements Listener {
             return;
         }
         menus.openPreview(player, kit.get());
+    }
+
+    /**
+     * A vanilla client repeats a right click with the off hand when the main hand had nothing to
+     * do with the block, which is true of any kit block that is not a container - and the main
+     * hand has opened that block's menu by then. Only a crate in the main hand wins over a kit
+     * block.
+     */
+    private boolean isKitBlock(@Nullable Block block) {
+        return block != null && blocks.getBlock(BlockPosition.of(block)).isPresent();
     }
 
     private void unknownKit(Player player, CrateTag tag) {
