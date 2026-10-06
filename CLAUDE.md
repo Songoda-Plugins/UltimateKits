@@ -53,7 +53,7 @@ Stack: JUnit 5 (`junit-bom`), AssertJ, Mockito with the inline agent, MockBukkit
 mvn -B verify
 ```
 
-579 plugin tests and 13 API tests today. **The suite must report `Skipped: 0`** — see the
+584 plugin tests and 13 API tests today. **The suite must report `Skipped: 0`** — see the
 MockBukkit landmine; a skip there is a silently passing test, not a slow one. Coverage report
 lands in `UltimateKits-Plugin/target/site/jacoco/index.html`; the design's targets are 85 % for
 `reward`, `cooldown`, `block`, `key`, `crate`, `kit` and 70 % overall, as a signal, not a gate.
@@ -102,9 +102,12 @@ the `.ts` extension, types come in through `import type` / inline `type`. Run th
 
 Scenarios: `kits.test.ts` (selector, refused clicks), `blocks.test.ts` (kit blocks, holograms,
 keys, crates, breaking), `admin.test.ts` (kit editor, option menus, prompts, categories),
-`player.test.ts` (preview, full inventory, single use, roulette, reorder, starter kit). `restart.ts`
-spans a server restart and is not a `*.test.ts`, so it only runs on request:
-`E2E_PHASE=setup e2e/run.sh restart.ts && E2E_PHASE=verify e2e/run.sh restart.ts`.
+`player.test.ts` (preview, full inventory, single use, roulette, reorder, starter kit). Two more
+are not `*.test.ts` and only run on request: `restart.ts` spans a server restart
+(`E2E_PHASE=setup e2e/run.sh restart.ts && E2E_PHASE=verify e2e/run.sh restart.ts`; the setup half
+leaves its bot opped until the verify half runs), and `economy.ts` covers buying, which needs
+`E2E_ECONOMY=1 e2e/run.sh economy.ts` — that drops Vault, EssentialsX (economy, `/eco`,
+`/balance`) and LuckPerms (a buy permission without the claim one) into `run/` for the run.
 
 Writing a test: copy `kits.test.ts`, reuse `e2e/lib/bot.ts`. The bot is a fresh random offline
 name per run (cooldowns don't leak between runs) and starts **without op** — op it with
@@ -130,9 +133,10 @@ expected.
 to, what a vanilla client sends — and Via translates them on the way in, a layer a real 26.2
 client never passes. Nothing is rendered: titles and lore are checked as text. `online-mode=true`
 stays the default for `run/`, so a real client still cannot join. Say so when you report an e2e
-run. Not reached by the bot yet: buying (no economy plugin on `run/`), MySQL, and the off-hand.
-Spawn protection is on in `run/`, so a scenario that breaks blocks as a non-op has to move away
-from spawn first (`blocks.test.ts` does).
+run. Not reached yet: MySQL. Mineflayer clicks with the main hand only; `useOnBlock` in
+`lib/bot.ts` sends the off-hand packet a vanilla client adds when the main hand did nothing, so
+the off-hand scenario models vanilla rather than being it. Vanilla spawn protection switches on as
+soon as `ops.json` names anyone, so every scenario moves away from spawn before it touches blocks.
 
 ## Framework landmines
 
@@ -210,6 +214,11 @@ command or lore line with `": "`) still hits it; only the core can fix that.
 main thread changes it, so a menu that redraws every tick (the roulette) logs a
 `ConcurrentModificationException` from `Gui.autoUpdate` about once a spin. Harmless to the spin,
 but it fails `e2e/run.sh`'s log scan; a core fix, not ours.
+
+**The core's `EconomyHook` is empty until someone calls `EconomyHook.init()`,** and the core never
+does. Until `VaultHookListener` existed, the plugin reported "no economy" on every server with
+Vault installed, and no unit test could notice because they mock `Economy`. `init()` names Vault's
+classes, so it may only run when Vault is enabled.
 
 **UUID columns are `VARCHAR(36)`,** not the core's UUID SQL type, which only MariaDB 10.7+
 accepts; table creation fails on MySQL otherwise.
