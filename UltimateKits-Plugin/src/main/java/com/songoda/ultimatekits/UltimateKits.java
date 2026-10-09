@@ -3,9 +3,6 @@ package com.songoda.ultimatekits;
 import com.songoda.core.SongodaPlugin;
 import com.songoda.core.compatibility.KnownServerVersions;
 import com.songoda.core.hooks.plugin.vault.EconomyHook;
-import com.songoda.ultimatekits.api.UltimateKitsApi;
-import com.songoda.ultimatekits.api.UltimateKitsApiImpl;
-import com.songoda.ultimatekits.api.UltimateKitsProvider;
 import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.block.KitBlockManagerImpl;
 import com.songoda.ultimatekits.block.decor.Decor;
@@ -34,7 +31,6 @@ import net.vortexdevelopment.vinject.annotation.component.Root;
 import net.vortexdevelopment.vinject.annotation.template.TemplateDependency;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.ServicePriority;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,8 +52,6 @@ public final class UltimateKits extends SongodaPlugin {
 
     private static final int BSTATS_PLUGIN_ID = 4198;
 
-    @Inject
-    private UltimateKitsApiImpl api;
     @Inject
     private KitManagerImpl kitManager;
     @Inject
@@ -109,8 +103,6 @@ public final class UltimateKits extends SongodaPlugin {
         kitManager.addDeletionListener(cooldowns::forgetKit);
         new ImportRunner(List.of(new DefaultKits(kitManager, kitsFolderWasMissing)), getLogger()).runAll();
         startStarterKit();
-        UltimateKitsProvider.register(api);
-        getServer().getServicesManager().register(UltimateKitsApi.class, api, this, ServicePriority.Normal);
     }
 
     private void hookEconomy() {
@@ -177,8 +169,6 @@ public final class UltimateKits extends SongodaPlugin {
         for (Player player : Bukkit.getOnlinePlayers()) {
             pendingRewards.deliverAll(player);
         }
-        getServer().getServicesManager().unregisterAll(this);
-        UltimateKitsProvider.unregister();
         writeQueue.close();
     }
 
