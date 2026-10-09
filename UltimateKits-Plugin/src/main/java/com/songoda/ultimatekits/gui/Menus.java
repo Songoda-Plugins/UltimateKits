@@ -236,11 +236,7 @@ public final class Menus {
         return player.hasPermission(Permissions.ADMIN) || kits.mayPreview(player, kit);
     }
 
-    public void openBuy(Player player, Kit kit) {
-        buy(player, kit, null);
-    }
-
-    public void openConfirmBuy(Player player, Kit kit, @Nullable Consumer<Player> back) {
+    private void openConfirmBuy(Player player, Kit kit, @Nullable Consumer<Player> back) {
         confirmGui.open(player, kit, priceText(kit),
                 viewer -> purchase(viewer, kit), viewer -> cancelPurchase(viewer, back));
     }
