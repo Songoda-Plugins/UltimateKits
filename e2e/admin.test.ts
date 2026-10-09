@@ -3,7 +3,7 @@ import path from 'node:path'
 import {
   sleep, log, randomName, serverCommand, itemName, itemLore, describeItem, topSlots, title, slotNamed, describeMenu,
   connect, chatSince, say, closeWindow, runCommandForWindow, clickNamed, answerPrompt, inventoryCounts, counts,
-  createReport, runScenario, type Window,
+  createReport, runScenario, RUN_DIR, type Window,
 } from './lib/bot.ts'
 
 const username = randomName()
@@ -136,7 +136,7 @@ async function sellingOptionsWithoutAnEconomy(): Promise<void> {
   report.check('a link can be set', /Selling Options/.test(title(link.reopened)), `${title(link.reopened)} / ${link.reply}`)
   await closeWindow(bot)
 
-  const kitFile = fs.readFileSync(path.resolve(import.meta.dirname, `../run/plugins/UltimateKits/kits/${kitName}.yml`), 'utf8')
+  const kitFile = fs.readFileSync(path.join(RUN_DIR, `plugins/UltimateKits/kits/${kitName}.yml`), 'utf8')
   report.check('the link is stored in the kit file', /example\.com\/store/.test(kitFile), kitFile.split('\n').filter(line => /Link|Price/.test(line)).join(' / '))
 }
 

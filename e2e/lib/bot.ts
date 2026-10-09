@@ -15,7 +15,8 @@ const BOT_VERSION = '26.1'
 // Its typings declare an ES default export, but at runtime module.exports is the loader itself.
 const itemLoader = prismarineItem as unknown as typeof prismarineItem.default
 const ItemClass = itemLoader(BOT_VERSION)
-const CONSOLE_FIFO = path.resolve(import.meta.dirname, '../../run/console.in')
+export const RUN_DIR = process.env.E2E_RUN ?? path.resolve(import.meta.dirname, '../../run')
+const CONSOLE_FIFO = path.join(RUN_DIR, 'console.in')
 
 export const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 export const log = (...args: unknown[]) => console.log(new Date().toISOString().slice(11, 23), ...args)

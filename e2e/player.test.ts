@@ -2,10 +2,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {
   sleep, log, randomName, serverCommand, itemName, itemLore, topSlots, title, slotNamed, connect, chatSince, say,
-  nextWindow, closeWindow, runCommandForWindow, inventoryCounts, counts, createReport, runScenario,
+  nextWindow, closeWindow, runCommandForWindow, inventoryCounts, counts, createReport, runScenario, RUN_DIR,
 } from './lib/bot.ts'
 
-const CONFIG = path.resolve(import.meta.dirname, '../run/plugins/UltimateKits/config.yml')
+const CONFIG = path.join(RUN_DIR, 'plugins/UltimateKits/config.yml')
 const username = randomName()
 const singleUseKit = randomName('e2esingle', 3)
 const bot = connect(username)

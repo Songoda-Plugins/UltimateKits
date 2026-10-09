@@ -25,6 +25,7 @@ flattened-pom.xml
 
 # Runtime data
 run/
+run-*/
 
 # IDE/compiler output
 out/

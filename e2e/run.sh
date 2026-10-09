@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Usage: e2e/run.sh [--build] [test.ts ...]   (default: every *.test.ts)
+#        E2E_RUN=<dir> drives another server directory instead of run/ (e.g. run-1.18.2/).
 #        E2E_ECONOMY=1 also installs Vault, EssentialsX and LuckPerms for the run (see economy.ts).
 set -euo pipefail
 
 E2E=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$E2E")
-RUN=$ROOT/run
+export E2E_RUN=${E2E_RUN:-$ROOT/run}
+RUN=$E2E_RUN
 CACHE=$E2E/.cache
 FIFO=$RUN/console.in
 LOG=$RUN/console-e2e.log
