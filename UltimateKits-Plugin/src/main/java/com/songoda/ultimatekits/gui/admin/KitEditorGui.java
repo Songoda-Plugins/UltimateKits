@@ -193,7 +193,7 @@ public final class KitEditorGui {
     }
 
     private static boolean mayDrag(EditorSession session, InventoryDragEvent event) {
-        int topSize = event.getView().getTopInventory().getSize();
+        int topSize = event.getInventory().getSize();
         return event.getRawSlots().stream()
                 .filter(slot -> slot < topSize)
                 .allMatch(slot -> !session.functionMode() && EditorLayout.isItemSlot(slot));

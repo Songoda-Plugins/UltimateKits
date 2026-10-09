@@ -1,10 +1,10 @@
 package com.songoda.ultimatekits.startup;
 
+import com.songoda.core.compatibility.EnchantmentResolver;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.api.kit.RewardOptions;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
 import org.bukkit.Material;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -59,7 +59,7 @@ public final class DefaultKits implements KitImporter {
     private static ItemStack item(Material material, boolean enchanted) {
         ItemStack item = new ItemStack(material);
         if (enchanted) {
-            item.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
+            item.addUnsafeEnchantment(EnchantmentResolver.resolve("unbreaking"), 3);
         }
         return item;
     }

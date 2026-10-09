@@ -1,5 +1,7 @@
 package com.songoda.ultimatekits.gui;
 
+import com.songoda.core.compatibility.KnownServerVersions;
+import com.songoda.core.compatibility.ServerVersion;
 import com.songoda.core.text.AdventureUtils;
 import com.songoda.core.text.lang.Lang;
 import net.kyori.adventure.text.Component;
@@ -45,7 +47,7 @@ public final class AdventureItemText implements ItemText {
         if (meta != null && meta.hasDisplayName()) {
             return AdventureUtils.toMiniMessage(meta.displayName());
         }
-        if (meta != null && meta.hasItemName()) {
+        if (meta != null && ServerVersion.isAtLeastVersion(KnownServerVersions.V1_20_5) && meta.hasItemName()) {
             return AdventureUtils.toMiniMessage(meta.itemName());
         }
         return Lang.translateItemName(item.getType());

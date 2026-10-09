@@ -1,5 +1,6 @@
 package com.songoda.ultimatekits.crate;
 
+import com.songoda.core.compatibility.EnchantmentResolver;
 import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.key.CrateDefinition;
 import com.songoda.ultimatekits.api.kit.Kit;
@@ -7,7 +8,6 @@ import com.songoda.ultimatekits.gui.ItemText;
 import com.songoda.ultimatekits.gui.Texts;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -50,7 +50,7 @@ public final class CrateItems {
         PersistentDataContainer data = meta.getPersistentDataContainer();
         data.set(kitTag, PersistentDataType.STRING, kit.key());
         data.set(definitionTag, PersistentDataType.STRING, definition.name());
-        meta.addEnchant(Enchantment.UNBREAKING, 1, true);
+        meta.addEnchant(EnchantmentResolver.resolve("unbreaking"), 1, true);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         item.setItemMeta(meta);
         return item;

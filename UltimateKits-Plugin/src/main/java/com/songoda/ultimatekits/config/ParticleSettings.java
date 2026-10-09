@@ -12,7 +12,7 @@ public final class ParticleSettings {
 
     @Key("Type")
     @Comment("Particle spawned above kit blocks that have particles enabled.")
-    private Particle type = Particle.WITCH;
+    private Particle type = witch();
 
     @Key("Amount")
     @Comment("Particles spawned per burst.")
@@ -24,5 +24,13 @@ public final class ParticleSettings {
 
     public int amount() {
         return amount;
+    }
+
+    private static Particle witch() {
+        try {
+            return Particle.valueOf("WITCH");
+        } catch (IllegalArgumentException renamedIn1_20_5) {
+            return Particle.valueOf("SPELL_WITCH");
+        }
     }
 }

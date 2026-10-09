@@ -1,5 +1,7 @@
 package com.songoda.ultimatekits.block.decor;
 
+import com.songoda.core.compatibility.KnownServerVersions;
+import com.songoda.core.compatibility.ServerVersion;
 import com.songoda.core.compatibility.folia.SchedulerTask;
 import com.songoda.core.compatibility.folia.SchedulerUtils;
 import com.songoda.ultimatekits.api.block.BlockPosition;
@@ -192,14 +194,36 @@ public final class DisplayItemDecor implements Decor {
         return chunks;
     }
 
+    @SuppressWarnings("deprecation")
     private Item spawn(Location hover, BlockPosition position, ItemStack contents) {
-        return hover.getWorld().dropItem(hover, contents, item -> {
+        org.bukkit.util.Consumer<Item> prepare = item -> {
             item.setGravity(false);
             item.setVelocity(new Vector(0, 0, 0));
             item.setPickupDelay(Integer.MAX_VALUE);
             tag.tag(item, position);
             IGNORE_METADATA.forEach(name -> item.setMetadata(name, new FixedMetadataValue(plugin, true)));
-        });
+        };
+        if (ServerVersion.isAtLeastVersion(KnownServerVersions.V1_20_2)) {
+            return hover.getWorld().dropItem(hover, contents, prepare);
+        }
+        return dropItemBefore1_20_2(hover, contents, prepare);
+    }
+
+    /**
+     * Until 1.20.2 the overload took Bukkit's own {@code Consumer}; the stacker metadata has to be
+     * on the item before {@code ItemSpawnEvent} fires, so dropping first and configuring after is
+     * not equivalent.
+     */
+    @SuppressWarnings("deprecation")
+    private static Item dropItemBefore1_20_2(Location hover, ItemStack contents,
+                                             org.bukkit.util.Consumer<Item> prepare) {
+        try {
+            return (Item) World.class
+                    .getMethod("dropItem", Location.class, ItemStack.class, org.bukkit.util.Consumer.class)
+                    .invoke(hover.getWorld(), hover, contents, prepare);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("World#dropItem with a Bukkit Consumer is missing", e);
+        }
     }
 
     private @Nullable Item entity(@Nullable UUID id) {
