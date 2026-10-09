@@ -103,6 +103,15 @@ class KitDirectoryTest {
     }
 
     @Test
+    void theKitsFolderCountsAsMissingOnlyUntilItExistsEvenWhenEmpty(@TempDir Path dataFolder) throws IOException {
+        assertThat(KitDirectory.isMissingIn(dataFolder)).isTrue();
+
+        Files.createDirectory(dataFolder.resolve("kits"));
+
+        assertThat(KitDirectory.isMissingIn(dataFolder)).isFalse();
+    }
+
+    @Test
     void aKitWhoseRewardListHoldsANonRewardIsSkippedAndTheOtherKitsStillLoad() throws IOException {
         entry("good", oneReward(), true);
         entry("broken", List.of("Chance: 50"), true);

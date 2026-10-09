@@ -43,19 +43,10 @@ class DefaultKitsTest {
     }
 
     @Test
-    void appliesOnlyWhileNoKitExists() {
-        assertThat(new DefaultKits(manager()).applies()).isTrue();
-
-        stored.add(new KitDefinition("starter"));
-
-        assertThat(new DefaultKits(manager()).applies()).isFalse();
-    }
-
-    @Test
     void createsToolsAndBetterToolsWithTheirDelays() {
         KitManagerImpl manager = manager();
 
-        new DefaultKits(manager).run();
+        new DefaultKits(manager, true).run();
 
         assertThat(manager.getKits()).extracting(Kit::key).containsExactly("tools", "better_tools");
         assertThat(delayOf(manager, "tools")).isEqualTo(10);
@@ -66,7 +57,7 @@ class DefaultKitsTest {
     void toolsHoldsPlainStoneToolsAndBetterToolsEnchantedDiamondOnes() {
         KitManagerImpl manager = manager();
 
-        new DefaultKits(manager).run();
+        new DefaultKits(manager, true).run();
 
         assertThat(itemsOf(manager, "tools")).extracting(item -> item.item().getType())
                 .containsExactly(Material.STONE_SWORD, Material.STONE_PICKAXE, Material.STONE_AXE,

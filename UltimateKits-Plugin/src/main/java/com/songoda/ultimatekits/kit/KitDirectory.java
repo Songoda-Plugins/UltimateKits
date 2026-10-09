@@ -42,6 +42,10 @@ public final class KitDirectory {
         this.directory = directory;
     }
 
+    public static boolean isMissingIn(Path dataFolder) {
+        return Files.notExists(dataFolder.resolve(DIRECTORY));
+    }
+
     /**
      * Entries that fail validation stay in the map on purpose: nothing hands them out as a kit, so
      * nothing ever writes them back over a file the plugin could not read.

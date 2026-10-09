@@ -20,6 +20,7 @@ import com.songoda.ultimatekits.economy.VaultHookListener;
 import com.songoda.ultimatekits.gui.MenuContext;
 import com.songoda.ultimatekits.gui.admin.KitEditor;
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
+import com.songoda.ultimatekits.kit.KitDirectory;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
 import com.songoda.ultimatekits.listener.StarterKitListener;
 import com.songoda.ultimatekits.persistence.WriteQueue;
@@ -79,6 +80,7 @@ public final class UltimateKits extends SongodaPlugin {
     private KitGiver giver;
 
     private DecorLifecycle decor;
+    private boolean kitsFolderWasMissing;
 
     @Override
     protected void verifyLicense() {
@@ -92,6 +94,7 @@ public final class UltimateKits extends SongodaPlugin {
 
     @Override
     public void onPluginLoad() {
+        kitsFolderWasMissing = KitDirectory.isMissingIn(getDataFolder().toPath());
         initDatabase();
     }
 
@@ -102,7 +105,7 @@ public final class UltimateKits extends SongodaPlugin {
         loadKitBlocks();
         decor.start();
         kitManager.addDeletionListener(cooldowns::forgetKit);
-        new ImportRunner(List.of(new DefaultKits(kitManager)), getLogger()).runAll();
+        new ImportRunner(List.of(new DefaultKits(kitManager, kitsFolderWasMissing)), getLogger()).runAll();
         startStarterKit();
         UltimateKitsProvider.register(api);
         getServer().getServicesManager().register(UltimateKitsApi.class, api, this, ServicePriority.Normal);

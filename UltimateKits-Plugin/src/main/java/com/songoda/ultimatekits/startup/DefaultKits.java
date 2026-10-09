@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Gives a fresh server something to look at: the two kits the legacy plugin shipped, created only
- * when no kit exists at all.
+ * when the kits folder did not exist yet. An admin who deleted every kit keeps an empty folder.
  */
 public final class DefaultKits implements KitImporter {
 
@@ -25,14 +25,16 @@ public final class DefaultKits implements KitImporter {
             Material.DIAMOND_AXE, Material.DIAMOND_SHOVEL, Material.DIAMOND_HOE);
 
     private final KitManagerImpl kits;
+    private final boolean kitsFolderWasMissing;
 
-    public DefaultKits(KitManagerImpl kits) {
+    public DefaultKits(KitManagerImpl kits, boolean kitsFolderWasMissing) {
         this.kits = kits;
+        this.kitsFolderWasMissing = kitsFolderWasMissing;
     }
 
     @Override
     public boolean applies() {
-        return kits.getKits().isEmpty();
+        return kitsFolderWasMissing;
     }
 
     @Override
