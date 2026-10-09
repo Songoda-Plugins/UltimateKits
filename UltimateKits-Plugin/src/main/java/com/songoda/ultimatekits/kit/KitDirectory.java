@@ -1,7 +1,6 @@
 package com.songoda.ultimatekits.kit;
 
 import com.songoda.core.SongodaPlugin;
-import com.songoda.core.vinject.annotation.RegisterReloadHook;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlCollection;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlDirectory;
@@ -19,7 +18,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 
-@RegisterReloadHook
 @YamlDirectory(dir = KitDirectory.DIRECTORY, target = KitEntry.class)
 public final class KitDirectory {
 

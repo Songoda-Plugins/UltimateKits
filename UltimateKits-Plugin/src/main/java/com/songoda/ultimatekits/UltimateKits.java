@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits;
 
 import com.songoda.core.SongodaPlugin;
+import com.songoda.core.compatibility.KnownServerVersions;
 import com.songoda.core.hooks.plugin.vault.EconomyHook;
 import com.songoda.ultimatekits.api.UltimateKitsApi;
 import com.songoda.ultimatekits.api.UltimateKitsApiImpl;
@@ -34,6 +35,7 @@ import net.vortexdevelopment.vinject.annotation.template.TemplateDependency;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.ServicePriority;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -178,6 +180,11 @@ public final class UltimateKits extends SongodaPlugin {
         getServer().getServicesManager().unregisterAll(this);
         UltimateKitsProvider.unregister();
         writeQueue.close();
+    }
+
+    @Override
+    protected @NotNull KnownServerVersions getMinimumServerVersion() {
+        return KnownServerVersions.V1_18_2;
     }
 
     @Override
