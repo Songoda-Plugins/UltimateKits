@@ -97,15 +97,7 @@ public final class CategoryManager {
     }
 
     private static String trimUnderscores(String key) {
-        int start = 0;
-        int end = key.length();
-        while (start < end && key.charAt(start) == '_') {
-            start++;
-        }
-        while (end > start && key.charAt(end - 1) == '_') {
-            end--;
-        }
-        return key.substring(start, end);
+        return key.replaceAll("^_+|_+$", "");
     }
 
     private static String plainText(String text) {

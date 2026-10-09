@@ -108,7 +108,7 @@ public final class DecorLifecycle implements KitBlockChangeListener, ReloadHook 
 
     @Override
     public void onReload() {
-        List.copyOf(activeBlocks()).forEach(this::activateIfLoaded);
+        activeBlocks().forEach(this::activateIfLoaded);
     }
 
     private void activateIfLoaded(KitBlock block) {

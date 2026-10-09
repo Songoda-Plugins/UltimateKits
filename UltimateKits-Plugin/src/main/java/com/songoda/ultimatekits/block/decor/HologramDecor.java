@@ -54,17 +54,18 @@ public final class HologramDecor implements Decor {
             return;
         }
         Location anchor = anchor(block, location);
-        Hologram existing = HologramManager.getHologram(id(block.position()));
+        String id = id(block.position());
+        Hologram existing = HologramManager.getHologram(id);
         if (existing != null && anchor.equals(existing.getLocation())) {
-            ids.add(id(block.position()));
+            ids.add(id);
             update(existing, lines);
             return;
         }
         if (existing != null) {
             HologramManager.removeHologram(existing);
         }
-        HologramManager.createHologram(new Hologram(id(block.position()), anchor, lines));
-        ids.add(id(block.position()));
+        HologramManager.createHologram(new Hologram(id, anchor, lines));
+        ids.add(id);
     }
 
     @Override

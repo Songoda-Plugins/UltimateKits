@@ -112,7 +112,6 @@ public final class KitGiverImpl implements KitGiver {
                     : Optional.empty();
         }
         return cooldowns.getRemaining(playerId, kit)
-                .filter(remaining -> !remaining.isZero() && !remaining.isNegative())
                 .map(remaining -> GiveResult.Reason.COOLDOWN);
     }
 

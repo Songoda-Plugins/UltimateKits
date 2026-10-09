@@ -14,7 +14,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -113,7 +112,6 @@ public final class KitSelectorModel {
             return texts.text("General.Cooldown Claimed");
         }
         return cooldowns.getRemaining(viewer.getUniqueId(), kit)
-                .filter(remaining -> remaining.compareTo(Duration.ZERO) > 0)
                 .map(remaining -> texts.time(remaining.toSeconds()))
                 .orElseGet(() -> texts.text("General.Cooldown Ready"));
     }

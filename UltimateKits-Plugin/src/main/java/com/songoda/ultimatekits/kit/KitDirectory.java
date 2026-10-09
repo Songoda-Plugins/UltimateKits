@@ -77,14 +77,13 @@ public final class KitDirectory {
     }
 
     public void save(KitDefinition kit) {
-        KitEntry entry = entries.get(kit.key());
-        if (entry == null) {
-            entry = KitEntry.forKey(kit.key());
-            entry.apply(kit);
+        KitEntry existing = entries.get(kit.key());
+        KitEntry entry = existing == null ? KitEntry.forKey(kit.key()) : existing;
+        entry.apply(kit);
+        if (existing == null) {
             ConfigurationContainer.getInstance().registerAndSaveItemObject(KitDirectory.class, kit.key(), entry);
             return;
         }
-        entry.apply(kit);
         ConfigurationContainer.getInstance().saveItemObject(entry);
     }
 

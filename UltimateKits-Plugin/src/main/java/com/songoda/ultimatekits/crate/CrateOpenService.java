@@ -63,7 +63,7 @@ public final class CrateOpenService {
         }
         Optional<Kit> kit = kits.getKit(tag.get().kitKey());
         if (kit.isEmpty()) {
-            return new Result(Outcome.UNKNOWN_KIT, Optional.empty(), Optional.empty());
+            return Result.of(Outcome.UNKNOWN_KIT);
         }
         Optional<CrateDefinition> definition = definitions.get(tag.get().definitionName());
         if (definition.isEmpty()) {

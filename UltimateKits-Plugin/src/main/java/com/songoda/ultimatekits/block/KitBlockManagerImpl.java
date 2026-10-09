@@ -8,7 +8,6 @@ import com.songoda.ultimatekits.api.block.KitBlockType;
 import com.songoda.ultimatekits.persistence.WriteQueue;
 import net.vortexdevelopment.vinject.annotation.component.Component;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -129,7 +128,7 @@ public final class KitBlockManagerImpl implements KitBlockManager {
     }
 
     private void notifyListeners(Consumer<KitBlockChangeListener> event) {
-        for (KitBlockChangeListener listener : new ArrayList<>(listeners)) {
+        for (KitBlockChangeListener listener : listeners) {
             try {
                 event.accept(listener);
             } catch (RuntimeException e) {
