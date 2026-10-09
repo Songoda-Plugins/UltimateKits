@@ -5,7 +5,6 @@ import com.songoda.core.vortexcore.text.lang.Lang;
 import com.songoda.ultimatekits.gui.Prompts;
 import com.songoda.ultimatekits.kit.KitDefinition;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,32 +34,21 @@ final class EditorPrompts {
         prompts.cancel(playerId);
     }
 
-    /**
-     * A prompt outlives the tick it was asked in, so only the admin's id is kept and the player is
-     * looked up again when the answer arrives (design 6.5).
-     */
     void ask(Player admin, String promptKey, BiConsumer<Player, String> onAnswer, Consumer<Player> onCancel) {
-        UUID adminId = admin.getUniqueId();
         closeQuietly(admin);
-        prompts.ask(admin, promptKey, answer -> later(adminId, player -> onAnswer.accept(player, answer)),
-                () -> later(adminId, onCancel));
+        prompts.ask(admin, promptKey, later(onAnswer), later(onCancel));
     }
 
     void ask(Player admin, String promptKey, MiniMessagePlaceholder placeholder,
              BiConsumer<Player, String> onAnswer, Consumer<Player> onCancel) {
-        UUID adminId = admin.getUniqueId();
         closeQuietly(admin);
-        prompts.ask(admin, promptKey, placeholder,
-                answer -> later(adminId, player -> onAnswer.accept(player, answer)),
-                () -> later(adminId, onCancel));
+        prompts.ask(admin, promptKey, placeholder, later(onAnswer), later(onCancel));
     }
 
     void askNumber(Player admin, String promptKey, BiConsumer<Player, BigDecimal> onAnswer,
                    Consumer<Player> onCancel) {
-        UUID adminId = admin.getUniqueId();
         closeQuietly(admin);
-        prompts.askNumber(admin, promptKey, amount -> later(adminId, player -> onAnswer.accept(player, amount)),
-                () -> later(adminId, onCancel));
+        prompts.askNumber(admin, promptKey, later(onAnswer), later(onCancel));
     }
 
     /**
@@ -90,12 +78,17 @@ final class EditorPrompts {
      * saves and hands its items back first, so what the answer adds is not overwritten a moment
      * later by a menu that was drawn before it.
      */
-    private void later(UUID adminId, Consumer<Player> action) {
-        Player player = Bukkit.getPlayer(adminId);
-        if (player == null) {
-            return;
-        }
-        closeQuietly(player);
-        action.accept(player);
+    private <T> BiConsumer<Player, T> later(BiConsumer<Player, T> action) {
+        return (player, answer) -> {
+            closeQuietly(player);
+            action.accept(player, answer);
+        };
+    }
+
+    private Consumer<Player> later(Consumer<Player> action) {
+        return player -> {
+            closeQuietly(player);
+            action.accept(player);
+        };
     }
 }

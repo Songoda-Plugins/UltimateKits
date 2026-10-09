@@ -57,7 +57,7 @@ class PromptsTest {
 
     @Test
     void theAnswerReachesTheMenu() {
-        prompts.ask(player, "Prompts.Kit Title", answers::add, () -> cancels.add("cancelled"));
+        prompts.ask(player, "Prompts.Kit Title", (p, answer) -> answers.add(answer), p -> cancels.add("cancelled"));
 
         waiting.accept("  Starter Kit  ");
 
@@ -67,7 +67,7 @@ class PromptsTest {
 
     @Test
     void theCancelWordTakesTheCancelPath() {
-        prompts.ask(player, "Prompts.Kit Title", answers::add, () -> cancels.add("cancelled"));
+        prompts.ask(player, "Prompts.Kit Title", (p, answer) -> answers.add(answer), p -> cancels.add("cancelled"));
 
         waiting.accept("CANCEL");
 
@@ -81,7 +81,7 @@ class PromptsTest {
      */
     @Test
     void quittingRunsNeitherCallback() {
-        prompts.ask(player, "Prompts.Kit Title", answers::add, () -> cancels.add("cancelled"));
+        prompts.ask(player, "Prompts.Kit Title", (p, answer) -> answers.add(answer), p -> cancels.add("cancelled"));
 
         waiting.accept(null);
 
@@ -91,7 +91,7 @@ class PromptsTest {
 
     @Test
     void anAnswerFromAPlayerWhoHasSinceLeftIsIgnored() {
-        prompts.ask(player, "Prompts.Kit Title", answers::add, () -> cancels.add("cancelled"));
+        prompts.ask(player, "Prompts.Kit Title", (p, answer) -> answers.add(answer), p -> cancels.add("cancelled"));
         player.disconnect();
         assertThat(Bukkit.getPlayer(player.getUniqueId())).isNull();
 
@@ -103,7 +103,7 @@ class PromptsTest {
 
     @Test
     void aCancelledPromptDropsItsAnswer() {
-        prompts.ask(player, "Prompts.Kit Title", answers::add, () -> cancels.add("cancelled"));
+        prompts.ask(player, "Prompts.Kit Title", (p, answer) -> answers.add(answer), p -> cancels.add("cancelled"));
 
         prompts.cancel(player.getUniqueId());
         waiting.accept("Starter Kit");
@@ -114,10 +114,10 @@ class PromptsTest {
 
     @Test
     void aSecondPromptSupersedesTheFirst() {
-        prompts.ask(player, "Prompts.Kit Title", answer -> answers.add("first:" + answer), () -> {
+        prompts.ask(player, "Prompts.Kit Title", (p, answer) -> answers.add("first:" + answer), p -> {
         });
         Consumer<String> first = waiting;
-        prompts.ask(player, "Prompts.Kit Title", answer -> answers.add("second:" + answer), () -> {
+        prompts.ask(player, "Prompts.Kit Title", (p, answer) -> answers.add("second:" + answer), p -> {
         });
 
         first.accept("stale");
@@ -128,7 +128,7 @@ class PromptsTest {
 
     @Test
     void aNumberReachesTheMenu() {
-        prompts.askNumber(player, "Prompts.Kit Price", numbers::add, () -> cancels.add("cancelled"));
+        prompts.askNumber(player, "Prompts.Kit Price", (p, number) -> numbers.add(number), p -> cancels.add("cancelled"));
 
         waiting.accept("250.5");
 
@@ -138,7 +138,7 @@ class PromptsTest {
 
     @Test
     void somethingThatIsNotANumberTakesTheCancelPath() {
-        prompts.askNumber(player, "Prompts.Kit Price", numbers::add, () -> cancels.add("cancelled"));
+        prompts.askNumber(player, "Prompts.Kit Price", (p, number) -> numbers.add(number), p -> cancels.add("cancelled"));
 
         waiting.accept("lots");
 

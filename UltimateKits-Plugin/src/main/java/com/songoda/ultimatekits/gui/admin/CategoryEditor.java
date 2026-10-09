@@ -8,13 +8,10 @@ import com.songoda.ultimatekits.gui.MenuContext;
 import com.songoda.ultimatekits.gui.Prompts;
 import com.songoda.ultimatekits.kit.KitManagerImpl;
 import net.vortexdevelopment.vinject.annotation.component.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.UUID;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 /**
  * What the category editor's four buttons do (feature spec 5.12). Deleting goes through
@@ -98,23 +95,14 @@ public final class CategoryEditor {
         open(admin);
     }
 
-    /**
-     * A prompt outlives the tick it was asked in, so only the admin's id is kept and the player is
-     * looked up again when the answer arrives (design 6.5).
-     */
     private void ask(Player admin, String promptKey, BiConsumer<Player, String> onAnswer) {
-        UUID adminId = admin.getUniqueId();
         admin.closeInventory();
-        prompts.ask(admin, promptKey, answer -> later(adminId, player -> onAnswer.accept(player, answer)),
-                () -> later(adminId, this::open));
-    }
-
-    private static void later(UUID adminId, Consumer<Player> action) {
-        Player player = Bukkit.getPlayer(adminId);
-        if (player == null) {
-            return;
-        }
-        player.closeInventory();
-        action.accept(player);
+        prompts.ask(admin, promptKey, (player, answer) -> {
+            player.closeInventory();
+            onAnswer.accept(player, answer);
+        }, player -> {
+            player.closeInventory();
+            open(player);
+        });
     }
 }

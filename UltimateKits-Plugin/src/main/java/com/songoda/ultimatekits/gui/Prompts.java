@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -27,17 +28,17 @@ public final class Prompts {
 
     private final Map<UUID, Long> pending = new ConcurrentHashMap<>();
 
-    public void ask(Player player, String langKey, Consumer<String> onAnswer, Runnable onCancel) {
+    public void ask(Player player, String langKey, BiConsumer<Player, String> onAnswer, Consumer<Player> onCancel) {
         ask(player, langKey, NO_PLACEHOLDERS, onAnswer, onCancel);
     }
 
     public void ask(Player player, String langKey, MiniMessagePlaceholder placeholder,
-                    Consumer<String> onAnswer, Runnable onCancel) {
+                    BiConsumer<Player, String> onAnswer, Consumer<Player> onCancel) {
         ask(player, langKey, new MiniMessagePlaceholder[]{placeholder}, onAnswer, onCancel);
     }
 
     private void ask(Player player, String langKey, MiniMessagePlaceholder[] placeholders,
-                     Consumer<String> onAnswer, Runnable onCancel) {
+                     BiConsumer<Player, String> onAnswer, Consumer<Player> onCancel) {
         UUID playerId = player.getUniqueId();
         long token = pending.merge(playerId, 1L, Long::sum);
         Lang.send(player, langKey, placeholders);
@@ -49,24 +50,17 @@ public final class Prompts {
      * Spec 5.7: an answer that is not a number is reported and treated as a cancellation, so the
      * menu comes back instead of the admin being left in chat.
      */
-    public void askNumber(Player player, String langKey, Consumer<BigDecimal> onAnswer, Runnable onCancel) {
-        UUID playerId = player.getUniqueId();
-        ask(player, langKey, answer -> {
+    public void askNumber(Player player, String langKey, BiConsumer<Player, BigDecimal> onAnswer,
+                          Consumer<Player> onCancel) {
+        ask(player, langKey, (answering, answer) -> {
             BigDecimal number = parse(answer);
             if (number == null) {
-                reportNotANumber(playerId, answer);
-                onCancel.run();
+                Lang.send(answering, "Commands.Not A Number", new MiniMessagePlaceholder("value", answer));
+                onCancel.accept(answering);
                 return;
             }
-            onAnswer.accept(number);
+            onAnswer.accept(answering, number);
         }, onCancel);
-    }
-
-    private static void reportNotANumber(UUID playerId, String answer) {
-        Player player = Bukkit.getPlayer(playerId);
-        if (player != null) {
-            Lang.send(player, "Commands.Not A Number", new MiniMessagePlaceholder("value", answer));
-        }
     }
 
     public void cancel(UUID playerId) {
@@ -74,18 +68,19 @@ public final class Prompts {
     }
 
     private void deliver(UUID playerId, long token, @Nullable String answer,
-                         Consumer<String> onAnswer, Runnable onCancel) {
+                         BiConsumer<Player, String> onAnswer, Consumer<Player> onCancel) {
         if (!pending.remove(playerId, token) || answer == null) {
             return;
         }
-        if (Bukkit.getPlayer(playerId) == null) {
+        Player player = Bukkit.getPlayer(playerId);
+        if (player == null) {
             return;
         }
         if (answer.trim().equalsIgnoreCase(cancelWord())) {
-            onCancel.run();
+            onCancel.accept(player);
             return;
         }
-        onAnswer.accept(answer.trim());
+        onAnswer.accept(player, answer.trim());
     }
 
     private static @Nullable BigDecimal parse(String answer) {
