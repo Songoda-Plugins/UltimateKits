@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits.api.cooldown;
 
 import com.songoda.ultimatekits.api.kit.Kit;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
 import java.util.Optional;
@@ -19,7 +20,7 @@ public interface CooldownManager {
      * @param kit the kit
      * @return the remaining cooldown, or empty if the player may claim now
      */
-    Optional<Duration> getRemaining(UUID playerId, Kit kit);
+    @NotNull Optional<Duration> getRemaining(@NotNull UUID playerId, @NotNull Kit kit);
 
     /**
      * Returns whether the given player's stored claims are still being read. While they are, the
@@ -29,7 +30,7 @@ public interface CooldownManager {
      * @param playerId the player's unique id
      * @return true if the player's claims have not been read yet
      */
-    boolean isLoading(UUID playerId);
+    boolean isLoading(@NotNull UUID playerId);
 
     /**
      * Returns whether the given player has ever claimed the given kit.
@@ -38,7 +39,7 @@ public interface CooldownManager {
      * @param kit the kit
      * @return true if the kit has been claimed by this player
      */
-    boolean hasClaimed(UUID playerId, Kit kit);
+    boolean hasClaimed(@NotNull UUID playerId, @NotNull Kit kit);
 
     /**
      * Clears the given player's cooldown and claim record for the given kit.
@@ -46,5 +47,5 @@ public interface CooldownManager {
      * @param playerId the player's unique id
      * @param kit the kit
      */
-    void reset(UUID playerId, Kit kit);
+    void reset(@NotNull UUID playerId, @NotNull Kit kit);
 }

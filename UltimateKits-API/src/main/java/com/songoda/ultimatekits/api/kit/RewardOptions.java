@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits.api.kit;
 
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
@@ -13,15 +14,15 @@ import java.util.Optional;
  * @param displayName a name shown in place of the reward's own name, if set
  * @param displayLore lore shown in place of the reward's own lore, if set
  */
-public record RewardOptions(int chancePercent, Optional<ItemStack> displayItem,
-                             Optional<String> displayName, Optional<String> displayLore) {
+public record RewardOptions(int chancePercent, @NotNull Optional<ItemStack> displayItem,
+                             @NotNull Optional<String> displayName, @NotNull Optional<String> displayLore) {
 
     /**
      * Returns options with no odds restriction and no display overrides.
      *
      * @return default reward options
      */
-    public static RewardOptions defaults() {
+    public static @NotNull RewardOptions defaults() {
         return new RewardOptions(0, Optional.empty(), Optional.empty(), Optional.empty());
     }
 

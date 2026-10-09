@@ -1,5 +1,7 @@
 package com.songoda.ultimatekits.api;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Holds the {@link UltimateKitsApi} instance registered by the UltimateKits plugin, so other
  * plugins can look it up without a hard compile-time dependency on the plugin itself. The plugin
@@ -19,7 +21,7 @@ public final class UltimateKitsProvider {
      * @return the registered API instance
      * @throws IllegalStateException if no instance is registered
      */
-    public static UltimateKitsApi get() {
+    public static @NotNull UltimateKitsApi get() {
         if (instance == null) {
             throw new IllegalStateException("UltimateKitsApi is not registered");
         }
@@ -40,7 +42,7 @@ public final class UltimateKitsProvider {
      *
      * @param api the API instance to register
      */
-    public static void register(UltimateKitsApi api) {
+    public static void register(@NotNull UltimateKitsApi api) {
         instance = api;
     }
 

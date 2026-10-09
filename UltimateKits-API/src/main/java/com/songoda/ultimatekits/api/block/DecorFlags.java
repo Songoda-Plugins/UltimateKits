@@ -1,5 +1,7 @@
 package com.songoda.ultimatekits.api.block;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Which decorations a kit block displays.
  *
@@ -16,7 +18,7 @@ public record DecorFlags(boolean hologram, boolean particles, boolean displayIte
      *
      * @return default decoration flags
      */
-    public static DecorFlags defaults() {
+    public static @NotNull DecorFlags defaults() {
         return new DecorFlags(true, true, true, false);
     }
 }

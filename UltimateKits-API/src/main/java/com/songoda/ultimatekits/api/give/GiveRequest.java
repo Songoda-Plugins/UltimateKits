@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.api.give;
 
 import com.songoda.ultimatekits.api.kit.Kit;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.OptionalInt;
 
@@ -17,9 +18,9 @@ import java.util.OptionalInt;
  * @param ignoreInventorySpace whether to skip the inventory space check
  * @param ignorePermission whether to skip the permission check
  */
-public record GiveRequest(Player player, Kit kit, GiveSource source, OptionalInt itemLimit,
-                           int multiplier, boolean ignoreCooldown, boolean ignoreInventorySpace,
-                           boolean ignorePermission) {
+public record GiveRequest(@NotNull Player player, @NotNull Kit kit, @NotNull GiveSource source,
+                           @NotNull OptionalInt itemLimit, int multiplier, boolean ignoreCooldown,
+                           boolean ignoreInventorySpace, boolean ignorePermission) {
 
     /**
      * Validates that the multiplier and, if present, the item limit are at least 1.
@@ -40,7 +41,7 @@ public record GiveRequest(Player player, Kit kit, GiveSource source, OptionalInt
      * @param kit the kit being claimed
      * @return the claim request
      */
-    public static GiveRequest claim(Player player, Kit kit) {
+    public static @NotNull GiveRequest claim(@NotNull Player player, @NotNull Kit kit) {
         return new GiveRequest(player, kit, GiveSource.CLAIM, OptionalInt.empty(), 1, false, false, false);
     }
 
@@ -51,7 +52,7 @@ public record GiveRequest(Player player, Kit kit, GiveSource source, OptionalInt
      * @param kit the kit being bought
      * @return the purchase request
      */
-    public static GiveRequest purchase(Player player, Kit kit) {
+    public static @NotNull GiveRequest purchase(@NotNull Player player, @NotNull Kit kit) {
         return new GiveRequest(player, kit, GiveSource.PURCHASE, OptionalInt.empty(), 1, false, false, false);
     }
 
@@ -64,7 +65,8 @@ public record GiveRequest(Player player, Kit kit, GiveSource source, OptionalInt
      * @param source what triggered the give
      * @return the forced request
      */
-    public static GiveRequest forced(Player player, Kit kit, GiveSource source) {
+    public static @NotNull GiveRequest forced(@NotNull Player player, @NotNull Kit kit,
+                                               @NotNull GiveSource source) {
         return new GiveRequest(player, kit, source, OptionalInt.empty(), 1, true, false, true);
     }
 
@@ -74,7 +76,7 @@ public record GiveRequest(Player player, Kit kit, GiveSource source, OptionalInt
      * @param limit the maximum number of reward items to give
      * @return the limited request
      */
-    public GiveRequest withItemLimit(int limit) {
+    public @NotNull GiveRequest withItemLimit(int limit) {
         return new GiveRequest(player, kit, source, OptionalInt.of(limit), multiplier,
                 ignoreCooldown, ignoreInventorySpace, ignorePermission);
     }
@@ -85,7 +87,7 @@ public record GiveRequest(Player player, Kit kit, GiveSource source, OptionalInt
      * @param multiplier how many times to repeat the kit's rewards
      * @return the request with the new multiplier
      */
-    public GiveRequest withMultiplier(int multiplier) {
+    public @NotNull GiveRequest withMultiplier(int multiplier) {
         return new GiveRequest(player, kit, source, itemLimit, multiplier,
                 ignoreCooldown, ignoreInventorySpace, ignorePermission);
     }
@@ -95,7 +97,7 @@ public record GiveRequest(Player player, Kit kit, GiveSource source, OptionalInt
      *
      * @return the request with inventory space ignored
      */
-    public GiveRequest withIgnoreInventorySpace() {
+    public @NotNull GiveRequest withIgnoreInventorySpace() {
         return new GiveRequest(player, kit, source, itemLimit, multiplier,
                 ignoreCooldown, true, ignorePermission);
     }

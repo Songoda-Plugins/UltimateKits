@@ -6,6 +6,7 @@ import com.songoda.ultimatekits.api.kit.KitItem;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerEvent;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -28,7 +29,8 @@ public class KitGivenEvent extends PlayerEvent {
      * @param source what triggered the give
      * @param rewards the rewards that were granted
      */
-    public KitGivenEvent(Player who, Kit kit, GiveSource source, List<KitItem> rewards) {
+    public KitGivenEvent(@NotNull Player who, @NotNull Kit kit, @NotNull GiveSource source,
+                         @NotNull List<KitItem> rewards) {
         super(who);
         this.kit = kit;
         this.source = source;
@@ -40,7 +42,7 @@ public class KitGivenEvent extends PlayerEvent {
      *
      * @return the kit
      */
-    public Kit getKit() {
+    public @NotNull Kit getKit() {
         return kit;
     }
 
@@ -49,7 +51,7 @@ public class KitGivenEvent extends PlayerEvent {
      *
      * @return the give source
      */
-    public GiveSource getSource() {
+    public @NotNull GiveSource getSource() {
         return source;
     }
 
@@ -58,12 +60,12 @@ public class KitGivenEvent extends PlayerEvent {
      *
      * @return the granted rewards
      */
-    public List<KitItem> getRewards() {
+    public @NotNull List<KitItem> getRewards() {
         return rewards;
     }
 
     @Override
-    public HandlerList getHandlers() {
+    public @NotNull HandlerList getHandlers() {
         return HANDLERS;
     }
 
@@ -72,7 +74,7 @@ public class KitGivenEvent extends PlayerEvent {
      *
      * @return the handler list
      */
-    public static HandlerList getHandlerList() {
+    public static @NotNull HandlerList getHandlerList() {
         return HANDLERS;
     }
 }

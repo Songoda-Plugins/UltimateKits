@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
@@ -16,7 +17,7 @@ import java.util.Optional;
  * @param y the block's y coordinate
  * @param z the block's z coordinate
  */
-public record BlockPosition(String worldName, int x, int y, int z) {
+public record BlockPosition(@NotNull String worldName, int x, int y, int z) {
 
     /**
      * Returns the position of the given location, floored to whole block coordinates.
@@ -24,7 +25,7 @@ public record BlockPosition(String worldName, int x, int y, int z) {
      * @param location the location
      * @return the location's block position
      */
-    public static BlockPosition of(Location location) {
+    public static @NotNull BlockPosition of(@NotNull Location location) {
         return new BlockPosition(location.getWorld().getName(), location.getBlockX(),
                 location.getBlockY(), location.getBlockZ());
     }
@@ -35,7 +36,7 @@ public record BlockPosition(String worldName, int x, int y, int z) {
      * @param block the block
      * @return the block's position
      */
-    public static BlockPosition of(Block block) {
+    public static @NotNull BlockPosition of(@NotNull Block block) {
         return new BlockPosition(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
     }
 
@@ -44,7 +45,7 @@ public record BlockPosition(String worldName, int x, int y, int z) {
      *
      * @return the resolved location, or empty if no world with this name is loaded
      */
-    public Optional<Location> toLocation() {
+    public @NotNull Optional<Location> toLocation() {
         World world = Bukkit.getWorld(worldName);
         if (world == null) {
             return Optional.empty();

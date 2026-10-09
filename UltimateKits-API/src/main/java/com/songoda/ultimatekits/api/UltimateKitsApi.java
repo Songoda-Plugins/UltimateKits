@@ -4,6 +4,7 @@ import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.api.kit.KitManager;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The public entry point into UltimateKits, exposing its kit, kit block, cooldown and give
@@ -16,28 +17,28 @@ public interface UltimateKitsApi {
      *
      * @return the kit manager
      */
-    KitManager kits();
+    @NotNull KitManager kits();
 
     /**
      * Returns the manager for world blocks bound to kits.
      *
      * @return the kit block manager
      */
-    KitBlockManager kitBlocks();
+    @NotNull KitBlockManager kitBlocks();
 
     /**
      * Returns the manager for per-player kit cooldowns and claims.
      *
      * @return the cooldown manager
      */
-    CooldownManager cooldowns();
+    @NotNull CooldownManager cooldowns();
 
     /**
      * Returns the component that performs kit gives.
      *
      * @return the kit giver
      */
-    KitGiver giver();
+    @NotNull KitGiver giver();
 
     /**
      * Returns the currently registered API instance.
@@ -45,7 +46,7 @@ public interface UltimateKitsApi {
      * @return the registered API instance
      * @throws IllegalStateException if no instance is registered
      */
-    static UltimateKitsApi get() {
+    static @NotNull UltimateKitsApi get() {
         return UltimateKitsProvider.get();
     }
 }

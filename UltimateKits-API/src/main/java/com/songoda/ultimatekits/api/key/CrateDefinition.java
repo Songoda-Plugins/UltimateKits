@@ -1,5 +1,7 @@
 package com.songoda.ultimatekits.api.key;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.OptionalInt;
 
 /**
@@ -12,7 +14,7 @@ public interface CrateDefinition {
      *
      * @return the crate's name
      */
-    String name();
+    @NotNull String name();
 
     /**
      * Returns how many of this crate a player has, if that count is tracked as a physical item
@@ -20,7 +22,7 @@ public interface CrateDefinition {
      *
      * @return the crate's item count
      */
-    OptionalInt itemCount();
+    @NotNull OptionalInt itemCount();
 
     /**
      * Returns how many times the bound kit's rewards are repeated when this crate is opened.

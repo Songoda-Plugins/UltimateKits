@@ -1,5 +1,7 @@
 package com.songoda.ultimatekits.api.block;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Collection;
 import java.util.Optional;
 
@@ -14,14 +16,14 @@ public interface KitBlockManager {
      * @param position the position to look up
      * @return the bound kit block
      */
-    Optional<KitBlock> getBlock(BlockPosition position);
+    @NotNull Optional<KitBlock> getBlock(@NotNull BlockPosition position);
 
     /**
      * Returns every bound kit block.
      *
      * @return all kit blocks
      */
-    Collection<KitBlock> getBlocks();
+    @NotNull Collection<KitBlock> getBlocks();
 
     /**
      * Returns every kit block bound to the given kit.
@@ -29,7 +31,7 @@ public interface KitBlockManager {
      * @param kitKey the kit key
      * @return the kit blocks bound to that kit
      */
-    Collection<KitBlock> getBlocks(String kitKey);
+    @NotNull Collection<KitBlock> getBlocks(@NotNull String kitKey);
 
     /**
      * Binds the given position to a kit as a {@link KitBlockType#PREVIEW} block with default
@@ -39,7 +41,7 @@ public interface KitBlockManager {
      * @param kitKey the kit key to bind it to
      * @return the created kit block
      */
-    KitBlock bind(BlockPosition position, String kitKey);
+    @NotNull KitBlock bind(@NotNull BlockPosition position, @NotNull String kitKey);
 
     /**
      * Removes the binding at the given position, if any.
@@ -47,5 +49,5 @@ public interface KitBlockManager {
      * @param position the position to unbind
      * @return true if a binding was removed
      */
-    boolean unbind(BlockPosition position);
+    boolean unbind(@NotNull BlockPosition position);
 }

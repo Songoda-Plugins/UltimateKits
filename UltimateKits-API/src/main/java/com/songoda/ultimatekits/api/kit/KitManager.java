@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits.api.kit;
 
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,14 +17,14 @@ public interface KitManager {
      * @param key the kit key
      * @return the matching kit
      */
-    Optional<Kit> getKit(String key);
+    @NotNull Optional<Kit> getKit(@NotNull String key);
 
     /**
      * Returns every configured kit, sorted by {@link Kit#order()}.
      *
      * @return all kits
      */
-    List<Kit> getKits();
+    @NotNull List<Kit> getKits();
 
     /**
      * Returns the kits visible to the given viewer: kits that are not hidden, and, when preview
@@ -32,7 +33,7 @@ public interface KitManager {
      * @param viewer the player viewing the kit listing
      * @return the kits visible to the viewer
      */
-    List<Kit> getVisibleKits(Player viewer);
+    @NotNull List<Kit> getVisibleKits(@NotNull Player viewer);
 
     /**
      * Creates and registers a new, empty kit with the given key.
@@ -41,7 +42,7 @@ public interface KitManager {
      * @return the created kit
      * @throws IllegalArgumentException if a kit with that key already exists, or the key is invalid
      */
-    Kit createKit(String key);
+    @NotNull Kit createKit(@NotNull String key);
 
     /**
      * Deletes the kit with the given key, unbinding any kit blocks bound to it.
@@ -49,12 +50,12 @@ public interface KitManager {
      * @param key the kit key
      * @return true if a kit was deleted
      */
-    boolean deleteKit(String key);
+    boolean deleteKit(@NotNull String key);
 
     /**
      * Returns every configured kit category.
      *
      * @return all categories
      */
-    List<KitCategory> getCategories();
+    @NotNull List<KitCategory> getCategories();
 }

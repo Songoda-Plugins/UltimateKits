@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits.api.give;
 
 import com.songoda.ultimatekits.api.kit.KitItem;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -14,14 +15,14 @@ public sealed interface GiveResult permits GiveResult.Given, GiveResult.Refused 
      *
      * @param rewards the rewards that were granted
      */
-    record Given(List<KitItem> rewards) implements GiveResult {}
+    record Given(@NotNull List<KitItem> rewards) implements GiveResult {}
 
     /**
      * The kit was not given.
      *
      * @param reason why the kit was not given
      */
-    record Refused(Reason reason) implements GiveResult {}
+    record Refused(@NotNull Reason reason) implements GiveResult {}
 
     /**
      * Why a give request was refused.

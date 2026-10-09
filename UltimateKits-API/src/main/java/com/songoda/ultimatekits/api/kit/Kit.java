@@ -1,6 +1,7 @@
 package com.songoda.ultimatekits.api.kit;
 
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -16,7 +17,7 @@ public interface Kit {
      *
      * @return the kit key
      */
-    String key();
+    @NotNull String key();
 
     /**
      * Returns the kit's display name: its {@link #title()} if set, otherwise a name derived from
@@ -24,14 +25,14 @@ public interface Kit {
      *
      * @return the kit's display name
      */
-    String displayName();
+    @NotNull String displayName();
 
     /**
      * Returns the kit's configured title, if one has been set.
      *
      * @return the kit's title
      */
-    Optional<String> title();
+    @NotNull Optional<String> title();
 
     /**
      * Returns the cooldown, in seconds, between claims of this kit; 0 means no cooldown and a
@@ -46,14 +47,14 @@ public interface Kit {
      *
      * @return the kit's price
      */
-    Optional<BigDecimal> price();
+    @NotNull Optional<BigDecimal> price();
 
     /**
      * Returns the URL of an external store link for this kit, if one is configured.
      *
      * @return the kit's purchase link
      */
-    Optional<String> link();
+    @NotNull Optional<String> link();
 
     /**
      * Returns whether the kit is hidden from listings and previews.
@@ -67,21 +68,21 @@ public interface Kit {
      *
      * @return the kit's display item
      */
-    Optional<ItemStack> displayItem();
+    @NotNull Optional<ItemStack> displayItem();
 
     /**
      * Returns the key of the category this kit belongs to, if any.
      *
      * @return the kit's category key
      */
-    Optional<String> categoryKey();
+    @NotNull Optional<String> categoryKey();
 
     /**
      * Returns the animation played when this kit is given.
      *
      * @return the kit's animation
      */
-    KitAnimation animation();
+    @NotNull KitAnimation animation();
 
     /**
      * Returns the kit's position in listings, relative to other kits.
@@ -95,7 +96,7 @@ public interface Kit {
      *
      * @return the kit's items
      */
-    List<KitItem> items();
+    @NotNull List<KitItem> items();
 
     /**
      * Returns whether this kit can only ever be claimed once.
@@ -112,7 +113,7 @@ public interface Kit {
      *
      * @return the kit's sale price, or empty if the kit is not sold for money
      */
-    default Optional<BigDecimal> salePrice() {
+    default @NotNull Optional<BigDecimal> salePrice() {
         return price().filter(amount -> amount.signum() > 0);
     }
 

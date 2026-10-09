@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerEvent;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Called on the main thread just before a kit is given to a player, so other plugins may cancel it.
@@ -25,7 +26,7 @@ public class KitPreGiveEvent extends PlayerEvent implements Cancellable {
      * @param kit the kit about to be given
      * @param source what triggered the give
      */
-    public KitPreGiveEvent(Player who, Kit kit, GiveSource source) {
+    public KitPreGiveEvent(@NotNull Player who, @NotNull Kit kit, @NotNull GiveSource source) {
         super(who);
         this.kit = kit;
         this.source = source;
@@ -36,7 +37,7 @@ public class KitPreGiveEvent extends PlayerEvent implements Cancellable {
      *
      * @return the kit
      */
-    public Kit getKit() {
+    public @NotNull Kit getKit() {
         return kit;
     }
 
@@ -45,7 +46,7 @@ public class KitPreGiveEvent extends PlayerEvent implements Cancellable {
      *
      * @return the give source
      */
-    public GiveSource getSource() {
+    public @NotNull GiveSource getSource() {
         return source;
     }
 
@@ -60,7 +61,7 @@ public class KitPreGiveEvent extends PlayerEvent implements Cancellable {
     }
 
     @Override
-    public HandlerList getHandlers() {
+    public @NotNull HandlerList getHandlers() {
         return HANDLERS;
     }
 
@@ -69,7 +70,7 @@ public class KitPreGiveEvent extends PlayerEvent implements Cancellable {
      *
      * @return the handler list
      */
-    public static HandlerList getHandlerList() {
+    public static @NotNull HandlerList getHandlerList() {
         return HANDLERS;
     }
 }
