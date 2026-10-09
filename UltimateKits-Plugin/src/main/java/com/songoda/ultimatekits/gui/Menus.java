@@ -148,17 +148,9 @@ public final class Menus {
         categoryGui.open(player, categories);
     }
 
-    public void openCategory(Player player, KitCategory category) {
-        openCategory(player, category, false);
-    }
-
     private void openCategory(Player player, KitCategory category, boolean reordering) {
         openSelector(player, selectorModel.entries(player, category.key()), this::openKits,
                 (viewer, mode) -> openCategory(viewer, category, mode), reordering);
-    }
-
-    public void openUncategorised(Player player) {
-        openUncategorised(player, false);
     }
 
     private void openUncategorised(Player player, boolean reordering) {
@@ -309,12 +301,12 @@ public final class Menus {
     private List<MenuButton> categoryButtons(Player player) {
         List<MenuButton> buttons = new ArrayList<>();
         for (KitCategory category : kits.getCategories()) {
-            if (!selectorModel.entries(player, category.key()).isEmpty()) {
-                buttons.add(new MenuButton(categoryIcon(category), viewer -> openCategory(viewer, category)));
+            if (!selectorModel.kitsIn(player, category.key()).isEmpty()) {
+                buttons.add(new MenuButton(categoryIcon(category), viewer -> openCategory(viewer, category, false)));
             }
         }
-        if (!buttons.isEmpty() && !selectorModel.uncategorisedEntries(player).isEmpty()) {
-            buttons.add(new MenuButton(otherKitsIcon(), this::openUncategorised));
+        if (!buttons.isEmpty() && !selectorModel.uncategorisedKits(player).isEmpty()) {
+            buttons.add(new MenuButton(otherKitsIcon(), viewer -> openUncategorised(viewer, false)));
         }
         return buttons;
     }

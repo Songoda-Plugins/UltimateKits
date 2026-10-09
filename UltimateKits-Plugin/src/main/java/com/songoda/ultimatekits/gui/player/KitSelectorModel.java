@@ -44,9 +44,12 @@ public final class KitSelectorModel {
     }
 
     public List<Entry> entries(Player viewer, @Nullable String categoryKey) {
+        return toEntries(viewer, kitsIn(viewer, categoryKey));
+    }
+
+    public List<Kit> kitsIn(Player viewer, @Nullable String categoryKey) {
         return kits.getVisibleKits(viewer).stream()
                 .filter(kit -> categoryKey == null || kit.categoryKey().filter(categoryKey::equals).isPresent())
-                .map(kit -> entry(viewer, kit))
                 .toList();
     }
 
@@ -54,12 +57,19 @@ public final class KitSelectorModel {
      * A kit whose category was deleted counts as uncategorised, so it stays reachable through the
      * "other kits" button instead of disappearing from every menu.
      */
-    public List<Entry> uncategorisedEntries(Player viewer) {
+    public List<Kit> uncategorisedKits(Player viewer) {
         Set<String> known = kits.getCategories().stream().map(KitCategory::key).collect(Collectors.toSet());
         return kits.getVisibleKits(viewer).stream()
                 .filter(kit -> kit.categoryKey().filter(known::contains).isEmpty())
-                .map(kit -> entry(viewer, kit))
                 .toList();
+    }
+
+    public List<Entry> uncategorisedEntries(Player viewer) {
+        return toEntries(viewer, uncategorisedKits(viewer));
+    }
+
+    private List<Entry> toEntries(Player viewer, List<Kit> visible) {
+        return visible.stream().map(kit -> entry(viewer, kit)).toList();
     }
 
     private Entry entry(Player viewer, Kit kit) {
