@@ -1,6 +1,9 @@
 package com.songoda.ultimatekits.command;
 
+import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
+import com.songoda.core.vortexcore.text.lang.Lang;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
@@ -30,5 +33,13 @@ public final class TargetPlayers {
         }
         Player player = Bukkit.getPlayerExact(argument);
         return player == null ? Optional.empty() : Optional.of(List.of(player));
+    }
+
+    static Optional<Collection<Player>> resolveOrReport(CommandSender sender, String argument) {
+        Optional<Collection<Player>> recipients = resolve(argument);
+        if (recipients.isEmpty()) {
+            Lang.send(sender, "Commands.Unknown Player", new MiniMessagePlaceholder("player", argument));
+        }
+        return recipients;
     }
 }

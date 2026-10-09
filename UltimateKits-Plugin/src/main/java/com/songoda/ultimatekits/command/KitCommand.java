@@ -77,9 +77,8 @@ public final class KitCommand {
             Lang.send(sender, "Commands.No Such Kit");
             return;
         }
-        Optional<Collection<Player>> recipients = TargetPlayers.resolve(target);
+        Optional<Collection<Player>> recipients = TargetPlayers.resolveOrReport(sender, target);
         if (recipients.isEmpty()) {
-            Lang.send(sender, "Commands.Unknown Player", new MiniMessagePlaceholder("player", target));
             return;
         }
         confirm(sender, kit, target, recipients.get(), giveAll(kit, recipients.get()));

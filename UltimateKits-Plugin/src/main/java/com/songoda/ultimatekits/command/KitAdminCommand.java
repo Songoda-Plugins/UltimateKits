@@ -195,7 +195,9 @@ public final class KitAdminCommand {
             return;
         }
         OptionalInt stack = amountOf(sender, amount);
-        Optional<Collection<Player>> recipients = stack.isEmpty() ? Optional.empty() : recipientsOf(sender, target);
+        Optional<Collection<Player>> recipients = stack.isEmpty()
+                ? Optional.empty()
+                : TargetPlayers.resolveOrReport(sender, target);
         if (recipients.isEmpty()) {
             return;
         }
@@ -231,7 +233,9 @@ public final class KitAdminCommand {
             return;
         }
         OptionalInt stack = amountOf(sender, amount);
-        Optional<Collection<Player>> recipients = stack.isEmpty() ? Optional.empty() : recipientsOf(sender, target);
+        Optional<Collection<Player>> recipients = stack.isEmpty()
+                ? Optional.empty()
+                : TargetPlayers.resolveOrReport(sender, target);
         if (recipients.isEmpty()) {
             return;
         }
@@ -356,14 +360,6 @@ public final class KitAdminCommand {
             return OptionalInt.empty();
         }
         return OptionalInt.of(amount);
-    }
-
-    private Optional<Collection<Player>> recipientsOf(CommandSender sender, String target) {
-        Optional<Collection<Player>> recipients = TargetPlayers.resolve(target);
-        if (recipients.isEmpty()) {
-            Lang.send(sender, "Commands.Unknown Player", new MiniMessagePlaceholder("player", target));
-        }
-        return recipients;
     }
 
     /**
