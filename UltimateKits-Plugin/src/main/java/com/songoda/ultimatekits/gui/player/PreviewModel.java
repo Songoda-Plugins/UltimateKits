@@ -9,6 +9,7 @@ import com.songoda.ultimatekits.economy.Economy;
 import com.songoda.ultimatekits.gui.ItemText;
 import com.songoda.ultimatekits.gui.Texts;
 import com.songoda.ultimatekits.hook.PlaceholderApiLore;
+import com.songoda.ultimatekits.reward.PlayerNamePlaceholders;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -46,9 +47,9 @@ public final class PreviewModel {
      */
     public ItemStack icon(KitItem reward, Player viewer) {
         RewardOptions options = reward.options();
-        ItemStack icon = withViewerName(baseItem(reward, options), viewer);
-        options.displayName().ifPresent(name -> itemText.name(icon, replaceViewerName(name, viewer)));
-        options.displayLore().ifPresent(lore -> itemText.lore(icon, List.of(replaceViewerName(lore, viewer))));
+        ItemStack icon = PlayerNamePlaceholders.apply(baseItem(reward, options), viewer.getName());
+        options.displayName().ifPresent(name -> itemText.name(icon, PlayerNamePlaceholders.apply(name, viewer.getName())));
+        options.displayLore().ifPresent(lore -> itemText.lore(icon, List.of(PlayerNamePlaceholders.apply(lore, viewer.getName()))));
         if (settings.showChanceInPreview() && !options.alwaysGiven()) {
             itemText.prependLore(icon, List.of(texts.text("Gui.Preview.Chance Lore",
                     new MiniMessagePlaceholder("value", options.chancePercent()))));
@@ -84,24 +85,5 @@ public final class PreviewModel {
         ItemStack item = new ItemStack(Material.PAPER);
         itemText.name(item, texts.text(nameKey, placeholders));
         return item;
-    }
-
-    private static ItemStack withViewerName(ItemStack item, Player viewer) {
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null) {
-            return item;
-        }
-        if (meta.hasDisplayName()) {
-            meta.setDisplayName(replaceViewerName(meta.getDisplayName(), viewer));
-        }
-        if (meta.hasLore()) {
-            meta.setLore(meta.getLore().stream().map(line -> replaceViewerName(line, viewer)).toList());
-        }
-        item.setItemMeta(meta);
-        return item;
-    }
-
-    private static String replaceViewerName(String text, Player viewer) {
-        return text.replace("{PLAYER}", viewer.getName()).replace("<PLAYER>", viewer.getName());
     }
 }

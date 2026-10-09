@@ -8,7 +8,6 @@ import com.songoda.ultimatekits.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.List;
 import java.util.logging.Level;
@@ -41,7 +40,7 @@ public final class RewardDeliverer {
     }
 
     private void giveItem(Player player, KitItem.ItemReward reward) {
-        ItemStack item = withPlaceholders(reward.item(), player);
+        ItemStack item = PlayerNamePlaceholders.apply(reward.item().clone(), player.getName());
         if (settings.autoEquipArmor() && equipper.tryEquip(player, item)) {
             return;
         }
@@ -49,7 +48,7 @@ public final class RewardDeliverer {
     }
 
     private void runCommand(Player player, String kitKey, KitItem.CommandReward reward) {
-        String command = replacePlaceholders(reward.command(), player);
+        String command = PlayerNamePlaceholders.apply(reward.command(), player.getName());
         try {
             if (!Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)) {
                 logger.warning(() -> "Kit " + kitKey + ": reward command failed: " + command);
@@ -67,27 +66,5 @@ public final class RewardDeliverer {
         }
         Lang.send(player, "General.Money Received",
                 new MiniMessagePlaceholder("amount", economy.format(reward.amount())));
-    }
-
-    private static ItemStack withPlaceholders(ItemStack source, Player player) {
-        ItemStack item = source.clone();
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null) {
-            return item;
-        }
-        if (meta.hasDisplayName()) {
-            meta.setDisplayName(replacePlaceholders(meta.getDisplayName(), player));
-        }
-        if (meta.hasLore()) {
-            meta.setLore(meta.getLore().stream().map(line -> replacePlaceholders(line, player)).toList());
-        }
-        item.setItemMeta(meta);
-        return item;
-    }
-
-    private static String replacePlaceholders(String text, Player player) {
-        return text.replace("{player}", player.getName())
-                .replace("{PLAYER}", player.getName())
-                .replace("<PLAYER>", player.getName());
     }
 }
