@@ -1,13 +1,13 @@
 import {
-  sleep, log, serverCommand, plainText, itemName, itemLore, describeItem, topSlots, connect, chatSince, nextWindow,
-  closeWindow, runCommandForWindow, rawClick, inventoryCounts, describeCounts, sameCounts, createReport,
-  type Window, type Position,
+  sleep, log, randomName, serverCommand, plainText, itemName, itemLore, describeItem, topSlots, connect, chatSince,
+  say, nextWindow, closeWindow, runCommandForWindow, rawClick, inventoryCounts, describeCounts, counts, sameCounts,
+  createReport, runScenario, type Window, type Position,
 } from './lib/bot.ts'
 
 type ClickKind = 'shift' | 'numberKey' | 'drag'
 type SlotPicker = (window: Window) => number
 
-const username = 'E2E' + Math.random().toString(36).slice(2, 10)
+const username = randomName()
 const bot = connect(username)
 const report = createReport()
 let chestPosition: Position | undefined
@@ -91,7 +91,7 @@ async function leftClickPreviewsWithoutGiving(): Promise<void> {
   const preview = await opened
   report.check('left-click opens the preview', /tools/i.test(plainText(preview?.title)), plainText(preview?.title))
   report.check('the preview shows the kit items', !!preview && topSlots(preview).some(item => item?.name === 'stone_pickaxe'))
-  report.check('the preview gives nothing', !inventoryCounts(bot).stone_pickaxe, describeCounts(inventoryCounts(bot)))
+  report.check('the preview gives nothing', !inventoryCounts(bot).stone_pickaxe, counts(bot))
   await closeWindow(bot)
 }
 
@@ -107,7 +107,7 @@ async function rightClickClaim(): Promise<string> {
 async function claimWithoutPermissionIsRefused(): Promise<void> {
   const chat = await rightClickClaim()
   report.check('a claim without the kit permission is refused', /do not have permission to use kit Tools/.test(chat), chat)
-  report.check('the refused claim gives nothing', !inventoryCounts(bot).stone_pickaxe, describeCounts(inventoryCounts(bot)))
+  report.check('the refused claim gives nothing', !inventoryCounts(bot).stone_pickaxe, counts(bot))
 }
 
 async function rightClickClaimsThenCooldownRefuses(): Promise<void> {
@@ -115,15 +115,12 @@ async function rightClickClaimsThenCooldownRefuses(): Promise<void> {
   await sleep(500)
   const chat = await rightClickClaim()
   report.check('right-click claims the kit', inventoryCounts(bot).stone_pickaxe === 1,
-    `${describeCounts(inventoryCounts(bot))} / ${chat}`)
+    `${counts(bot)} / ${chat}`)
 
-  const mark = bot.chatLog.length
-  bot.chat('/kit tools')
-  await sleep(1000)
-  const refusal = chatSince(bot, mark)
+  const refusal = await say(bot, '/kit tools')
   report.check('an immediate second claim is refused by the cooldown', /You need to wait/.test(refusal), refusal)
   report.check('the cooldown refusal gives nothing more', inventoryCounts(bot).stone_pickaxe === 1,
-    describeCounts(inventoryCounts(bot)))
+    counts(bot))
 }
 
 async function run(): Promise<void> {
@@ -142,24 +139,8 @@ async function run(): Promise<void> {
   await rightClickClaimsThenCooldownRefuses()
 }
 
-bot.once('spawn', async () => {
-  log(`spawned as ${username}, protocol ${bot.protocolVersion}`)
-  try {
-    await run()
-  } catch (error) {
-    report.error(error)
-  } finally {
-    if (chestPosition) serverCommand(`setblock ${chestPosition.x} ${chestPosition.y} ${chestPosition.z} air`)
-    serverCommand(`clear ${username}`)
-    serverCommand(`deop ${username}`)
-  }
-  log(report.summary())
-  bot.quit()
-  setTimeout(() => process.exit(report.failures() ? 1 : 0), 300)
-})
-bot.once('end', reason => {
-  if (!bot.entity) {
-    log('ERROR never spawned:', reason)
-    process.exit(1)
-  }
+runScenario(bot, report, run, async () => {
+  if (chestPosition) serverCommand(`setblock ${chestPosition.x} ${chestPosition.y} ${chestPosition.z} air`)
+  serverCommand(`clear ${username}`)
+  serverCommand(`deop ${username}`)
 })

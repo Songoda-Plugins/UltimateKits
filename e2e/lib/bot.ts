@@ -19,6 +19,7 @@ const CONSOLE_FIFO = path.resolve(import.meta.dirname, '../../run/console.in')
 
 export const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 export const log = (...args: unknown[]) => console.log(new Date().toISOString().slice(11, 23), ...args)
+export const randomName = (prefix = 'E2E', length = 8): string => prefix + Math.random().toString(36).slice(2, 2 + length)
 
 export function serverCommand(command: string): void {
   fs.writeFileSync(CONSOLE_FIFO, command + '\n', { flag: 'a' })
@@ -59,6 +60,16 @@ export const describeItem = (item: Item | null | undefined): string =>
   item ? `${item.name}x${item.count} "${itemName(item)}"` : 'empty'
 
 export const topSlots = (window: Window): (Item | null)[] => window.slots.slice(0, window.inventoryStart)
+export const title = (window: Window | null | undefined): string => plainText(window?.title)
+
+export function slotNamed(window: Window, name: RegExp): number {
+  return topSlots(window).findIndex(item => !!item && name.test(itemName(item)))
+}
+
+export function describeMenu(window: Window): string {
+  return topSlots(window).map((item, i) => item && !/Glass Pane/.test(itemName(item)) ? `${i}:${itemName(item)}` : '')
+    .filter(Boolean).join(', ')
+}
 
 export function connect(username: string): ChatLoggingBot {
   const bot = mineflayer.createBot({ host: 'localhost', port: 25565, username, version: BOT_VERSION, auth: 'offline' })
@@ -70,6 +81,13 @@ export function connect(username: string): ChatLoggingBot {
 }
 
 export const chatSince = (bot: ChatLoggingBot, mark: number): string => bot.chatLog.slice(mark).join('\n')
+
+export async function say(bot: ChatLoggingBot, text: string, waitMs = 1000): Promise<string> {
+  const mark = bot.chatLog.length
+  bot.chat(text)
+  await sleep(waitMs)
+  return chatSince(bot, mark)
+}
 
 export function nextWindow(bot: Bot, timeoutMs = 4000): Promise<Window | null> {
   return new Promise(resolve => {
@@ -94,6 +112,29 @@ export async function runCommandForWindow(bot: Bot, command: string): Promise<Wi
   return window
 }
 
+export async function clickNamed(bot: Bot, name: RegExp, button = 0, mode = 0): Promise<Window | null> {
+  const window = bot.currentWindow
+  if (!window) throw new Error(`no window open to click ${name}`)
+  const slot = slotNamed(window, name)
+  if (slot < 0) throw new Error(`no ${name} in ${title(window)}: ${describeMenu(window)}`)
+  const opened = nextWindow(bot, 1500)
+  await bot.clickWindow(slot, button, mode)
+  return opened
+}
+
+export async function answerPrompt(bot: ChatLoggingBot, button: RegExp, answer: string): Promise<{ prompt: string, reply: string, reopened: Window | null }> {
+  const mark = bot.chatLog.length
+  await clickNamed(bot, button)
+  await sleep(600)
+  const prompt = chatSince(bot, mark)
+  const replyMark = bot.chatLog.length
+  const reopened = nextWindow(bot, 2500)
+  bot.chat(answer)
+  const window = await reopened
+  await sleep(300)
+  return { prompt, reply: chatSince(bot, replyMark), reopened: window }
+}
+
 export function rawClick(bot: Bot, window: Window, slot: number, mouseButton: number, mode: number): void {
   bot._client.write('window_click', {
     windowId: window.id,
@@ -115,6 +156,7 @@ export function inventoryCounts(bot: Bot): Counts {
 export const describeCounts = (counts: Counts): string =>
   Object.entries(counts).sort().map(([name, n]) => `${name}=${n}`).join(',') || '(empty)'
 export const sameCounts = (a: Counts, b: Counts): boolean => describeCounts(a) === describeCounts(b)
+export const counts = (bot: Bot): string => describeCounts(inventoryCounts(bot))
 
 export function createReport() {
   const results: boolean[] = []
@@ -130,6 +172,29 @@ export function createReport() {
     failures: (): number => results.filter(ok => !ok).length,
     summary: (): string => `${results.filter(Boolean).length}/${results.length} passed`,
   }
+}
+
+export type Report = ReturnType<typeof createReport>
+
+export function runScenario(bot: Bot, report: Report, run: () => Promise<void>, cleanUp = async (): Promise<void> => {}): void {
+  bot.once('spawn', async () => {
+    log(`spawned as ${bot.username}, protocol ${bot.protocolVersion}`)
+    try {
+      await run()
+    } catch (error) {
+      report.error(error)
+    }
+    await cleanUp().catch(error => report.error(error))
+    log(report.summary())
+    bot.quit()
+    setTimeout(() => process.exit(report.failures() ? 1 : 0), 300)
+  })
+  bot.once('end', reason => {
+    if (!bot.entity) {
+      log('ERROR never spawned:', reason)
+      process.exit(1)
+    }
+  })
 }
 
 export type Hand = 'main' | 'off'

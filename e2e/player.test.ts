@@ -1,30 +1,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-  sleep, log, serverCommand, plainText, itemName, itemLore, topSlots, connect, chatSince, nextWindow,
-  closeWindow, runCommandForWindow, inventoryCounts, describeCounts, createReport,
-  type Window, type ChatLoggingBot,
+  sleep, log, randomName, serverCommand, itemName, itemLore, topSlots, title, slotNamed, connect, chatSince, say,
+  nextWindow, closeWindow, runCommandForWindow, inventoryCounts, counts, createReport, runScenario,
 } from './lib/bot.ts'
 
 const CONFIG = path.resolve(import.meta.dirname, '../run/plugins/UltimateKits/config.yml')
-const username = 'E2E' + Math.random().toString(36).slice(2, 10)
-const singleUseKit = 'e2esingle' + Math.random().toString(36).slice(2, 5)
+const username = randomName()
+const singleUseKit = randomName('e2esingle', 3)
 const bot = connect(username)
 const report = createReport()
-
-const title = (window: Window | null | undefined) => plainText(window?.title)
-const counts = (who: ChatLoggingBot = bot) => describeCounts(inventoryCounts(who))
-
-async function say(text: string, waitMs = 1000): Promise<string> {
-  const mark = bot.chatLog.length
-  bot.chat(text)
-  await sleep(waitMs)
-  return chatSince(bot, mark)
-}
-
-function slotNamed(window: Window, name: RegExp): number {
-  return topSlots(window).findIndex(item => !!item && name.test(itemName(item)))
-}
 
 async function previewBackButtonReturnsToTheSelector(): Promise<void> {
   const selector = await runCommandForWindow(bot, '/kit')
@@ -44,10 +29,10 @@ async function aFullInventoryRefusesTheClaim(): Promise<void> {
   serverCommand(`clear ${username}`)
   for (let i = 0; i < 36; i++) serverCommand(`item replace entity ${username} container.${i} with cobblestone 64`)
   await sleep(1000)
-  const answer = await say('/kit tools')
+  const answer = await say(bot, '/kit tools')
   report.check('a full inventory refuses the claim', /too full/.test(answer), answer)
-  report.check('and gives nothing', !inventoryCounts(bot).stone_pickaxe, counts())
-  const retry = await say('/kit tools')
+  report.check('and gives nothing', !inventoryCounts(bot).stone_pickaxe, counts(bot))
+  const retry = await say(bot, '/kit tools')
   report.check('a refused claim does not start the cooldown', /too full/.test(retry), retry)
   serverCommand(`clear ${username}`)
   await sleep(500)
@@ -56,7 +41,7 @@ async function aFullInventoryRefusesTheClaim(): Promise<void> {
 async function aSingleUseKitIsOnlyGivenOnce(): Promise<void> {
   serverCommand(`give ${username} emerald 1`)
   await sleep(500)
-  await say(`/kitadmin createkit ${singleUseKit}`)
+  await say(bot, `/kitadmin createkit ${singleUseKit}`)
   const editor = await runCommandForWindow(bot, `/kitadmin edit ${singleUseKit}`)
   const emerald = editor.slots.findIndex((item, i) => i >= editor.inventoryStart && item?.name === 'emerald')
   await bot.clickWindow(emerald, 0, 0)
@@ -75,9 +60,9 @@ async function aSingleUseKitIsOnlyGivenOnce(): Promise<void> {
   serverCommand(`clear ${username}`)
   await sleep(600)
 
-  const first = await say(`/kit ${singleUseKit}`)
-  report.check('a single-use kit is given the first time', /received kit/.test(first) && inventoryCounts(bot).emerald === 1, `${first} / ${counts()}`)
-  const second = await say(`/kit ${singleUseKit}`)
+  const first = await say(bot, `/kit ${singleUseKit}`)
+  report.check('a single-use kit is given the first time', /received kit/.test(first) && inventoryCounts(bot).emerald === 1, `${first} / ${counts(bot)}`)
+  const second = await say(bot, `/kit ${singleUseKit}`)
   report.check('and refused the second time', /only receive kit/.test(second), second)
   const selector = await runCommandForWindow(bot, '/kit')
   const lore = itemLore(selector.slots[slotNamed(selector, new RegExp(singleUseKit, 'i'))]).join(' | ')
@@ -90,7 +75,7 @@ async function theCancelWordAbandonsAPrompt(): Promise<void> {
   await bot.clickWindow(slotNamed(editor, /Add Command/), 0, 0)
   await sleep(500)
   const reopened = nextWindow(bot, 2500)
-  const answer = await say('cancel', 1500)
+  const answer = await say(bot, 'cancel', 1500)
   log('after cancel:', answer || '(no message)', '/ menu:', title(await reopened) || '(none)')
   const check = await runCommandForWindow(bot, `/kitadmin edit ${singleUseKit}`)
   report.check('cancel adds nothing to the kit', !topSlots(check).some(item => /Command reward/.test(itemName(item))))
@@ -104,7 +89,7 @@ async function destroySingleUseKit(): Promise<void> {
   const general = await opened
   await bot.clickWindow(slotNamed(general!, /Destroy Kit/), 0, 0)
   await sleep(500)
-  log('destroy:', await say(singleUseKit))
+  log('destroy:', await say(bot, singleUseKit))
   serverCommand(`clear ${username}`)
 }
 
@@ -139,10 +124,10 @@ async function selectorReorderMode(): Promise<void> {
 }
 
 async function rouletteSpinsToTheEnd(): Promise<void> {
-  const kit = 'e2espin' + Math.random().toString(36).slice(2, 5)
+  const kit = randomName('e2espin', 3)
   serverCommand(`give ${username} gold_ingot 2`)
   await sleep(500)
-  await say(`/kitadmin createkit ${kit}`)
+  await say(bot, `/kitadmin createkit ${kit}`)
   const editor = await runCommandForWindow(bot, `/kitadmin edit ${kit}`)
   const gold = editor.slots.findIndex((item, i) => i >= editor.inventoryStart && item?.name === 'gold_ingot')
   await bot.clickWindow(gold, 0, 0)
@@ -163,7 +148,7 @@ async function rouletteSpinsToTheEnd(): Promise<void> {
   await sleep(500)
   const answer = chatSince(bot, mark)
   log(`the spin took ${(Date.now() - started) / 1000}s`)
-  report.check('the roulette pays out when the spin ends', inventoryCounts(bot).gold_ingot === 2 && /You got/.test(answer), `${answer} / ${counts()}`)
+  report.check('the roulette pays out when the spin ends', inventoryCounts(bot).gold_ingot === 2 && /You got/.test(answer), `${answer} / ${counts(bot)}`)
   report.check('and closes itself', !bot.currentWindow)
 
   const editorAgain = await runCommandForWindow(bot, `/kitadmin edit ${kit}`)
@@ -172,7 +157,7 @@ async function rouletteSpinsToTheEnd(): Promise<void> {
   const general = await opened
   await bot.clickWindow(slotNamed(general!, /Destroy Kit/), 0, 0)
   await sleep(500)
-  await say(kit)
+  await say(bot, kit)
   serverCommand(`clear ${username}`)
 }
 
@@ -182,7 +167,7 @@ async function starterKitOnFirstJoin(): Promise<void> {
     fs.writeFileSync(CONFIG, original.replace(/Starter Kit: ".*"/, 'Starter Kit: "tools"'))
     serverCommand('kitadmin reload')
     await sleep(1500)
-    const newcomer = connect('E2E' + Math.random().toString(36).slice(2, 10))
+    const newcomer = connect(randomName())
     await new Promise<void>(resolve => newcomer.once('spawn', () => resolve()))
     await sleep(2500)
     report.check('a first join receives the starter kit', inventoryCounts(newcomer).stone_pickaxe === 1, counts(newcomer))
@@ -212,23 +197,7 @@ async function run(): Promise<void> {
   await starterKitOnFirstJoin()
 }
 
-bot.once('spawn', async () => {
-  log(`spawned as ${username}`)
-  try {
-    await run()
-  } catch (error) {
-    report.error(error)
-  } finally {
-    serverCommand(`clear ${username}`)
-    serverCommand(`deop ${username}`)
-  }
-  log(report.summary())
-  bot.quit()
-  setTimeout(() => process.exit(report.failures() ? 1 : 0), 300)
-})
-bot.once('end', reason => {
-  if (!bot.entity) {
-    log('ERROR never spawned:', reason)
-    process.exit(1)
-  }
+runScenario(bot, report, run, async () => {
+  serverCommand(`clear ${username}`)
+  serverCommand(`deop ${username}`)
 })

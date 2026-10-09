@@ -1,8 +1,8 @@
 // One scenario across a server restart, so it is not a *.test.ts and run.sh skips it by default:
 //   E2E_PHASE=setup e2e/run.sh restart.ts && E2E_PHASE=verify e2e/run.sh restart.ts
 import {
-  sleep, log, serverCommand, plainText, itemName, itemLore, topSlots, connect, chatSince, nextWindow,
-  closeWindow, runCommandForWindow, inventoryCounts, describeCounts, createReport,
+  sleep, log, serverCommand, plainText, itemName, itemLore, topSlots, slotNamed, connect, say, nextWindow,
+  closeWindow, runCommandForWindow, inventoryCounts, counts, createReport, runScenario,
 } from './lib/bot.ts'
 import { Vec3 } from 'vec3'
 
@@ -12,13 +12,6 @@ const rouletteKit = 'e2eroulette'
 const blockAt = new Vec3(300, 100, 300)
 const bot = connect(username)
 const report = createReport()
-
-async function say(text: string, waitMs = 1000): Promise<string> {
-  const mark = bot.chatLog.length
-  bot.chat(text)
-  await sleep(waitMs)
-  return chatSince(bot, mark)
-}
 
 function decorNearTheBlock(): { displayItems: number, holograms: string[] } {
   const near = Object.values(bot.entities)
@@ -47,27 +40,27 @@ async function setup(): Promise<void> {
   await sleep(600)
   await bot.lookAt(blockAt.offset(0.5, 0.5, 0.5), true)
   await sleep(400)
-  const bound = await say('/kitadmin set better_tools')
+  const bound = await say(bot, '/kitadmin set better_tools')
   report.check('the block is bound', /set to/.test(bound), bound)
   await sleep(2500)
   const decor = decorNearTheBlock()
   report.check('one display item and the hologram before the restart', decor.displayItems === 1 && decor.holograms.length === 2,
     JSON.stringify(decor))
 
-  const claimed = await say('/kit better_tools')
+  const claimed = await say(bot, '/kit better_tools')
   report.check('better_tools is claimed (or still cooling down from an earlier run)', /received kit|wait/.test(claimed), claimed)
 
   serverCommand(`clear ${username}`)
   serverCommand(`give ${username} diamond 1`)
   await sleep(600)
-  await say(`/kitadmin createkit ${rouletteKit}`)
+  await say(bot, `/kitadmin createkit ${rouletteKit}`)
   const editor = await runCommandForWindow(bot, `/kitadmin edit ${rouletteKit}`)
   const diamond = editor.slots.findIndex((item, i) => i >= editor.inventoryStart && item?.name === 'diamond')
   await bot.clickWindow(diamond, 0, 0)
   await sleep(200)
   await bot.clickWindow(10, 0, 0)
   await sleep(300)
-  const animation = topSlots(editor).findIndex(item => /Kit Animation/.test(itemName(item)))
+  const animation = slotNamed(editor, /Kit Animation/)
   const reopened = nextWindow(bot, 1500)
   await bot.clickWindow(animation, 0, 0)
   await reopened
@@ -82,15 +75,15 @@ async function setup(): Promise<void> {
   const again = nextWindow(bot, 1500)
   bot.closeWindow(roulette)
   report.check('the roulette cannot be closed early', !!(await again))
-  report.check('nothing is paid before the spin ends', !inventoryCounts(bot).diamond, describeCounts(inventoryCounts(bot)))
+  report.check('nothing is paid before the spin ends', !inventoryCounts(bot).diamond, counts(bot))
   log('quitting mid-spin')
 }
 
 async function verify(): Promise<void> {
   await sleep(2500)
   report.check('the reward of the interrupted roulette is paid on rejoin', inventoryCounts(bot).diamond === 1,
-    describeCounts(inventoryCounts(bot)))
-  const refused = await say('/kit better_tools')
+    counts(bot))
+  const refused = await say(bot, '/kit better_tools')
   report.check('the better_tools cooldown survived the restart', /wait/.test(refused), refused)
 
   await goToTheBlock()
@@ -112,40 +105,29 @@ async function verify(): Promise<void> {
 async function cleanUp(): Promise<void> {
   await bot.lookAt(blockAt.offset(0.5, 0.5, 0.5), true).catch(() => undefined)
   await sleep(400)
-  await say('/kitadmin remove', 500)
+  await say(bot, '/kitadmin remove', 500)
   serverCommand(`setblock ${blockAt.x} ${blockAt.y} ${blockAt.z} air`)
   await runCommandForWindow(bot, `/kitadmin edit ${rouletteKit}`)
-  const general = topSlots(bot.currentWindow!).findIndex(item => /General Options/.test(itemName(item)))
+  const general = slotNamed(bot.currentWindow!, /General Options/)
   const opened = nextWindow(bot, 1500)
   await bot.clickWindow(general, 0, 0)
   const options = await opened
-  const destroy = topSlots(options!).findIndex(item => /Destroy Kit/.test(itemName(item)))
+  const destroy = slotNamed(options!, /Destroy Kit/)
   await bot.clickWindow(destroy, 0, 0)
   await sleep(500)
-  log('cleanup:', await say(rouletteKit, 1000))
+  log('cleanup:', await say(bot, rouletteKit, 1000))
   serverCommand(`clear ${username}`)
   serverCommand(`deop ${username}`)
   serverCommand('forceload remove 295 295 305 305')
 }
 
-bot.once('spawn', async () => {
-  log(`spawned as ${username} for phase ${phase}`)
-  try {
-    if (phase === 'setup') await setup()
-    else {
-      await verify()
-      await cleanUp()
-    }
-  } catch (error) {
-    report.error(error)
+async function run(): Promise<void> {
+  log(`phase ${phase}`)
+  if (phase === 'setup') await setup()
+  else {
+    await verify()
+    await cleanUp()
   }
-  log(report.summary())
-  bot.quit()
-  setTimeout(() => process.exit(report.failures() ? 1 : 0), 300)
-})
-bot.once('end', reason => {
-  if (!bot.entity) {
-    log('ERROR never spawned:', reason)
-    process.exit(1)
-  }
-})
+}
+
+runScenario(bot, report, run)
