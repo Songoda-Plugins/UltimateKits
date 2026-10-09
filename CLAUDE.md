@@ -19,8 +19,9 @@ Conventions and traps for whoever picks this repo up next. Short on purpose — 
 - Every player- and admin-facing string is a key in
   `UltimateKits-Plugin/src/main/resources/lang.yml`, sent through the core's `Lang`. Chat, GUI
   titles, buttons, item names and lore, holograms, prompts. No literal English on that path — not
-  even in a command refusal, which is why permission checks sit in the command bodies instead of
-  the core's `@Permission` annotation (annotation members cannot come from `Lang`).
+  even in a command refusal. The core's `@Permission(message = "lang:<key>")` resolves a lang key
+  (an empty `message` sends the core's `General.No Permission`); the checks in our command bodies
+  predate knowing that, and the per-kit nodes (`ultimatekits.claim.<kit>`) need a body check anyway.
 - **Logger output is deliberately plain English and is not a lang key.** The console has to work
   before `Lang` initialises, and it is what operators paste into bug reports.
 - `@Comment` documentation on the config classes is English because VInject can only source a
@@ -69,9 +70,18 @@ cd run && ./start.sh              # paper-26.2-126.jar on Java 25, --nogui
 ```
 
 Drive it from the console (`/kitadmin reload`, `createkit`, `key`, `crate`, …), then `stop`, and
-read the log for `SEVERE`, `Exception`, `Could not pass event` and any VInject or VortexCore
+read the log for `SEVERE`, `Exception`, `Could not pass event` and any VInject or SongodaCore
 warning naming our classes. Delete `run/plugins/UltimateKits/` first when you want a clean
 first-install run.
+
+**The minimum version is 1.18.2, and compiling proves nothing about it.** The build compiles
+against Paper API 1.21.11, so a call that only exists in a newer API compiles fine and fails at
+runtime on an older server — `NoSuchFieldError`, `NoSuchMethodError`, or
+`IncompatibleClassChangeError` where a class became an interface (`InventoryView` in 1.21,
+`Sound` in 1.21.3). Gate such calls on `ServerVersion.isAtLeastVersion(KnownServerVersions.…)` and
+look names up rather than referencing renamed constants (`EnchantmentResolver.resolve("unbreaking")`).
+`run-1.18.2/` is the same kind of server on Paper 1.18.2 (git-ignored like `run/`; Java 17 in its
+`start.sh`); every e2e scenario runs against it with `E2E_RUN=$PWD/run-1.18.2 e2e/run.sh`.
 
 ## End-to-end tests (real packets)
 
@@ -142,20 +152,16 @@ soon as `ops.json` names anyone, so every scenario moves away from spawn before 
 
 Each of these cost real time to find. Symptom first, then the rule.
 
-**`$` in a placeholder value throws.** The core's `MiniMessagePlaceholder.replace(String)` is
-`text.replaceAll("<name>", value)` underneath, so any value containing `$` — which is every
-formatted price — blows up with `IndexOutOfBoundsException`. Never call `placeholder.replace`
-directly. Use `Lang.send` / `Lang.getComponent`, which resolve through `Placeholder.parsed` and
-are safe.
+**Primary keys are `@Column(primaryKey = true)` on a `String`.** VInject 2.0.1 no longer gives a
+`VARCHAR` `@Id` `AUTO_INCREMENT`, but `@Id` on a `UUID` maps to SQL type `UUID` (see the UUID
+landmine), so we stay with explicit columns.
 
-**Use `@Column(primaryKey = true)`, never `@Id`.** The DDL builder makes `@Id` imply
-`AUTO_INCREMENT` even on a `VARCHAR`, and the repository's entity metadata ignores
-`@Column(name = …)` on an `@Id` field, so the DDL and the runtime disagree about the column name.
-Verified in bytecode twice.
-
-**Every `@Entity` declares its own setter for each primitive field.** VInject's entity transformer
-emits `ALOAD 1` regardless of field type, so a *generated* setter for an `int`/`long`/`boolean`
-fails bytecode verification at load time. Write the setter by hand.
+**Entity fields are wrapper types, initialised to the old primitive defaults.** The team guideline
+forbids primitives in entities. VInject takes a column's `DEFAULT` from the field's value on a
+fresh instance, so `Integer x = 0` keeps the DDL identical to the former `int x` and table sync has
+nothing to alter; a bare `Integer x` would change it. Keep a setter for every field (Lombok
+`@Setter` counts): the entity transformer generates missing setters with `ALOAD 1` whatever the
+field type, which fails verification for a primitive.
 
 **Primary keys are application-assigned.** An entity must be identifiable the instant it exists;
 a generated key is only written back after the INSERT returns, and `delete` throws on a null key.
@@ -176,10 +182,18 @@ across the graph.
 **`@RegisterReloadHook` on a `@YamlDirectory` class is a no-op.** There is no re-scan of a
 directory of files; `kits/*.yml` genuinely cannot be reloaded. `/kitadmin reload` says so.
 
-**Give every `@RegisterReloadHook` an explicit priority.** With none, yours and the config's own
-generated hook both resolve to 10, the hook set is a `HashSet`, and the tie breaks in unspecified
-iteration order — so a hook that reads config values may run *before* the config is reloaded.
-Reload hooks that consume config use `priority = 0`.
+**Reload hooks run configs first, then by `priority`, highest first.** Every `@YamlConfiguration`
+gets a generated hook and all of those run before any other hook; ties break by class name. Our
+hooks that consume config carry `priority = 0`, from before the core made the order deterministic
+— harmless, they simply run last.
+
+**`onPluginDisable` also runs after a failed enable,** including one that failed before the
+container existed (a database that will not connect). Injected fields are `null` then;
+`UltimateKits.onPluginDisable` returns early on that.
+
+**The 2026-10-07 core reads YAML differently.** It bundles a VInject YAML layer that writes an
+empty list as `key:` and reads it back as `null`, and breaks a map key containing a dot on save.
+Null-check lists read from YAML (`KitEntry`, `KitDirectory` do); our generated keys are sanitised.
 
 **MockBukkit's `UnimplementedOperationException` extends `TestAbortedException`.** A test that
 touches an unimplemented mock method is **skipped, not failed** — green suite, no signal. This is
