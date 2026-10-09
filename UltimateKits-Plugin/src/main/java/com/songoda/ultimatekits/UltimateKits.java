@@ -162,6 +162,10 @@ public final class UltimateKits extends SongodaPlugin {
      */
     @Override
     protected void onPluginDisable() {
+        if (writeQueue == null) {
+            // the core also calls this when enabling failed before the container was built
+            return;
+        }
         kitEditor.closeAll();
         if (decor != null) {
             decor.shutdown();
