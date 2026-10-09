@@ -57,7 +57,7 @@ public final class CrateItems {
     }
 
     public Optional<CrateTag> read(@Nullable ItemStack item) {
-        if (item == null || !item.hasItemMeta()) {
+        if (item == null || item.getType() != MATERIAL || !item.hasItemMeta()) {
             return Optional.empty();
         }
         PersistentDataContainer data = item.getItemMeta().getPersistentDataContainer();

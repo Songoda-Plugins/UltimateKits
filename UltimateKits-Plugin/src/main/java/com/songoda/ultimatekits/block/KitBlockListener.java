@@ -69,12 +69,12 @@ public final class KitBlockListener implements Listener {
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Block clicked = event.getClickedBlock();
-        if (clicked == null || holdsCrate(event)) {
+        if (clicked == null) {
             return;
         }
         BlockPosition position = BlockPosition.of(clicked);
         Optional<KitBlock> bound = blocks.getBlock(position);
-        if (bound.isEmpty()) {
+        if (bound.isEmpty() || holdsCrate(event)) {
             return;
         }
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
