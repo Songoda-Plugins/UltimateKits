@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.gui.player;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
+import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitCategory;

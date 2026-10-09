@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.listener;
 
-import com.songoda.core.vortexcore.vinject.annotation.RegisterListener;
+import com.songoda.core.vinject.annotation.RegisterListener;
 import com.songoda.ultimatekits.cooldown.CooldownManagerImpl;
 import com.songoda.ultimatekits.gui.admin.KitEditor;
 import com.songoda.ultimatekits.reward.PendingRewardsImpl;

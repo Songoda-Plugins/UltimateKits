@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.gui;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
+import com.songoda.core.text.MiniMessagePlaceholder;
 
 import java.util.List;
 

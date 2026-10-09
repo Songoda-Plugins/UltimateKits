@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.reward;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
 import com.songoda.ultimatekits.economy.Economy;

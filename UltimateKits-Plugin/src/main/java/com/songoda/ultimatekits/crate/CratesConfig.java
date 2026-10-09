@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.crate;
 
-import com.songoda.core.vortexcore.vinject.annotation.RegisterReloadHook;
+import com.songoda.core.vinject.annotation.RegisterReloadHook;
 import com.songoda.ultimatekits.api.key.CrateDefinition;
 import net.vortexdevelopment.vinject.annotation.yaml.Comment;
 import net.vortexdevelopment.vinject.annotation.yaml.Key;

@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.category;
 
-import com.songoda.core.vortexcore.text.AdventureUtils;
+import com.songoda.core.text.AdventureUtils;
 import com.songoda.ultimatekits.api.kit.KitCategory;
 import net.vortexdevelopment.vinject.annotation.component.Component;
 import org.bukkit.inventory.ItemStack;

@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.block.decor;
 
-import com.songoda.core.vortexcore.hooks.internal.ReloadHook;
-import com.songoda.core.vortexcore.vinject.annotation.RegisterReloadHook;
+import com.songoda.core.hooks.internal.ReloadHook;
+import com.songoda.core.vinject.annotation.RegisterReloadHook;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.api.block.KitBlockManager;

@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.kit;
 
-import com.songoda.core.vortexcore.VortexPlugin;
-import com.songoda.core.vortexcore.vinject.annotation.RegisterReloadHook;
+import com.songoda.core.SongodaPlugin;
+import com.songoda.core.vinject.annotation.RegisterReloadHook;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlCollection;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlDirectory;
@@ -135,7 +135,7 @@ public final class KitDirectory {
         if (directory != null) {
             return directory;
         }
-        VortexPlugin plugin = VortexPlugin.getInstance();
+        SongodaPlugin plugin = SongodaPlugin.getInstance();
         return plugin == null ? null : plugin.getDataFolder().toPath().resolve(DIRECTORY);
     }
 

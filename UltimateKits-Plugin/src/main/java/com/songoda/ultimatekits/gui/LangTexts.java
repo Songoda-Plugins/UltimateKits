@@ -1,8 +1,8 @@
 package com.songoda.ultimatekits.gui;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.text.lang.Lang;
-import com.songoda.core.vortexcore.utils.TimeUtils;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
+import com.songoda.core.utils.TimeUtils;
 
 import java.util.List;
 

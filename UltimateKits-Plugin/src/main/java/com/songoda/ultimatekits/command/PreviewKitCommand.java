@@ -1,12 +1,12 @@
 package com.songoda.ultimatekits.command;
 
-import com.songoda.core.vortexcore.command.annotation.BaseCommand;
-import com.songoda.core.vortexcore.command.annotation.Command;
-import com.songoda.core.vortexcore.command.annotation.Param;
-import com.songoda.core.vortexcore.command.annotation.Sender;
-import com.songoda.core.vortexcore.command.annotation.SubCommand;
-import com.songoda.core.vortexcore.command.annotation.TabComplete;
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.command.annotation.BaseCommand;
+import com.songoda.core.command.annotation.Command;
+import com.songoda.core.command.annotation.Param;
+import com.songoda.core.command.annotation.Sender;
+import com.songoda.core.command.annotation.SubCommand;
+import com.songoda.core.command.annotation.TabComplete;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitManager;
 import com.songoda.ultimatekits.gui.Menus;

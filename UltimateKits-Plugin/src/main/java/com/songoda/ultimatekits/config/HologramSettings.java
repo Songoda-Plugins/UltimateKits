@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.config;
 
-import com.songoda.core.vortexcore.vinject.annotation.RegisterReloadHook;
+import com.songoda.core.vinject.annotation.RegisterReloadHook;
 import net.vortexdevelopment.vinject.annotation.yaml.Comment;
 import net.vortexdevelopment.vinject.annotation.yaml.Key;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlConfiguration;

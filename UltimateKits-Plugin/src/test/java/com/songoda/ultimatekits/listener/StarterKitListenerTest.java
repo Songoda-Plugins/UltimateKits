@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.listener;
 
-import com.songoda.core.vortexcore.vinject.annotation.RegisterReloadHook;
+import com.songoda.core.vinject.annotation.RegisterReloadHook;
 import com.songoda.ultimatekits.api.give.GiveRequest;
 import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;

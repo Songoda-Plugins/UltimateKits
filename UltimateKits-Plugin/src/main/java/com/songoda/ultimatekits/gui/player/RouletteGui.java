@@ -1,10 +1,10 @@
 package com.songoda.ultimatekits.gui.player;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerTask;
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerUtils;
-import com.songoda.core.vortexcore.gui.Gui;
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.compatibility.folia.SchedulerTask;
+import com.songoda.core.compatibility.folia.SchedulerUtils;
+import com.songoda.core.gui.Gui;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.gui.GuiStyle;
 import com.songoda.ultimatekits.gui.MenuContext;

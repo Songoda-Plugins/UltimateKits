@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerUtils;
+import com.songoda.core.compatibility.folia.SchedulerUtils;
 import com.songoda.ultimatekits.block.decor.DisplayItemTag;
 import com.songoda.ultimatekits.config.GeneralSettings;
 import com.songoda.ultimatekits.config.HologramSettings;

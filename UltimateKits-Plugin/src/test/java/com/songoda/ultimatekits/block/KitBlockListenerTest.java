@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.block;
 
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlockType;

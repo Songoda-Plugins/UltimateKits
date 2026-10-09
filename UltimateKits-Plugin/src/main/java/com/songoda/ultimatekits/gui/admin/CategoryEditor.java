@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.gui.admin;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.api.kit.KitCategory;
 import com.songoda.ultimatekits.category.CategoryManager;
 import com.songoda.ultimatekits.gui.MenuContext;

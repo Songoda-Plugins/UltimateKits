@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.gui.admin;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
+import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.api.kit.RewardOptions;
 import com.songoda.ultimatekits.economy.Economy;

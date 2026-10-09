@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.gui.admin;
 
-import com.songoda.core.vortexcore.gui.PaginatedGui;
+import com.songoda.core.gui.PaginatedGui;
 import com.songoda.ultimatekits.api.kit.KitCategory;
 import com.songoda.ultimatekits.gui.GuiStyle;
 import com.songoda.ultimatekits.gui.MenuContext;

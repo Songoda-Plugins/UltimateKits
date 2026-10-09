@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.key;
 
-import com.songoda.core.vortexcore.text.lang.Lang;
-import com.songoda.core.vortexcore.vinject.annotation.RegisterListener;
+import com.songoda.core.text.lang.Lang;
+import com.songoda.core.vinject.annotation.RegisterListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;

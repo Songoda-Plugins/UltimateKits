@@ -1,13 +1,13 @@
 package com.songoda.ultimatekits.gui;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerTask;
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerUtils;
-import com.songoda.core.vortexcore.gui.ClickConsumer;
-import com.songoda.core.vortexcore.gui.Gui;
-import com.songoda.core.vortexcore.gui.GuiHolder;
-import com.songoda.core.vortexcore.gui.GuiItem;
-import com.songoda.core.vortexcore.gui.PaginatedGui;
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
+import com.songoda.core.compatibility.folia.SchedulerTask;
+import com.songoda.core.compatibility.folia.SchedulerUtils;
+import com.songoda.core.gui.ClickConsumer;
+import com.songoda.core.gui.Gui;
+import com.songoda.core.gui.GuiHolder;
+import com.songoda.core.gui.GuiItem;
+import com.songoda.core.gui.PaginatedGui;
+import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.config.InterfaceSettingsView;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;

@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.gui;
 
-import com.songoda.core.vortexcore.text.AdventureUtils;
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
+import com.songoda.core.text.AdventureUtils;
+import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.UltimateKits;
 import org.bukkit.plugin.Plugin;
 import com.songoda.ultimatekits.config.Settings;

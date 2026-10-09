@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.block.decor;
 
-import com.songoda.core.vortexcore.text.hologram.Hologram;
-import com.songoda.core.vortexcore.text.hologram.HologramManager;
+import com.songoda.core.text.hologram.Hologram;
+import com.songoda.core.text.hologram.HologramManager;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.api.kit.Kit;

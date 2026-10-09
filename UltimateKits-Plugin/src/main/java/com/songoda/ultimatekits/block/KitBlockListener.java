@@ -1,8 +1,8 @@
 package com.songoda.ultimatekits.block;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.text.lang.Lang;
-import com.songoda.core.vortexcore.vinject.annotation.RegisterListener;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
+import com.songoda.core.vinject.annotation.RegisterListener;
 import com.songoda.ultimatekits.Permissions;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;

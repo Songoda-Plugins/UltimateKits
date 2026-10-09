@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits;
 
 import com.songoda.core.SongodaPlugin;
-import com.songoda.core.vortexcore.hooks.plugin.vault.EconomyHook;
+import com.songoda.core.hooks.plugin.vault.EconomyHook;
 import com.songoda.ultimatekits.api.UltimateKitsApi;
 import com.songoda.ultimatekits.api.UltimateKitsApiImpl;
 import com.songoda.ultimatekits.api.UltimateKitsProvider;

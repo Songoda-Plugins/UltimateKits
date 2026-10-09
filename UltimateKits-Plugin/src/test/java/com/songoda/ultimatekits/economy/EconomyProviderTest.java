@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.economy;
 
-import com.songoda.core.vortexcore.hooks.plugin.vault.EconomyHook;
-import com.songoda.core.vortexcore.hooks.plugin.vault.EconomyWrapper;
+import com.songoda.core.hooks.plugin.vault.EconomyHook;
+import com.songoda.core.hooks.plugin.vault.EconomyWrapper;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

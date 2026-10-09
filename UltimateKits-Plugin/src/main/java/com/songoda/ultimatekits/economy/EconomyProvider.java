@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.economy;
 
-import com.songoda.core.vortexcore.hooks.plugin.vault.EconomyHook;
+import com.songoda.core.hooks.plugin.vault.EconomyHook;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
 import org.bukkit.OfflinePlayer;
 

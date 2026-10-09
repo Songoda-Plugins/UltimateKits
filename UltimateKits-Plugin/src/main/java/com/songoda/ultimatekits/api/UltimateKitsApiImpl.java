@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.api;
 
-import com.songoda.core.vortexcore.vinject.annotation.Api;
+import com.songoda.core.vinject.annotation.Api;
 import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.give.KitGiver;

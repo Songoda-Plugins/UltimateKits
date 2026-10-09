@@ -1,8 +1,8 @@
 package com.songoda.ultimatekits.gui;
 
-import com.songoda.core.vortexcore.spi.ChatPrompts;
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.spi.ChatPrompts;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
 import net.vortexdevelopment.vinject.annotation.component.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.kit;
 
-import com.songoda.core.vortexcore.vinject.serializer.ItemStackSerializer;
+import com.songoda.core.vinject.serializer.ItemStackSerializer;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.api.kit.RewardOptions;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlSerializer;

@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.key;
 
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
 import com.songoda.ultimatekits.gui.FakeTexts;
 import com.songoda.ultimatekits.gui.LegacyItemText;

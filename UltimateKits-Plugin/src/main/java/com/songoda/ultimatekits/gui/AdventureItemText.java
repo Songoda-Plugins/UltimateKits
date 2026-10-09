@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.gui;
 
-import com.songoda.core.vortexcore.text.AdventureUtils;
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.text.AdventureUtils;
+import com.songoda.core.text.lang.Lang;
 import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;

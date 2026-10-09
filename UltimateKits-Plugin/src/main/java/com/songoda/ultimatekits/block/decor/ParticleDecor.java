@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.block.decor;
 
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerTask;
-import com.songoda.core.vortexcore.compatibility.folia.SchedulerUtils;
+import com.songoda.core.compatibility.folia.SchedulerTask;
+import com.songoda.core.compatibility.folia.SchedulerUtils;
 import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.config.ParticleSettingsView;
 import org.bukkit.Location;

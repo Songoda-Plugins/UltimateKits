@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.command;
 
-import com.songoda.core.vortexcore.command.ParameterResolver;
-import com.songoda.core.vortexcore.command.annotation.Resolver;
+import com.songoda.core.command.ParameterResolver;
+import com.songoda.core.command.annotation.Resolver;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitManager;
 

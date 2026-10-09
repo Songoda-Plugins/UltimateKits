@@ -1,6 +1,6 @@
 package com.songoda.ultimatekits.crate;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
+import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.ultimatekits.api.key.CrateDefinition;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.gui.ItemText;

@@ -1,7 +1,7 @@
 package com.songoda.ultimatekits.gui;
 
-import com.songoda.core.vortexcore.text.MiniMessagePlaceholder;
-import com.songoda.core.vortexcore.text.lang.Lang;
+import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.DecorFlags;
 import com.songoda.ultimatekits.api.block.KitBlock;
