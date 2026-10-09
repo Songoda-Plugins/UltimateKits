@@ -32,12 +32,12 @@ public final class RouletteGui {
     private static final int CLOSE_DELAY_TICKS = 50;
 
     private final MenuContext context;
-    private final Kit kit;
     private final List<ItemStack> strip;
     private final RouletteTimeline timeline;
     private final Runnable onFinished;
     private final UUID viewerId;
     private final Gui gui;
+    private final ItemStack pointer;
 
     private SchedulerTask task;
     private int tick;
@@ -46,13 +46,13 @@ public final class RouletteGui {
     public RouletteGui(MenuContext context, Kit kit, List<ItemStack> strip, int winnerIndex,
                        double durationMultiplier, Player viewer, Runnable onFinished) {
         this.context = context;
-        this.kit = kit;
         this.strip = List.copyOf(strip);
         this.timeline = new RouletteTimeline(strip.size(), winnerIndex, durationMultiplier);
         this.onFinished = onFinished;
         this.viewerId = viewer.getUniqueId();
         this.gui = new Gui(context.title("Gui.Roulette.Title",
                 new MiniMessagePlaceholder("kit", kit.displayName())), ROWS);
+        this.pointer = context.style().blank(Material.TRIPWIRE_HOOK);
     }
 
     public void show(Player viewer) {
@@ -73,8 +73,8 @@ public final class RouletteGui {
             return;
         }
         tick++;
-        draw();
         if (timeline.isTickSound(tick)) {
+            draw();
             viewer.playSound(viewer, Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
         }
         if (timeline.finished(tick)) {
@@ -122,16 +122,12 @@ public final class RouletteGui {
         int offset = timeline.offsetAt(tick);
         for (int column = 0; column < COLUMNS; column++) {
             gui.addItem(strip.get(Math.floorMod(offset + column - CENTRE_COLUMN, strip.size())), column, STRIP_ROW);
-            gui.addItem(column == CENTRE_COLUMN ? pointer() : context.style().randomGlassPane(), column, 0);
-            gui.addItem(column == CENTRE_COLUMN ? pointer() : context.style().randomGlassPane(), column, ROWS - 1);
+            gui.addItem(column == CENTRE_COLUMN ? pointer : context.style().randomGlassPane(), column, 0);
+            gui.addItem(column == CENTRE_COLUMN ? pointer : context.style().randomGlassPane(), column, ROWS - 1);
         }
     }
 
     private ItemStack centreItem() {
         return strip.get(timeline.offsetAt(tick));
-    }
-
-    private ItemStack pointer() {
-        return context.style().blank(Material.TRIPWIRE_HOOK);
     }
 }
