@@ -29,7 +29,7 @@ public final class CooldownEntity {
     private String kitKey;
 
     @Column(name = "claimed_at", nullable = false)
-    private long claimedAt;
+    private Long claimedAt = 0L;
 
     public CooldownEntity() {
     }

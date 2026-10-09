@@ -27,13 +27,13 @@ public final class KitBlockEntity implements KitBlock {
     private String world;
 
     @Column(name = "x", nullable = false)
-    private int x;
+    private Integer x = 0;
 
     @Column(name = "y", nullable = false)
-    private int y;
+    private Integer y = 0;
 
     @Column(name = "z", nullable = false)
-    private int z;
+    private Integer z = 0;
 
     @Column(name = "kit_key", nullable = false, length = 64)
     private String kitKey;
@@ -42,16 +42,16 @@ public final class KitBlockEntity implements KitBlock {
     private KitBlockType type = KitBlockType.PREVIEW;
 
     @Column(name = "hologram", nullable = false)
-    private boolean hologram = true;
+    private Boolean hologram = true;
 
     @Column(name = "particles", nullable = false)
-    private boolean particles = true;
+    private Boolean particles = true;
 
     @Column(name = "display_items", nullable = false)
-    private boolean displayItems = true;
+    private Boolean displayItems = true;
 
     @Column(name = "display_item_override", nullable = false)
-    private boolean displayItemOverride;
+    private Boolean displayItemOverride = false;
 
     public KitBlockEntity() {
     }
