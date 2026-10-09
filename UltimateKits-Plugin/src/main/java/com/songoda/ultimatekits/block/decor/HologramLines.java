@@ -54,10 +54,6 @@ public final class HologramLines {
                 .orElseGet(() -> texts.text("Hologram.Claim"));
     }
 
-    /**
-     * The price goes in through the language layer, never through
-     * {@code MiniMessagePlaceholder.replace}, which reads a {@code $} in it as a group reference.
-     */
     private static String buyLine(BigDecimal price, Texts texts, Economy economy) {
         return texts.text("Hologram.Buy", new MiniMessagePlaceholder("price", economy.format(price)));
     }
