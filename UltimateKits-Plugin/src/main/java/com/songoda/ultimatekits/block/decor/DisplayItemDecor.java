@@ -97,7 +97,10 @@ public final class DisplayItemDecor implements Decor {
                 .filter(hover -> !hover.equals(item.getLocation()))
                 .ifPresent(item::teleport);
         item.setVelocity(new Vector(0, 0, 0));
-        item.setItemStack(itemFor(block, cycle.getOrDefault(block.position(), 0)));
+        ItemStack next = itemFor(block, cycle.getOrDefault(block.position(), 0));
+        if (!next.equals(item.getItemStack())) {
+            item.setItemStack(next);
+        }
         item.setTicksLived(1);
     }
 
