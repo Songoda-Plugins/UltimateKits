@@ -9,13 +9,11 @@ export type Position = Bot['entity']['position']
 export type Counts = Record<string, number>
 export type ChatLoggingBot = Bot & { chatLog: string[] }
 
-type ItemComponent = { type: string, data: unknown }
-
-const BOT_VERSION = '26.1'
+const BOT_VERSION = '1.18.2'
 // Its typings declare an ES default export, but at runtime module.exports is the loader itself.
 const itemLoader = prismarineItem as unknown as typeof prismarineItem.default
 const ItemClass = itemLoader(BOT_VERSION)
-export const RUN_DIR = process.env.E2E_RUN ?? path.resolve(import.meta.dirname, '../../run')
+export const RUN_DIR = path.resolve(import.meta.dirname, '../../run')
 const CONSOLE_FIFO = path.join(RUN_DIR, 'console.in')
 
 export const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
@@ -48,15 +46,15 @@ export function plainText(component: unknown): string {
   return (text ?? unnamed ?? '') + extraText
 }
 
-function itemComponent(item: Item | null | undefined, type: string): unknown {
-  const components = (item as { components?: ItemComponent[] } | null | undefined)?.components
-  return components?.find(component => component.type === type)?.data
+function displayTag(item: Item | null | undefined): { Name?: string, Lore?: string[] } {
+  const nbt = unwrapNbt(item?.nbt) as { display?: { Name?: string, Lore?: string[] } } | null | undefined
+  return nbt?.display ?? {}
 }
 
 export const itemName = (item: Item | null | undefined): string =>
-  plainText(itemComponent(item, 'custom_name') ?? itemComponent(item, 'item_name')) || (item?.displayName ?? '')
+  plainText(displayTag(item).Name) || (item?.displayName ?? '')
 export const itemLore = (item: Item | null | undefined): string[] =>
-  ((itemComponent(item, 'lore') ?? []) as unknown[]).map(plainText)
+  (displayTag(item).Lore ?? []).map(plainText)
 export const describeItem = (item: Item | null | undefined): string =>
   item ? `${item.name}x${item.count} "${itemName(item)}"` : 'empty'
 
@@ -199,20 +197,16 @@ export function runScenario(bot: Bot, report: Report, run: () => Promise<void>, 
 }
 
 export type Hand = 'main' | 'off'
-let sequence = 1000
 
 // Mineflayer always clicks with the main hand. A vanilla client that gets no result from the main
 // hand repeats the click with the off hand, so a scenario has to send that second packet itself.
 export function useOnBlock(bot: Bot, position: Position, hand: Hand): void {
   bot._client.write('block_place', {
     location: position, direction: 1, hand: hand === 'main' ? 0 : 1,
-    cursorX: 0.5, cursorY: 1, cursorZ: 0.5, insideBlock: false, sequence: sequence++, worldBorderHit: false,
+    cursorX: 0.5, cursorY: 1, cursorZ: 0.5, insideBlock: false,
   })
 }
 
 export function useItem(bot: Bot, hand: Hand): void {
-  bot._client.write('use_item', {
-    hand: hand === 'main' ? 0 : 1, sequence: sequence++,
-    rotation: { x: 0, y: 0 },
-  })
+  bot._client.write('use_item', { hand: hand === 'main' ? 0 : 1 })
 }

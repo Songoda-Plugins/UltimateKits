@@ -22,8 +22,8 @@ async function balance(): Promise<string> {
 async function setUpAsAdmin(): Promise<void> {
   serverCommand('difficulty peaceful')
   serverCommand(`op ${username}`)
-  serverCommand(`clear ${username}`)
-  serverCommand(`give ${username} diamond 1`)
+  serverCommand(`minecraft:clear ${username}`)
+  serverCommand(`minecraft:give ${username} diamond 1`)
   await sleep(800)
   await say(bot, `/kitadmin createkit ${shopKit}`)
   const editor = await runCommandForWindow(bot, `/kitadmin edit ${shopKit}`)
@@ -50,8 +50,8 @@ async function setUpAsAdmin(): Promise<void> {
   serverCommand('forceload add 395 395 405 405')
   serverCommand('fill 395 99 395 405 99 405 stone')
   await sleep(800)
-  serverCommand(`tp ${username} 398.5 100 400.5 -90 0`)
-  serverCommand(`gamemode survival ${username}`)
+  serverCommand(`minecraft:tp ${username} 398.5 100 400.5 -90 0`)
+  serverCommand(`minecraft:gamemode survival ${username}`)
   await sleep(2500)
   serverCommand(`setblock ${blockAt.x} ${blockAt.y} ${blockAt.z} chest`)
   await sleep(600)
@@ -70,7 +70,7 @@ async function setUpAsAdmin(): Promise<void> {
   }
 
   serverCommand(`deop ${username}`)
-  serverCommand(`clear ${username}`)
+  serverCommand(`minecraft:clear ${username}`)
   serverCommand(`lp user ${username} permission set ultimatekits.buy.${shopKit} true`)
   serverCommand(`lp user ${username} permission set ultimatekits.buy.${linkKit} true`)
   serverCommand(`lp user ${username} permission set essentials.balance true`)
@@ -122,7 +122,7 @@ async function yesBuysTheKit(): Promise<void> {
 
 async function tooLittleMoneyIsRefused(): Promise<void> {
   serverCommand(`eco set ${username} 50`)
-  serverCommand(`clear ${username}`)
+  serverCommand(`minecraft:clear ${username}`)
   await sleep(800)
   const confirm = await confirmMenu()
   if (!confirm) return
@@ -159,7 +159,8 @@ async function kitBlockSellsTheKit(): Promise<void> {
   await sleep(500)
   const holograms = Object.values(bot.entities)
     .filter(entity => entity.name === 'armor_stand' && entity.position.distanceTo(blockAt.offset(0.5, 1, 0.5)) < 3)
-    .map(entity => Array.from((entity.metadata ?? []) as unknown[], plainText).find(text => text.length > 2) ?? '')
+    .map(entity => ((entity.metadata ?? []) as unknown[]).filter(value => typeof value !== 'number' && typeof value !== 'boolean')
+      .map(plainText).find(text => text.length > 2) ?? '')
   report.check('the CLAIM block hologram shows the price', holograms.some(text => /buy for \$100/.test(text)), holograms.join(' | '))
   await bot.lookAt(blockAt.offset(0.5, 0.5, 0.5), true)
   const opened = nextWindow(bot, 2000)
@@ -191,7 +192,7 @@ async function cleanUp(): Promise<void> {
     await sleep(400)
     log('cleanup:', await say(bot, kit))
   }
-  serverCommand(`clear ${username}`)
+  serverCommand(`minecraft:clear ${username}`)
   serverCommand(`deop ${username}`)
   serverCommand('forceload remove 395 395 405 405')
   serverCommand('difficulty easy')

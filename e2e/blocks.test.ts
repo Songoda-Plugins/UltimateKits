@@ -35,13 +35,18 @@ async function leftClickKitBlock(): Promise<{ window: Window | null, chat: strin
   return { window, chat: chatSince(bot, mark) }
 }
 
+// Entity metadata index of the no-gravity flag; kit block display items set it, a dropped item does not.
+const NO_GRAVITY = 5
+
 function entitiesNearKitBlock(): string[] {
   return Object.values(bot.entities)
     .filter(entity => entity !== bot.entity && entity.position.distanceTo(kitBlock.offset(0.5, 1, 0.5)) < 3)
     .map(entity => {
       const meta = (entity.metadata ?? []) as unknown[]
-      const texts = meta.map(plainText).filter(text => text && text.length > 1 && !/^\d+$/.test(text))
-      return `${entity.name}${entity.displayName ? '(' + entity.displayName + ')' : ''} ${texts.join(' / ')}`
+      const texts = meta.filter(value => typeof value !== 'boolean').map(plainText)
+        .filter(text => text && text.length > 1 && !/^\d+$/.test(text))
+      const floating = entity.name === 'item' && meta[NO_GRAVITY] === true ? ' floating' : ''
+      return `${entity.name}${entity.displayName ? '(' + entity.displayName + ')' : ''}${floating} ${texts.join(' / ')}`
     })
 }
 

@@ -1,21 +1,18 @@
 #!/usr/bin/env bash
 # Usage: e2e/run.sh [--build] [test.ts ...]   (default: every *.test.ts)
-#        E2E_RUN=<dir> drives another server directory instead of run/ (e.g. run-1.18.2/).
 #        E2E_ECONOMY=1 also installs Vault, EssentialsX and LuckPerms for the run (see economy.ts).
 set -euo pipefail
 
 E2E=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$E2E")
-export E2E_RUN=${E2E_RUN:-$ROOT/run}
-RUN=$E2E_RUN
+RUN=$ROOT/run
 CACHE=$E2E/.cache
 FIFO=$RUN/console.in
 LOG=$RUN/console-e2e.log
 PROPS=$RUN/server.properties
 BACKUP=$PROPS.e2e-backup
-VIA_PLUGINS=(viaversion viabackwards)
 VAULT_URL=https://api.spiget.org/v2/resources/34315/download
-ESSENTIALS_VERSION=2.22.0
+ESSENTIALS_VERSION=2.20.1
 ECONOMY_PLUGINS=(vault essentialsx luckperms)
 SERVER_PID=
 
@@ -38,20 +35,6 @@ server_version() {
   sed -E 's/^paper-(.+)-[0-9]+\.jar$/\1/' <<<"$jar"
 }
 
-install_via() {
-  local version=$1 project url
-  mkdir -p "$CACHE"
-  for project in "${VIA_PLUGINS[@]}"; do
-    if [[ ! -f $CACHE/$project-$version.jar ]]; then
-      url=$(curl -fsS "https://api.modrinth.com/v2/project/$project/version?loaders=%5B%22paper%22%5D&game_versions=%5B%22$version%22%5D" |
-        python3 -c 'import sys, json; print(json.load(sys.stdin)[0]["files"][0]["url"])') ||
-        fail "no $project build for $version on Modrinth"
-      curl -fsSLo "$CACHE/$project-$version.jar" "$url"
-    fi
-    cp "$CACHE/$project-$version.jar" "$RUN/plugins/e2e-$project.jar"
-  done
-}
-
 modrinth_url() {
   curl -fsS "https://api.modrinth.com/v2/project/$1/version?loaders=%5B%22paper%22%5D" |
     python3 -c "import sys, json; print(next(v['files'][0]['url'] for v in json.load(sys.stdin) if v['version_number'] == '$2' or '$2' in v['game_versions']))"
@@ -59,7 +42,9 @@ modrinth_url() {
 
 install_economy() {
   [[ -f $CACHE/vault.jar ]] || curl -fsSL -A e2e -o "$CACHE/vault.jar" "$VAULT_URL"
-  [[ -f $CACHE/essentialsx.jar ]] || curl -fsSLo "$CACHE/essentialsx.jar" "$(modrinth_url essentialsx "$ESSENTIALS_VERSION")"
+  [[ -f $CACHE/essentialsx-$ESSENTIALS_VERSION.jar ]] ||
+    curl -fsSLo "$CACHE/essentialsx-$ESSENTIALS_VERSION.jar" "$(modrinth_url essentialsx "$ESSENTIALS_VERSION")"
+  cp "$CACHE/essentialsx-$ESSENTIALS_VERSION.jar" "$CACHE/essentialsx.jar"
   [[ -f $CACHE/luckperms.jar ]] || curl -fsSLo "$CACHE/luckperms.jar" "$(modrinth_url luckperms "$(server_version)")"
   for plugin in "${ECONOMY_PLUGINS[@]}"; do cp "$CACHE/$plugin.jar" "$RUN/plugins/e2e-$plugin.jar"; done
 }
@@ -96,8 +81,6 @@ restore_run_dir() {
   stop_server
   exec 3>&- 2>/dev/null || true
   rm -f "$FIFO"
-  for project in "${VIA_PLUGINS[@]}"; do rm -f "$RUN/plugins/e2e-$project.jar"; done
-  rm -rf "$RUN/plugins/ViaVersion" "$RUN/plugins/ViaBackwards"
   for plugin in "${ECONOMY_PLUGINS[@]}"; do rm -f "$RUN/plugins/e2e-$plugin.jar"; done
   rm -rf "$RUN/plugins/Vault" "$RUN/plugins/Essentials" "$RUN/plugins/LuckPerms"
   [[ -f $BACKUP ]] && mv "$BACKUP" "$PROPS"
@@ -132,7 +115,6 @@ main() {
   (cd "$E2E" && node_modules/.bin/tsc) || fail "type check failed"
   $build && build_plugin
   trap restore_run_dir EXIT
-  install_via "$(server_version)"
   [[ ${E2E_ECONOMY:-} != 1 ]] || install_economy
   switch_to_offline_mode
   start_server

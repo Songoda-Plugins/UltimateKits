@@ -61,12 +61,13 @@ lands in `UltimateKits-Plugin/target/site/jacoco/index.html`; the design's targe
 
 ## Smoke test
 
-`run/` is a Paper server with the dev config already in place. Build, copy, start:
+`run/` is a Paper **1.18.2** server — the minimum version we support — with the dev config in
+place. Build, copy, start:
 
 ```sh
 mvn -B package -DskipTests
 cp UltimateKits-Plugin/target/UltimateKits-5.0.0-SNAPSHOT.jar run/plugins/
-cd run && ./start.sh              # paper-26.2-126.jar on Java 25, --nogui
+cd run && ./start.sh              # paper-1.18.2-388.jar on Java 17, --nogui
 ```
 
 Drive it from the console (`/kitadmin reload`, `createkit`, `key`, `crate`, …), then `stop`, and
@@ -80,8 +81,8 @@ runtime on an older server — `NoSuchFieldError`, `NoSuchMethodError`, or
 `IncompatibleClassChangeError` where a class became an interface (`InventoryView` in 1.21,
 `Sound` in 1.21.3). Gate such calls on `ServerVersion.isAtLeastVersion(KnownServerVersions.…)` and
 look names up rather than referencing renamed constants (`EnchantmentResolver.resolve("unbreaking")`).
-`run-1.18.2/` is the same kind of server on Paper 1.18.2 (git-ignored like `run/`; Java 17 in its
-`start.sh`); every e2e scenario runs against it with `E2E_RUN=$PWD/run-1.18.2 e2e/run.sh`.
+Running `run/` and the e2e suite is what proves it. Nothing here runs a current server any more, so
+an API that newer versions *removed* only shows up when someone starts one by hand.
 
 ## End-to-end tests (real packets)
 
@@ -96,9 +97,7 @@ e2e/run.sh kits.test.ts           # one file, current jar in run/plugins
 ```
 
 `run.sh` leaves nothing half-done: it refuses to start if port 25565 is busy or `tsc` reports a
-type error, then temporarily switches `run/` to `online-mode=false`, drops ViaVersion +
-ViaBackwards in (Mineflayer speaks at most 26.1; Via translates to the server's 26.2 — builds come
-from Modrinth and are cached in `e2e/.cache/`), starts the server with a FIFO on stdin, runs the
+type error, then temporarily switches `run/` to `online-mode=false`, starts the server with a FIFO on stdin, runs the
 tests, stops the server, fails on `SEVERE` / `Exception` / `Could not pass event` in
 `run/console-e2e.log`, and restores `run/` on any exit. If it ever dies hard,
 `run/server.properties.e2e-backup` is left behind and the next run refuses to start until you move
@@ -117,7 +116,10 @@ are not `*.test.ts` and only run on request: `restart.ts` spans a server restart
 (`E2E_PHASE=setup e2e/run.sh restart.ts && E2E_PHASE=verify e2e/run.sh restart.ts`; the setup half
 leaves its bot opped until the verify half runs), and `economy.ts` covers buying, which needs
 `E2E_ECONOMY=1 e2e/run.sh economy.ts` — that drops Vault, EssentialsX (economy, `/eco`,
-`/balance`) and LuckPerms (a buy permission without the claim one) into `run/` for the run.
+`/balance`) and LuckPerms (a buy permission without the claim one) into `run/` for the run, cached
+in `e2e/.cache/`. EssentialsX stays at 2.20.1: 2.22.0's messages throw on 1.18.2's Adventure, and
+Essentials replaces `/clear`, `/tp` and `/gamemode`, which is why `economy.ts` calls the vanilla
+ones as `minecraft:clear` and so on.
 
 Writing a test: copy `kits.test.ts`, reuse `e2e/lib/bot.ts`. The bot is a fresh random offline
 name per run (cooldowns don't leak between runs) and starts **without op** — op it with
@@ -131,17 +133,19 @@ bot's click did nothing at all — a malformed packet, a drag onto an occupied s
 cursor. Each refused-click check in `kits.test.ts` first runs the same click against a vanilla
 chest and requires the items to move there. That control caught a broken packet in the first run.
 
-Protocol traps: raw `window_click` writes need `cursorItem: Item.toNotch(window.selectedItem)`
-(26.x encodes it as a hashed slot); item names, lore and window titles arrive as NBT text
-components inside `item.components` (`custom_name` / `item_name` / `lore`) — `plainText` and
-`itemName` in `lib/bot.ts` unwrap them. `prismarine-item`'s typings claim an ES default export
+Protocol traps: the bot speaks 1.18.2 (protocol 758) natively. Item names and lore are JSON text in
+the item's NBT `display` tag and window titles are JSON strings — `plainText`, `itemName` and
+`itemLore` in `lib/bot.ts` unwrap them. Server-side setup uses 1.18 syntax too: item NBT is
+`Count:5b`, not the 1.20.5 `count:5`; a chest filled the new way is silently empty. Entity metadata
+mixes numbers and booleans in with names (air supply `300`, flags `false`), so filter by type
+before reading text from it; index 5 is no-gravity, which is how `blocks.test.ts` tells a display
+item from a dropped one. `prismarine-item`'s typings claim an ES default export
 that does not exist at runtime; `lib/bot.ts` casts once instead of fighting it elsewhere. Bukkit's
 `isLeftClick()` is true for `SHIFT_LEFT`, so a shift-click on a kit icon previews; that is
 expected.
 
 **What this still does not prove.** Mineflayer composes its own packets — close to, not identical
-to, what a vanilla client sends — and Via translates them on the way in, a layer a real 26.2
-client never passes. Nothing is rendered: titles and lore are checked as text. `online-mode=true`
+to, what a vanilla client sends. Nothing is rendered: titles and lore are checked as text. `online-mode=true`
 stays the default for `run/`, so a real client still cannot join. Say so when you report an e2e
 run. Not reached yet: MySQL. Mineflayer clicks with the main hand only; `useOnBlock` in
 `lib/bot.ts` sends the off-hand packet a vanilla client adds when the main hand did nothing, so

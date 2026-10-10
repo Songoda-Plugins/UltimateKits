@@ -21,7 +21,7 @@ async function openFreshChest(): Promise<Window> {
   await closeWindow(bot)
   const { x, y, z } = chestPosition!
   serverCommand(`setblock ${x} ${y} ${z} air`)
-  serverCommand(`setblock ${x} ${y} ${z} chest{Items:[{Slot:0b,id:"minecraft:diamond",count:5},{Slot:1b,id:"minecraft:emerald",count:5}]}`)
+  serverCommand(`setblock ${x} ${y} ${z} chest{Items:[{Slot:0b,id:"minecraft:diamond",Count:5b},{Slot:1b,id:"minecraft:emerald",Count:5b}]}`)
   await sleep(600)
   const chest = bot.blockAt(chestPosition!)
   if (!chest) throw new Error(`no block loaded at ${chestPosition}`)
