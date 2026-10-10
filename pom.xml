@@ -21,7 +21,7 @@
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <songoda.core.version>5.0.0-SNAPSHOT</songoda.core.version>
-        <vinject.version>2.0.1-SNAPSHOT</vinject.version>
+        <vinject.version>2.0.0</vinject.version>
         <maven.yaml.transformer.version>1.0.4</maven.yaml.transformer.version>
         <bukkit.api.version>1.21.11-R0.1-SNAPSHOT</bukkit.api.version>
         <vault.api.version>1.7.1</vault.api.version>
