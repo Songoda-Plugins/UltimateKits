@@ -195,10 +195,6 @@ hooks that consume config carry `priority = 0`, from before the core made the or
 container existed (a database that will not connect). Injected fields are `null` then;
 `UltimateKits.onPluginDisable` returns early on that.
 
-**The 2026-10-07 core reads YAML differently.** It bundles a VInject YAML layer that writes an
-empty list as `key:` and reads it back as `null`, and breaks a map key containing a dot on save.
-Null-check lists read from YAML (`KitEntry`, `KitDirectory` do); our generated keys are sanitised.
-
 **MockBukkit's `UnimplementedOperationException` extends `TestAbortedException`.** A test that
 touches an unimplemented mock method is **skipped, not failed** — green suite, no signal. This is
 the whole reason the suite must report `Skipped: 0`.
