@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.block.decor;
 
 import com.songoda.core.hooks.internal.ReloadHook;
 import com.songoda.core.vinject.annotation.RegisterReloadHook;
+import com.songoda.ultimatekits.Regions;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.api.block.KitBlockManager;
@@ -10,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.plugin.Plugin;
 
 import java.util.Collection;
 import java.util.List;
@@ -35,11 +37,13 @@ public final class DecorLifecycle implements KitBlockChangeListener, ReloadHook 
     private static final int CHUNK_SHIFT = 4;
     private static final Logger LOGGER = Logger.getLogger(DecorLifecycle.class.getName());
 
+    private final Plugin plugin;
     private final KitBlockManager blocks;
     private final List<Decor> decors;
     private final Set<BlockPosition> active = ConcurrentHashMap.newKeySet();
 
-    public DecorLifecycle(KitBlockManager blocks, List<Decor> decors) {
+    public DecorLifecycle(Plugin plugin, KitBlockManager blocks, List<Decor> decors) {
+        this.plugin = plugin;
         this.blocks = blocks;
         this.decors = List.copyOf(decors);
     }
@@ -103,7 +107,7 @@ public final class DecorLifecycle implements KitBlockChangeListener, ReloadHook 
     public void onKitChanged(String kitKey) {
         blocks.getBlocks(kitKey).stream()
                 .filter(block -> active.contains(block.position()))
-                .forEach(block -> each(decor -> decor.refresh(block)));
+                .forEach(block -> atBlock(block, () -> each(decor -> decor.refresh(block))));
     }
 
     @Override
@@ -121,18 +125,26 @@ public final class DecorLifecycle implements KitBlockChangeListener, ReloadHook 
     }
 
     private void show(KitBlock block, Location location) {
-        each(decor -> {
+        Regions.run(plugin, location, () -> each(decor -> {
             if (decor.enabledFor(block)) {
                 decor.show(block, location);
             } else {
                 decor.hide(block);
             }
-        });
+        }));
     }
 
     private void deactivate(KitBlock block) {
         active.remove(block.position());
-        each(decor -> decor.hide(block));
+        atBlock(block, () -> each(decor -> decor.hide(block)));
+    }
+
+    /**
+     * A block whose world is gone has nothing left in it to touch, so its bookkeeping is cleared
+     * right here.
+     */
+    private void atBlock(KitBlock block, Runnable action) {
+        block.position().toLocation().ifPresentOrElse(location -> Regions.run(plugin, location, action), action);
     }
 
     private void each(Consumer<Decor> action) {

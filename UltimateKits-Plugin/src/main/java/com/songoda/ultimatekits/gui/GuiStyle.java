@@ -100,13 +100,13 @@ public final class GuiStyle {
      * itself through this, so none of them can forget either half.
      */
     public void show(Plugin plugin, Gui gui, int rows, Player viewer) {
-        SchedulerTask refresh = borderRefresh(plugin, () -> randomizeBorder(gui, rows));
+        SchedulerTask refresh = borderRefresh(plugin, viewer, () -> randomizeBorder(gui, rows));
         gui.setOnClose(event -> cancel(refresh));
         gui.show(viewer);
     }
 
     public void show(Plugin plugin, PaginatedGui gui, int rows, Player viewer) {
-        SchedulerTask refresh = borderRefresh(plugin, () -> randomizeBorder(gui, rows));
+        SchedulerTask refresh = borderRefresh(plugin, viewer, () -> randomizeBorder(gui, rows));
         gui.setOnClose(event -> cancel(refresh));
         gui.show(viewer);
     }
@@ -316,11 +316,11 @@ public final class GuiStyle {
         };
     }
 
-    private @Nullable SchedulerTask borderRefresh(Plugin plugin, Runnable refresh) {
+    private @Nullable SchedulerTask borderRefresh(Plugin plugin, Player viewer, Runnable refresh) {
         if (settings.noBorders() || !settings.rainbowGlass()) {
             return null;
         }
-        return SchedulerUtils.runTaskTimer(plugin, refresh, REFRESH_TICKS, REFRESH_TICKS);
+        return SchedulerUtils.runEntityTaskTimer(plugin, viewer, refresh, REFRESH_TICKS, REFRESH_TICKS);
     }
 
     private void paint(SlotPainter painter, int rows, boolean rainbow) {

@@ -10,6 +10,7 @@ import com.songoda.core.command.annotation.TabComplete;
 import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.Permissions;
+import com.songoda.ultimatekits.Regions;
 import com.songoda.ultimatekits.UltimateKits;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;
@@ -202,8 +203,10 @@ public final class KitAdminCommand {
             return;
         }
         for (Player recipient : recipients.get()) {
-            InventorySpace.give(recipient, keyItems.create(kit, definition.get(), stack.getAsInt()));
-            announceKey(recipient, kit);
+            Regions.run(plugin, recipient, () -> {
+                InventorySpace.give(recipient, keyItems.create(kit, definition.get(), stack.getAsInt()));
+                announceKey(recipient, kit);
+            });
         }
         confirm(sender, target, recipients.get(), stack.getAsInt(), definition.get().name(),
                 "Commands.Key Given", "Commands.Key Given All");
@@ -240,10 +243,12 @@ public final class KitAdminCommand {
             return;
         }
         for (Player recipient : recipients.get()) {
-            InventorySpace.give(recipient, crateItems.create(kit.get(), definition.get(), stack.getAsInt()));
-            Lang.send(recipient, "General.Crate Received",
-                    new MiniMessagePlaceholder("kit", kit.get().displayName()),
-                    new MiniMessagePlaceholder("value", definition.get().name()));
+            Regions.run(plugin, recipient, () -> {
+                InventorySpace.give(recipient, crateItems.create(kit.get(), definition.get(), stack.getAsInt()));
+                Lang.send(recipient, "General.Crate Received",
+                        new MiniMessagePlaceholder("kit", kit.get().displayName()),
+                        new MiniMessagePlaceholder("value", definition.get().name()));
+            });
         }
         confirm(sender, target, recipients.get(), stack.getAsInt(), definition.get().name(),
                 "Commands.Crate Given", "Commands.Crate Given All");

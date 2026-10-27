@@ -58,8 +58,8 @@ public final class RouletteGui {
     public void show(Player viewer) {
         gui.setCancelClick(true);
         draw();
-        gui.setOnClose(event -> onClose());
-        task = SchedulerUtils.runTaskTimer(context.plugin(), this::tick, 1, 1);
+        gui.setOnClose(event -> onClose((Player) event.getPlayer()));
+        task = SchedulerUtils.runEntityTaskTimer(context.plugin(), viewer, this::tick, 1, 1);
         gui.show(viewer);
     }
 
@@ -89,19 +89,19 @@ public final class RouletteGui {
         Lang.send(viewer, "General.Roulette Won",
                 new MiniMessagePlaceholder("value", context.itemText().nameOf(centreItem())));
         onFinished.run();
-        SchedulerUtils.runTaskLater(context.plugin(), gui::closeAll, CLOSE_DELAY_TICKS);
+        SchedulerUtils.runEntityTaskLater(context.plugin(), viewer, gui::closeAll, CLOSE_DELAY_TICKS);
     }
 
     /**
      * The player cannot walk out of a spin that is still running; the server can, and then the
      * pending reward pays instead.
      */
-    private void onClose() {
+    private void onClose(Player viewer) {
         if (finished || !context.plugin().isEnabled()) {
             stop();
             return;
         }
-        SchedulerUtils.runTaskLater(context.plugin(), this::reopen, 1);
+        SchedulerUtils.runEntityTaskLater(context.plugin(), viewer, this::reopen, 1);
     }
 
     private void reopen() {

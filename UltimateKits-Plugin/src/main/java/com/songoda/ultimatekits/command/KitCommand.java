@@ -9,6 +9,7 @@ import com.songoda.core.command.annotation.TabComplete;
 import com.songoda.core.text.MiniMessagePlaceholder;
 import com.songoda.core.text.lang.Lang;
 import com.songoda.ultimatekits.Permissions;
+import com.songoda.ultimatekits.Regions;
 import com.songoda.ultimatekits.api.give.GiveRequest;
 import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;
@@ -19,20 +20,24 @@ import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.reward.GiveMessages;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 @Command(value = "kit", aliases = {"kits"})
 public final class KitCommand {
 
+    private final Plugin plugin;
     private final KitManager kits;
     private final KitGiver giver;
     private final GiveMessages messages;
     private final Menus menus;
 
-    public KitCommand(KitManager kits, KitGiver giver, GiveMessages messages, Menus menus) {
+    public KitCommand(Plugin plugin, KitManager kits, KitGiver giver, GiveMessages messages, Menus menus) {
+        this.plugin = plugin;
         this.kits = kits;
         this.giver = giver;
         this.messages = messages;
@@ -81,7 +86,8 @@ public final class KitCommand {
         if (recipients.isEmpty()) {
             return;
         }
-        confirm(sender, kit, target, recipients.get(), giveAll(kit, recipients.get()));
+        Collection<Player> players = recipients.get();
+        giveAll(kit, players).thenAccept(given -> confirm(sender, kit, target, players, given));
     }
 
     @TabComplete(command = "", argIndex = 0)
@@ -94,16 +100,22 @@ public final class KitCommand {
         return sender.hasPermission(Permissions.ADMIN) ? Completions.playersAndAll() : List.of();
     }
 
-    private int giveAll(Kit kit, Collection<Player> recipients) {
-        int given = 0;
-        for (Player recipient : recipients) {
-            GiveResult result = giver.give(GiveRequest.forced(recipient, kit, GiveSource.COMMAND));
-            messages.send(recipient, kit, GiveSource.COMMAND, result);
-            if (result instanceof GiveResult.Given) {
-                given++;
-            }
-        }
-        return given;
+    /**
+     * Each recipient is given the kit on their own thread, so on Folia the count is known only once
+     * every one of them has had their turn.
+     */
+    private CompletableFuture<Integer> giveAll(Kit kit, Collection<Player> recipients) {
+        List<CompletableFuture<Boolean>> gives = recipients.stream()
+                .map(recipient -> Regions.supply(plugin, recipient, () -> give(kit, recipient), false))
+                .toList();
+        return CompletableFuture.allOf(gives.toArray(CompletableFuture[]::new))
+                .thenApply(done -> (int) gives.stream().filter(CompletableFuture::join).count());
+    }
+
+    private boolean give(Kit kit, Player recipient) {
+        GiveResult result = giver.give(GiveRequest.forced(recipient, kit, GiveSource.COMMAND));
+        messages.send(recipient, kit, GiveSource.COMMAND, result);
+        return result instanceof GiveResult.Given;
     }
 
     private void confirm(CommandSender sender, Kit kit, String target, Collection<Player> recipients, int given) {

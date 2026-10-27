@@ -55,7 +55,7 @@ public final class StarterKitListener implements Listener, ReloadHook {
             return;
         }
         UUID playerId = event.getPlayer().getUniqueId();
-        SchedulerUtils.runTaskLater(plugin, () -> give(playerId), DELAY_TICKS);
+        SchedulerUtils.runEntityTaskLater(plugin, event.getPlayer(), () -> give(playerId), DELAY_TICKS);
     }
 
     @Override

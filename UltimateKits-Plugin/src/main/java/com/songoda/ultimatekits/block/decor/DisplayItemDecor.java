@@ -4,6 +4,7 @@ import com.songoda.core.compatibility.KnownServerVersions;
 import com.songoda.core.compatibility.ServerVersion;
 import com.songoda.core.compatibility.folia.SchedulerTask;
 import com.songoda.core.compatibility.folia.SchedulerUtils;
+import com.songoda.ultimatekits.Regions;
 import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.api.kit.Kit;
@@ -25,7 +26,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -79,10 +79,7 @@ public final class DisplayItemDecor implements Decor {
     public void hide(KitBlock block) {
         UUID id = spawned.remove(block.position());
         cycle.remove(block.position());
-        Item item = entity(id);
-        if (item != null) {
-            item.remove();
-        }
+        remove(id);
     }
 
     /**
@@ -106,9 +103,14 @@ public final class DisplayItemDecor implements Decor {
         item.setTicksLived(1);
     }
 
+    /**
+     * At shutdown on Folia an item outside this thread's region cannot be reached any more; it is
+     * left for the next start, which clears every display item of an earlier session.
+     */
     @Override
     public void hideAll() {
-        List.copyOf(spawned.values()).stream().map(this::entity).filter(Objects::nonNull).forEach(Item::remove);
+        spawned.forEach((position, id) -> position.toLocation()
+                .ifPresent(location -> Regions.run(plugin, location, () -> remove(id))));
         spawned.clear();
         cycle.clear();
     }
@@ -134,15 +136,19 @@ public final class DisplayItemDecor implements Decor {
      */
     public void tick(Collection<KitBlock> active) {
         for (KitBlock block : active) {
-            if (!enabledFor(block)) {
-                continue;
+            if (enabledFor(block)) {
+                block.position().toLocation()
+                        .ifPresent(location -> Regions.run(plugin, location, () -> tick(block, location)));
             }
-            cycle.merge(block.position(), 1, Integer::sum);
-            if (entity(spawned.get(block.position())) == null) {
-                block.position().toLocation().ifPresent(location -> show(block, location));
-            } else {
-                refresh(block);
-            }
+        }
+    }
+
+    private void tick(KitBlock block, Location location) {
+        cycle.merge(block.position(), 1, Integer::sum);
+        if (entity(spawned.get(block.position())) == null) {
+            show(block, location);
+        } else {
+            refresh(block);
         }
     }
 
@@ -223,6 +229,13 @@ public final class DisplayItemDecor implements Decor {
                     .invoke(hover.getWorld(), hover, contents, prepare);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("World#dropItem with a Bukkit Consumer is missing", e);
+        }
+    }
+
+    private void remove(@Nullable UUID id) {
+        Item item = entity(id);
+        if (item != null) {
+            item.remove();
         }
     }
 

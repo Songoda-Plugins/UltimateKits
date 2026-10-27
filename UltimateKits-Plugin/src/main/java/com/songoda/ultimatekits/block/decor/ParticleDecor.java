@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.block.decor;
 
 import com.songoda.core.compatibility.folia.SchedulerTask;
 import com.songoda.core.compatibility.folia.SchedulerUtils;
+import com.songoda.ultimatekits.Regions;
 import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.config.ParticleSettingsView;
 import org.bukkit.Location;
@@ -67,7 +68,7 @@ public final class ParticleDecor implements Decor {
     private void spawnAll(Collection<KitBlock> active) {
         for (KitBlock block : active) {
             if (enabledFor(block)) {
-                block.position().toLocation().ifPresent(this::spawn);
+                block.position().toLocation().ifPresent(location -> Regions.run(plugin, location, () -> spawn(location)));
             }
         }
     }

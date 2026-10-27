@@ -13,6 +13,7 @@ import com.songoda.ultimatekits.gui.Menus;
 import com.songoda.ultimatekits.kit.KitDefinition;
 import com.songoda.ultimatekits.reward.GiveMessages;
 import org.bukkit.command.CommandSender;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,7 @@ class KitCommandTest {
     private final KitGiver giver = mock(KitGiver.class);
     private final GiveMessages messages = mock(GiveMessages.class);
     private final Menus menus = mock(Menus.class);
-    private final KitCommand command = new KitCommand(kits, giver, messages, menus);
+    private final KitCommand command = new KitCommand(mock(Plugin.class), kits, giver, messages, menus);
     private final Kit kit = new KitDefinition("tools");
 
     private ServerMock server;

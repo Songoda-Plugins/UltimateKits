@@ -47,7 +47,7 @@ class DecorLifecycleTest {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(repository.delete(any())).thenReturn(1);
         blocks = new KitBlockManagerImpl(repository, new WriteQueue(Runnable::run));
-        lifecycle = new DecorLifecycle(blocks, List.of(holograms, displayItems));
+        lifecycle = new DecorLifecycle(MockBukkit.createMockPlugin(), blocks, List.of(holograms, displayItems));
         blocks.addListener(lifecycle);
     }
 

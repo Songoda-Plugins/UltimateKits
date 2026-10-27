@@ -32,14 +32,14 @@ class PlayerSessionListenerTest {
     private final CooldownManagerImpl cooldowns = mock(CooldownManagerImpl.class);
     private final PendingRewardsImpl pendingRewards = mock(PendingRewardsImpl.class);
     private final KitEditor editor = mock(KitEditor.class);
-    private final PlayerSessionListener listener =
-            new PlayerSessionListener(cooldowns, pendingRewards, Runnable::run, editor);
+    private PlayerSessionListener listener;
 
     private ServerMock server;
 
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
+        listener = new PlayerSessionListener(MockBukkit.createMockPlugin(), cooldowns, pendingRewards, Runnable::run, editor);
         when(cooldowns.load(any()))
                 .thenReturn(CompletableFuture.completedFuture(null));
         when(pendingRewards.restore(any()))
@@ -67,7 +67,7 @@ class PlayerSessionListenerTest {
         PlayerMock player = server.addPlayer("Ada");
         List<Runnable> deferred = new ArrayList<>();
         PlayerSessionListener deferring =
-                new PlayerSessionListener(cooldowns, pendingRewards, deferred::add, editor);
+                new PlayerSessionListener(MockBukkit.createMockPlugin(), cooldowns, pendingRewards, deferred::add, editor);
 
         deferring.onJoin(new PlayerJoinEvent(player, (Component) null));
         player.disconnect();

@@ -130,7 +130,7 @@ public final class UltimateKits extends SongodaPlugin {
      * startup - there is no second pass.
      */
     private void startDecorations() {
-        decor = new DecorLifecycle(kitBlocks, List.<Decor>of(
+        decor = new DecorLifecycle(this, kitBlocks, List.<Decor>of(
                 new HologramDecor(kitManager, settings, menuContext.texts(), economy),
                 new DisplayItemDecor(this, kitManager, displayItemTag),
                 new ParticleDecor(this, settings)));
@@ -171,7 +171,8 @@ public final class UltimateKits extends SongodaPlugin {
             decor.shutdown();
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
-            pendingRewards.deliverAll(player);
+            // on Folia a player this thread does not own keeps the reward owed until the next join
+            Regions.run(this, player, () -> pendingRewards.deliverAll(player));
         }
         writeQueue.close();
     }
