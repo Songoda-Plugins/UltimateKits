@@ -9,11 +9,11 @@ export type Position = Bot['entity']['position']
 export type Counts = Record<string, number>
 export type ChatLoggingBot = Bot & { chatLog: string[] }
 
-const BOT_VERSION = '1.18.2'
+const BOT_VERSION = process.env.E2E_MC_VERSION ?? '1.18.2'
 // Its typings declare an ES default export, but at runtime module.exports is the loader itself.
 const itemLoader = prismarineItem as unknown as typeof prismarineItem.default
 const ItemClass = itemLoader(BOT_VERSION)
-export const RUN_DIR = path.resolve(import.meta.dirname, '../../run')
+export const RUN_DIR = process.env.E2E_RUN ?? path.resolve(import.meta.dirname, '../../run')
 const CONSOLE_FIFO = path.join(RUN_DIR, 'console.in')
 
 export const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
@@ -46,15 +46,15 @@ export function plainText(component: unknown): string {
   return (text ?? unnamed ?? '') + extraText
 }
 
-function displayTag(item: Item | null | undefined): { Name?: string, Lore?: string[] } {
-  const nbt = unwrapNbt(item?.nbt) as { display?: { Name?: string, Lore?: string[] } } | null | undefined
-  return nbt?.display ?? {}
-}
+// From 1.20.5 a name may also sit in the item_name component, which customName does not read.
+type ComponentItem = Item & { componentMap?: Map<string, { data: unknown }> }
 
 export const itemName = (item: Item | null | undefined): string =>
-  plainText(displayTag(item).Name) || (item?.displayName ?? '')
+  plainText(item?.customName ?? (item as ComponentItem | null | undefined)?.componentMap?.get('item_name')?.data)
+    || (item?.displayName ?? '')
 export const itemLore = (item: Item | null | undefined): string[] =>
-  (displayTag(item).Lore ?? []).map(plainText)
+  ([] as unknown[]).concat(item?.customLore ?? []).map(plainText)
+export const usesItemComponents = (bot: Bot): boolean => bot.registry.supportFeature('itemsWithComponents')
 export const describeItem = (item: Item | null | undefined): string =>
   item ? `${item.name}x${item.count} "${itemName(item)}"` : 'empty'
 

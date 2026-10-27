@@ -1,7 +1,7 @@
 import {
   sleep, log, randomName, serverCommand, plainText, itemName, itemLore, describeItem, topSlots, connect, chatSince,
   say, nextWindow, closeWindow, runCommandForWindow, rawClick, inventoryCounts, describeCounts, counts, sameCounts,
-  createReport, runScenario, type Window, type Position,
+  createReport, runScenario, usesItemComponents, type Window, type Position,
 } from './lib/bot.ts'
 
 type ClickKind = 'shift' | 'numberKey' | 'drag'
@@ -21,7 +21,8 @@ async function openFreshChest(): Promise<Window> {
   await closeWindow(bot)
   const { x, y, z } = chestPosition!
   serverCommand(`setblock ${x} ${y} ${z} air`)
-  serverCommand(`setblock ${x} ${y} ${z} chest{Items:[{Slot:0b,id:"minecraft:diamond",Count:5b},{Slot:1b,id:"minecraft:emerald",Count:5b}]}`)
+  const count = usesItemComponents(bot) ? 'count:5' : 'Count:5b'
+  serverCommand(`setblock ${x} ${y} ${z} chest{Items:[{Slot:0b,id:"minecraft:diamond",${count}},{Slot:1b,id:"minecraft:emerald",${count}}]}`)
   await sleep(600)
   const chest = bot.blockAt(chestPosition!)
   if (!chest) throw new Error(`no block loaded at ${chestPosition}`)
@@ -126,6 +127,8 @@ async function rightClickClaimsThenCooldownRefuses(): Promise<void> {
 async function run(): Promise<void> {
   await sleep(1500)
   serverCommand('forceload add 145 145 155 155')
+  // Folia runs console commands on different regions, so the chunks must be loaded before the fill.
+  await sleep(1500)
   serverCommand('fill 145 99 145 155 99 155 stone')
   serverCommand('fill 145 100 145 155 104 155 air')
   await sleep(1000)

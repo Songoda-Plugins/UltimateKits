@@ -227,9 +227,10 @@ async function adminBreaksOnlyWhileSneaking(): Promise<void> {
 async function run(): Promise<void> {
   await sleep(1500)
   serverCommand(`forceload add 195 195 205 205`)
+  // Folia runs console commands on different regions, so the chunks must be loaded before the fill.
+  await sleep(1500)
   serverCommand(`fill 195 99 195 205 99 205 stone`)
   serverCommand(`fill 195 100 195 205 104 205 air`)
-  serverCommand('kill @e[type=item,x=195,y=99,z=195,dx=10,dy=6,dz=10]')
   await sleep(1000)
   serverCommand(`tp ${username} 200.5 100 200.5 -90 0`)
   serverCommand(`gamemode survival ${username}`)
@@ -237,6 +238,8 @@ async function run(): Promise<void> {
   kitBlock = bot.entity.position.floored().offset(2, 0, 0)
   serverCommand(`op ${username}`)
   await sleep(500)
+  // Run by the bot, not the console: on Folia only the area's own region may look up its entities.
+  await say(bot, '/kill @e[type=item,x=195,y=99,z=195,dx=10,dy=6,dz=10]')
   await bindTheToolsKit()
   await rightClickPreviews()
   await leftClickOnPreviewBlockPreviews()

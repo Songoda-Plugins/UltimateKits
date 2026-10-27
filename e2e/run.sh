@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Usage: e2e/run.sh [--build] [test.ts ...]   (default: every *.test.ts)
+#        E2E_RUN=<dir> drives another server directory than run/, e.g. run-folia/.
 #        E2E_PORT overrides the port the server listens on (default 25599, away from a dev server on 25565).
 #        E2E_ECONOMY=1 also installs Vault, EssentialsX and LuckPerms for the run (see economy.ts).
 set -euo pipefail
 
 E2E=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$E2E")
-RUN=$ROOT/run
+export E2E_RUN=${E2E_RUN:-$ROOT/run}
+RUN=$E2E_RUN
 CACHE=$E2E/.cache
 FIFO=$RUN/console.in
 LOG=$RUN/console-e2e.log
@@ -21,7 +23,7 @@ SERVER_PID=
 fail() { echo "e2e: $*" >&2; exit 1; }
 
 preflight() {
-  [[ -d $RUN ]] || fail "no run/ server here; see CLAUDE.md"
+  [[ -d $RUN ]] || fail "no server in $RUN; see CLAUDE.md"
   [[ ! -e $BACKUP ]] || fail "$BACKUP exists: a previous run did not restore run/. Check it and move it back."
   ! ss -ltn | grep -q ":$E2E_PORT " || fail "something already listens on $E2E_PORT; stop it or set E2E_PORT"
 }
@@ -33,8 +35,8 @@ build_plugin() {
 
 server_version() {
   local jar
-  jar=$(basename "$(ls "$RUN"/paper-*.jar | head -1)")
-  sed -E 's/^paper-(.+)-[0-9]+\.jar$/\1/' <<<"$jar"
+  jar=$(basename "$(ls "$RUN"/paper-*.jar "$RUN"/folia-*.jar 2>/dev/null | head -1)")
+  sed -E 's/^(paper|folia)-(.+)-[0-9]+\.jar$/\2/' <<<"$jar"
 }
 
 modrinth_url() {
@@ -114,6 +116,7 @@ main() {
   [[ ${#tests[@]} -gt 0 ]] || tests=($(cd "$E2E" && ls *.test.ts))
 
   preflight
+  export E2E_MC_VERSION=$(server_version)
   [[ -d $E2E/node_modules ]] || (cd "$E2E" && npm ci --silent)
   (cd "$E2E" && node_modules/.bin/tsc) || fail "type check failed"
   $build && build_plugin

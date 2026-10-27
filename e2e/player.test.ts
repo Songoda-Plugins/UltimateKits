@@ -27,7 +27,7 @@ async function previewBackButtonReturnsToTheSelector(): Promise<void> {
 
 async function aFullInventoryRefusesTheClaim(): Promise<void> {
   serverCommand(`clear ${username}`)
-  for (let i = 0; i < 36; i++) serverCommand(`item replace entity ${username} container.${i} with cobblestone 64`)
+  serverCommand(`give ${username} cobblestone ${36 * 64}`)
   await sleep(1000)
   const answer = await say(bot, '/kit tools')
   report.check('a full inventory refuses the claim', /too full/.test(answer), answer)
