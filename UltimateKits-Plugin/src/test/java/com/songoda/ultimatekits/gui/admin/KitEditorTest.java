@@ -89,7 +89,7 @@ class KitEditorTest {
 
         Economy economy = mock(Economy.class);
         MenuContext context = new MenuContext(plugin,
-                new GuiStyle(mock(InterfaceSettingsView.class), new FakeTexts(), new LegacyItemText(), new Random()),
+                new GuiStyle(mock(InterfaceSettingsView.class), new FakeTexts(), new LegacyItemText(), (head, texture) -> { }, new Random()),
                 new FakeTexts(), new LegacyItemText());
         sessions = new EditorSessions();
         editor = new KitEditor(context, kits, categories, economy, new Prompts(), sessions);

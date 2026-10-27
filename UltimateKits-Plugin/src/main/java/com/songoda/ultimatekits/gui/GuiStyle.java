@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
@@ -44,6 +45,10 @@ public final class GuiStyle {
     private static final int NO_PAGE_INDICATOR = -1;
     private static final int PREVIOUS_PAGE_COLUMN = 3;
     private static final int NEXT_PAGE_COLUMN = 5;
+    private static final String LEFT_ARROW =
+            "http://textures.minecraft.net/texture/3ebf907494a935e955bfcadab81beafb90fb9be49c7026ba97d798d5f1a23";
+    private static final String RIGHT_ARROW =
+            "http://textures.minecraft.net/texture/1b6f1a25b6bc199946472aedb370522584ff6f4e83221e5946bd2e41b5ca13b";
 
     private static final List<Material> RAINBOW = List.of(
             Material.WHITE_STAINED_GLASS_PANE, Material.ORANGE_STAINED_GLASS_PANE,
@@ -58,12 +63,15 @@ public final class GuiStyle {
     private final InterfaceSettingsView settings;
     private final Texts texts;
     private final ItemText itemText;
+    private final BiConsumer<ItemStack, String> headTexture;
     private final Random random;
 
-    public GuiStyle(InterfaceSettingsView settings, Texts texts, ItemText itemText, Random random) {
+    public GuiStyle(InterfaceSettingsView settings, Texts texts, ItemText itemText,
+                    BiConsumer<ItemStack, String> headTexture, Random random) {
         this.settings = settings;
         this.texts = texts;
         this.itemText = itemText;
+        this.headTexture = headTexture;
         this.random = random;
     }
 
@@ -178,15 +186,21 @@ public final class GuiStyle {
     }
 
     public ItemStack backButton() {
-        return button(Material.PLAYER_HEAD, "Gui.Shared.Back");
+        return arrowButton(LEFT_ARROW, "Gui.Shared.Back");
     }
 
     public ItemStack previousPageButton() {
-        return button(Material.PLAYER_HEAD, "Gui.Shared.Previous Page");
+        return arrowButton(LEFT_ARROW, "Gui.Shared.Previous Page");
     }
 
     public ItemStack nextPageButton() {
-        return button(Material.PLAYER_HEAD, "Gui.Shared.Next Page");
+        return arrowButton(RIGHT_ARROW, "Gui.Shared.Next Page");
+    }
+
+    private ItemStack arrowButton(String texture, String nameKey) {
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        headTexture.accept(head, texture);
+        return labelled(head, texts.text(nameKey), List.of());
     }
 
     public ItemStack buyButton(String priceText, boolean free) {

@@ -11,7 +11,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
@@ -26,7 +28,7 @@ class GuiStyleTest {
     private static final int[] PREVIEW_BUTTONS = {8, 0};
 
     private final Settings settings = new Settings();
-    private final GuiStyle style = new GuiStyle(settings, new FakeTexts(), new LegacyItemText(), new Random(1));
+    private final GuiStyle style = new GuiStyle(settings, new FakeTexts(), new LegacyItemText(), (head, texture) -> { }, new Random(1));
 
     @BeforeEach
     void setUp() {
@@ -143,6 +145,24 @@ class GuiStyleTest {
         ItemStack button = new ItemStack(Material.PLAYER_HEAD);
 
         assertThat(GuiStyle.pagingButton("Gui.Preview", () -> button).get()).isSameAs(button);
+    }
+
+    @Test
+    void theBackAndPagingButtonsAreArrowHeads() {
+        Map<ItemStack, String> textures = new IdentityHashMap<>();
+        GuiStyle buttons = new GuiStyle(settings, new FakeTexts(), new LegacyItemText(), textures::put, new Random(1));
+        String left = "http://textures.minecraft.net/texture/3ebf907494a935e955bfcadab81beafb90fb9be49c7026ba97d798d5f1a23";
+        String right = "http://textures.minecraft.net/texture/1b6f1a25b6bc199946472aedb370522584ff6f4e83221e5946bd2e41b5ca13b";
+
+        ItemStack back = buttons.backButton();
+        ItemStack previous = buttons.previousPageButton();
+        ItemStack next = buttons.nextPageButton();
+
+        assertThat(List.of(back, previous, next)).allSatisfy(button -> assertThat(button.getType()).isEqualTo(Material.PLAYER_HEAD));
+        assertThat(textures).containsOnlyKeys(back, previous, next);
+        assertThat(textures.get(back)).isEqualTo(left);
+        assertThat(textures.get(previous)).isEqualTo(left);
+        assertThat(textures.get(next)).isEqualTo(right);
     }
 
     private static List<Placement> placements(int rewards, int[] pattern) {

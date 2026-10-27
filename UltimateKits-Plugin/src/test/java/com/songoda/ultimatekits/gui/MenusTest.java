@@ -67,7 +67,7 @@ class MenusTest {
         lang = mockStatic(Lang.class);
         lang.when(() -> Lang.getString(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         MenuContext context = new MenuContext(plugin,
-                new GuiStyle(mock(InterfaceSettingsView.class), new FakeTexts(), new LegacyItemText(), new Random()),
+                new GuiStyle(mock(InterfaceSettingsView.class), new FakeTexts(), new LegacyItemText(), (head, texture) -> { }, new Random()),
                 new FakeTexts(), new LegacyItemText());
         menus = new Menus(context, kits, mock(KitBlockManagerImpl.class), giver, giveMessages,
                 mock(CooldownManager.class), mock(Economy.class), mock(Settings.class),

@@ -2,6 +2,7 @@ package com.songoda.ultimatekits.gui;
 
 import com.songoda.core.text.AdventureUtils;
 import com.songoda.core.text.MiniMessagePlaceholder;
+import com.songoda.core.utils.HeadUtils;
 import com.songoda.ultimatekits.UltimateKits;
 import org.bukkit.plugin.Plugin;
 import com.songoda.ultimatekits.config.Settings;
@@ -17,7 +18,7 @@ public record MenuContext(Plugin plugin, GuiStyle style, Texts texts, ItemText i
     public static MenuContext create(UltimateKits plugin, Settings settings) {
         Texts texts = new LangTexts();
         ItemText itemText = new AdventureItemText();
-        return new MenuContext(plugin, new GuiStyle(settings, texts, itemText, new Random()), texts, itemText);
+        return new MenuContext(plugin, new GuiStyle(settings, texts, itemText, HeadUtils::applyTexture, new Random()), texts, itemText);
     }
 
     /**
