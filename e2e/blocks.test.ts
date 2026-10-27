@@ -1,7 +1,7 @@
 import {
   sleep, log, randomName, serverCommand, plainText, itemName, itemLore, describeItem, title, slotNamed, connect,
   chatSince, say, nextWindow, closeWindow, inventoryCounts, describeCounts, counts, createReport, runScenario,
-  useOnBlock, type Window, type Position,
+  useOnBlock, topSlots, type Window, type Position,
 } from './lib/bot.ts'
 
 const username = randomName()
@@ -104,6 +104,19 @@ async function switchBlockType(expectedHologram: RegExp, label: string): Promise
   await sleep(1500)
   const nearby = entitiesNearKitBlock()
   report.check(`the hologram follows the switch to ${label}`, nearby.some(text => expectedHologram.test(text)), nearby.join(' | '))
+}
+
+async function decorMenuNamesThePotion(): Promise<void> {
+  const editor = await sneakRightClickOpensBlockEditor()
+  if (!editor) return
+  const opened = nextWindow(bot, 2000)
+  await bot.clickWindow(slotNamed(editor, /Decor Options/), 0, 0)
+  const decor = await opened
+  const potion = decor ? topSlots(decor).find(item => item?.name === 'potion') : undefined
+  // The client shows a potion's own name over item_name; only custom_name outranks it.
+  report.check('the decor menu names its potion with a custom name', /Toggle Particles/.test(plainText(potion?.customName)),
+    `${describeItem(potion)} customName=${plainText(potion?.customName)}`)
+  await closeWindow(bot)
 }
 
 async function leftClickOnPreviewBlockPreviews(): Promise<void> {
@@ -243,6 +256,7 @@ async function run(): Promise<void> {
   await bindTheToolsKit()
   await rightClickPreviews()
   await leftClickOnPreviewBlockPreviews()
+  await decorMenuNamesThePotion()
   await switchBlockType(/Left-Click with a key/, 'CRATE')
   await keyRedeemsOnCrateBlock()
   await switchBlockType(/Left-Click to Claim/, 'CLAIM')

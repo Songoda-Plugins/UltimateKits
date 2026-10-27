@@ -5,8 +5,10 @@ import com.songoda.core.compatibility.ServerVersion;
 import com.songoda.core.text.AdventureUtils;
 import com.songoda.core.text.lang.Lang;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.PotionMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +17,12 @@ public final class AdventureItemText implements ItemText {
 
     @Override
     public void name(ItemStack item, String text) {
+        // A potion's name comes from its potion_contents, which outranks the item_name the core writes.
+        if (item.getItemMeta() instanceof PotionMeta meta) {
+            meta.displayName(AdventureUtils.formatComponent(text).decoration(TextDecoration.ITALIC, false));
+            item.setItemMeta(meta);
+            return;
+        }
         AdventureUtils.formatItemName(item, text);
     }
 
