@@ -39,12 +39,13 @@ public final class DefaultKits implements KitImporter {
 
     @Override
     public void run() {
-        create("tools", TOOLS_DELAY_SECONDS, items(TOOLS, false));
-        create("better_tools", BETTER_TOOLS_DELAY_SECONDS, items(BETTER_TOOLS, true));
+        create("tools", Material.STONE_PICKAXE, TOOLS_DELAY_SECONDS, items(TOOLS, false));
+        create("better_tools", Material.DIAMOND_PICKAXE, BETTER_TOOLS_DELAY_SECONDS, items(BETTER_TOOLS, true));
     }
 
-    private void create(String key, long delaySeconds, List<KitItem> items) {
+    private void create(String key, Material icon, long delaySeconds, List<KitItem> items) {
         kits.createKit(key, kit -> {
+            kit.setDisplayItem(new ItemStack(icon));
             kit.setDelaySeconds(delaySeconds);
             kit.setItems(items);
         });

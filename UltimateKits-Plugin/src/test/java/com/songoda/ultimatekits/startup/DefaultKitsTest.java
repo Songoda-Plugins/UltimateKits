@@ -70,6 +70,20 @@ class DefaultKitsTest {
                 .allMatch(item -> item.item().getEnchantmentLevel(Enchantment.UNBREAKING) == 3);
     }
 
+    @Test
+    void eachKitHasAnIconMatchingItsTier() {
+        KitManagerImpl manager = manager();
+
+        new DefaultKits(manager, true).run();
+
+        assertThat(iconOf(manager, "tools")).isEqualTo(Material.STONE_PICKAXE);
+        assertThat(iconOf(manager, "better_tools")).isEqualTo(Material.DIAMOND_PICKAXE);
+    }
+
+    private static Material iconOf(KitManagerImpl manager, String key) {
+        return manager.getKit(key).orElseThrow().displayItem().orElseThrow().getType();
+    }
+
     private static long delayOf(KitManagerImpl manager, String key) {
         return manager.getKit(key).orElseThrow().delaySeconds();
     }
