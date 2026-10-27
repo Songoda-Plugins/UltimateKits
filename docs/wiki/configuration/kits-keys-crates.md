@@ -44,10 +44,6 @@ Items:
 
 Each reward can also carry <Text color="#38bdf8"><code>Chance</code></Text> (1 to 99 percent; left out means always given), <Text color="#38bdf8"><code>Display Item</code></Text>, <Text color="#38bdf8"><code>Display Name</code></Text>, and <Text color="#38bdf8"><code>Display Lore</code></Text>. <Text color="#38bdf8"><code>Item</code></Text> is the item in Paper's binary format, Base64-encoded, so add item rewards with the editor rather than by hand. <Text color="#38bdf8"><code>Command</code></Text> is run from the console without a leading slash; <Text color="#38bdf8"><code>{player}</code></Text> is replaced with the player's name.
 
-<Callout variant="warning">
-**Avoid <Text color="#38bdf8"><code>": "</code></Text> (colon followed by a space) inside a list entry**, such as a command or a lore line. The current configuration library can read such an entry back as a key and value instead of text, which garbles it on the next save. Write the colon without the space, or rephrase. This also applies to commands and lore typed into the kit editor.
-</Callout>
-
 Restart the server after editing kit files; <Text color="#fbbf24"><code>/kitadmin reload</code></Text> does not re-read them.
 
 <h2 id="keysyml-and-cratesyml">keys.yml and crates.yml</h2>

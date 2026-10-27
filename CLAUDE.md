@@ -218,17 +218,6 @@ an editor; `setCancelClick(false)` cancels nothing.
 **Derived repository queries parse `findBy…` / `deleteBy…` with `And` as the only separator.**
 `Or`, `OrderBy`, `Between` and `Like` do not work — use `query(...)`.
 
-**The core's YAML parser splits a list item at `": "`** (SongodaCore snapshot of 2026-10-04; the
-09-09 one was fine). `- "Damage: 5"` is read back as the map `{Damage=5}` and written out broken.
-Until the core is fixed, no shipped list entry in `lang.yml` contains `": "` — put the colon
-inside the colour tag (`"<gray>Currently:<yellow> <value>"`). Admin input saved into a kit (a
-command or lore line with `": "`) still hits it; only the core can fix that.
-
-**The core's GUI auto-update runs on an async thread** and streams the `Gui`'s item list while the
-main thread changes it, so a menu that redraws every tick (the roulette) logs a
-`ConcurrentModificationException` from `Gui.autoUpdate` about once a spin. Harmless to the spin,
-but it fails `e2e/run.sh`'s log scan; a core fix, not ours.
-
 **The core's `EconomyHook` is empty until someone calls `EconomyHook.init()`,** and the core never
 does. Until `VaultHookListener` existed, the plugin reported "no economy" on every server with
 Vault installed, and no unit test could notice because they mock `Economy`. `init()` names Vault's
