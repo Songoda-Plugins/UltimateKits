@@ -94,7 +94,7 @@ public final class DisplayItemDecor implements Decor {
         }
         block.position().toLocation().map(DisplayItemDecor::hover)
                 .filter(hover -> !hover.equals(item.getLocation()))
-                .ifPresent(item::teleport);
+                .ifPresent(hover -> moveBack(item, hover));
         item.setVelocity(new Vector(0, 0, 0));
         ItemStack next = itemFor(block, cycle.getOrDefault(block.position(), 0));
         if (!next.equals(item.getItemStack())) {
@@ -229,6 +229,17 @@ public final class DisplayItemDecor implements Decor {
                     .invoke(hover.getWorld(), hover, contents, prepare);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("World#dropItem with a Bukkit Consumer is missing", e);
+        }
+    }
+
+    /**
+     * Folia only allows the asynchronous teleport, which MockBukkit does not implement.
+     */
+    private static void moveBack(Item item, Location hover) {
+        if (SchedulerUtils.isFolia()) {
+            item.teleportAsync(hover);
+        } else {
+            item.teleport(hover);
         }
     }
 
