@@ -54,7 +54,7 @@ Stack: JUnit 5 (`junit-bom`), AssertJ, Mockito with the inline agent, MockBukkit
 mvn -B verify
 ```
 
-584 plugin tests and 13 API tests today. **The suite must report `Skipped: 0`** — see the
+586 plugin tests and 13 API tests today. **The suite must report `Skipped: 0`** — see the
 MockBukkit landmine; a skip there is a silently passing test, not a slow one. Coverage report
 lands in `UltimateKits-Plugin/target/site/jacoco/index.html`; the design's targets are 85 % for
 `reward`, `cooldown`, `block`, `key`, `crate`, `kit` and 70 % overall, as a signal, not a gate.
@@ -81,8 +81,36 @@ runtime on an older server — `NoSuchFieldError`, `NoSuchMethodError`, or
 `IncompatibleClassChangeError` where a class became an interface (`InventoryView` in 1.21,
 `Sound` in 1.21.3). Gate such calls on `ServerVersion.isAtLeastVersion(KnownServerVersions.…)` and
 look names up rather than referencing renamed constants (`EnchantmentResolver.resolve("unbreaking")`).
-Running `run/` and the e2e suite is what proves it. Nothing here runs a current server any more, so
-an API that newer versions *removed* only shows up when someone starts one by hand.
+Running `run/` and the e2e suite is what proves it. `run-folia/` runs 1.21.11, so nothing here runs
+a 26.x server: an API removed after 1.21.11 only shows up when someone starts one by hand.
+
+## Folia
+
+`plugin.yml` declares `folia-supported: true`. On Folia every region ticks on its own thread and
+only that thread may touch the region's blocks and entities; events of different regions run at
+the same time.
+
+- World and player work that may come from another thread goes through `Regions.run` /
+  `Regions.supply`. They run inline when the caller already owns the target — off Folia that is
+  always the main thread, so Paper behaves as if they were not there — and otherwise schedule on
+  the owner through the core's `SchedulerUtils`, which falls back to the Bukkit scheduler on
+  1.18.2. Timers that belong to a player use `SchedulerUtils.runEntityTask…` on that player.
+- State shared between players is concurrent or synchronised (`KitManagerImpl`,
+  `KitBlockManagerImpl`, the decor maps, `CategoryManager`, `KitDirectory`). A plain `HashMap`
+  field in a service is a bug on Folia.
+- `Entity.teleport` throws on Folia (`Must use teleportAsync while in region threading`), and
+  MockBukkit does not implement `teleportAsync` — a test reaching it is *skipped*. That is why
+  `DisplayItemDecor.moveBack` branches on `SchedulerUtils.isFolia()`.
+- At shutdown nothing new can be scheduled, so on Folia an owed reward of a player in another
+  region stays owed until the next join, and a display item outside the shutdown thread's region
+  is left for the next start's sweep.
+
+`run-folia/` is git-ignored like `run/`: Folia 1.21.11 build 14 (`folia-1.21.11-14.jar` from
+`https://fill.papermc.io/v3/projects/folia/versions/1.21.11/builds`) started by a `start.sh` on
+Java 21, normal world, `--world-dir ./worlds/`. Run the e2e suite against it with
+`E2E_RUN=$PWD/run-folia E2E_PORT=25598 e2e/run.sh` (the restart scenario too; its setup half
+fails the log scan because of a core bug, see the landmines). The economy scenario has not been
+run on Folia.
 
 ## End-to-end tests (real packets)
 
@@ -125,7 +153,10 @@ ones as `minecraft:clear` and so on.
 Writing a test: copy `kits.test.ts`, reuse `e2e/lib/bot.ts`. The bot is a fresh random offline
 name per run (cooldowns don't leak between runs) and starts **without op** — op it with
 `serverCommand('op …')` when a scenario needs permissions. Server-side setup (`give`, `clear`,
-`setblock`) goes through `serverCommand`, which writes to the console FIFO. The scenarios assume
+`setblock`) goes through `serverCommand`, which writes to the console FIFO. On Folia the console
+runs on the global region and its commands land in no guaranteed order with region work: wait
+after `forceload` before filling the area, there is no `/item` command, and a console entity
+selector (`kill @e[…]`) throws — have the opped bot run it instead. The scenarios assume
 the default `tools` kit from `DefaultKits`; delete `run/plugins/UltimateKits/` if your local config
 has drifted.
 
@@ -134,10 +165,13 @@ bot's click did nothing at all — a malformed packet, a drag onto an occupied s
 cursor. Each refused-click check in `kits.test.ts` first runs the same click against a vanilla
 chest and requires the items to move there. That control caught a broken packet in the first run.
 
-Protocol traps: the bot speaks 1.18.2 (protocol 758) natively. Item names and lore are JSON text in
-the item's NBT `display` tag and window titles are JSON strings — `plainText`, `itemName` and
-`itemLore` in `lib/bot.ts` unwrap them. Server-side setup uses 1.18 syntax too: item NBT is
-`Count:5b`, not the 1.20.5 `count:5`; a chest filled the new way is silently empty. Entity metadata
+Protocol traps: the bot speaks the server's version natively — `run.sh` reads it from the
+`paper-*.jar` / `folia-*.jar` name into `E2E_MC_VERSION` (1.18.2 is protocol 758, 1.21.11 is
+774). Item names and lore are JSON text in the NBT `display` tag on 1.18 and components from
+1.20.5; `itemName` and `itemLore` in `lib/bot.ts` read both through `prismarine-item`, and window
+titles go through `plainText`. Server-side setup has to match the version: a chest filled with
+1.18's `Count:5b` on 1.20.5+, or with `count:5` on 1.18, is silently empty, which is what
+`usesItemComponents` is for. Entity metadata
 mixes numbers and booleans in with names (air supply `300`, flags `false`), so filter by type
 before reading text from it; index 5 is no-gravity, which is how `blocks.test.ts` tells a display
 item from a dropped one. `prismarine-item`'s typings claim an ES default export
@@ -223,6 +257,13 @@ an editor; `setCancelClick(false)` cancels nothing.
 does. Until `VaultHookListener` existed, the plugin reported "no economy" on every server with
 Vault installed, and no unit test could notice because they mock `Economy`. `init()` names Vault's
 classes, so it may only run when Vault is enabled.
+
+**On Folia the core throws at shutdown while a hologram is up.** `SongodaPlugin.onDisable` calls
+`HologramManager.clear()`, and `Hologram.remove` schedules the armor stand's removal on its entity
+scheduler after the plugin is disabled: `IllegalPluginAccessException: Plugin attempted to register
+task while disabled`. The next start still shows exactly one hologram per kit block, so nothing
+piles up; the setup half of `restart.ts` fails `run.sh`'s log scan on Folia until the core is
+fixed.
 
 **UUID columns are `VARCHAR(36)`,** not the core's UUID SQL type, which only MariaDB 10.7+
 accepts; table creation fails on MySQL otherwise.
