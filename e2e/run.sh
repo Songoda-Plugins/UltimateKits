@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Usage: e2e/run.sh [--build] [test.ts ...]   (default: every *.test.ts)
+#        E2E_PORT overrides the port the server listens on (default 25599, away from a dev server on 25565).
 #        E2E_ECONOMY=1 also installs Vault, EssentialsX and LuckPerms for the run (see economy.ts).
 set -euo pipefail
 
@@ -11,6 +12,7 @@ FIFO=$RUN/console.in
 LOG=$RUN/console-e2e.log
 PROPS=$RUN/server.properties
 BACKUP=$PROPS.e2e-backup
+export E2E_PORT=${E2E_PORT:-25599}
 VAULT_URL=https://api.spiget.org/v2/resources/34315/download
 ESSENTIALS_VERSION=2.20.1
 ECONOMY_PLUGINS=(vault essentialsx luckperms)
@@ -21,7 +23,7 @@ fail() { echo "e2e: $*" >&2; exit 1; }
 preflight() {
   [[ -d $RUN ]] || fail "no run/ server here; see CLAUDE.md"
   [[ ! -e $BACKUP ]] || fail "$BACKUP exists: a previous run did not restore run/. Check it and move it back."
-  ! ss -ltn | grep -q ':25565 ' || fail "something already listens on 25565; stop the dev server first"
+  ! ss -ltn | grep -q ":$E2E_PORT " || fail "something already listens on $E2E_PORT; stop it or set E2E_PORT"
 }
 
 build_plugin() {
@@ -49,9 +51,10 @@ install_economy() {
   for plugin in "${ECONOMY_PLUGINS[@]}"; do cp "$CACHE/$plugin.jar" "$RUN/plugins/e2e-$plugin.jar"; done
 }
 
-switch_to_offline_mode() {
+configure_for_e2e() {
   cp "$PROPS" "$BACKUP"
   sed -i 's/^online-mode=.*/online-mode=false/; s/^enforce-secure-profile=.*/enforce-secure-profile=false/' "$PROPS"
+  sed -i "s/^server-port=.*/server-port=$E2E_PORT/; s/^query.port=.*/query.port=$E2E_PORT/" "$PROPS"
 }
 
 start_server() {
@@ -116,7 +119,7 @@ main() {
   $build && build_plugin
   trap restore_run_dir EXIT
   [[ ${E2E_ECONOMY:-} != 1 ]] || install_economy
-  switch_to_offline_mode
+  configure_for_e2e
   start_server
 
   run_tests "${tests[@]}" || status=1

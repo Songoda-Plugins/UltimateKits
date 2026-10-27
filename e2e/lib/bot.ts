@@ -71,7 +71,7 @@ export function describeMenu(window: Window): string {
 }
 
 export function connect(username: string): ChatLoggingBot {
-  const bot = mineflayer.createBot({ host: 'localhost', port: 25565, username, version: BOT_VERSION, auth: 'offline' })
+  const bot = mineflayer.createBot({ host: 'localhost', port: Number(process.env.E2E_PORT ?? 25599), username, version: BOT_VERSION, auth: 'offline' })
   const chatLog: string[] = []
   bot.on('messagestr', message => { chatLog.push(message); log('CHAT', message) })
   bot.on('kicked', reason => log('KICKED', JSON.stringify(reason)))

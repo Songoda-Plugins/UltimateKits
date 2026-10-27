@@ -96,8 +96,9 @@ e2e/run.sh --build                # build + copy the plugin, then run every e2e/
 e2e/run.sh kits.test.ts           # one file, current jar in run/plugins
 ```
 
-`run.sh` leaves nothing half-done: it refuses to start if port 25565 is busy or `tsc` reports a
-type error, then temporarily switches `run/` to `online-mode=false`, starts the server with a FIFO on stdin, runs the
+`run.sh` leaves nothing half-done: it refuses to start if its port is busy or `tsc` reports a
+type error, then temporarily switches `run/` to `online-mode=false` on port 25599 (`E2E_PORT`
+overrides it), so a dev server on 25565 can keep running. It starts the server with a FIFO on stdin, runs the
 tests, stops the server, fails on `SEVERE` / `Exception` / `Could not pass event` in
 `run/console-e2e.log`, and restores `run/` on any exit. If it ever dies hard,
 `run/server.properties.e2e-backup` is left behind and the next run refuses to start until you move
