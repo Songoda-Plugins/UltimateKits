@@ -48,7 +48,7 @@ public final class KitDirectory {
      * Entries that fail validation stay in the map on purpose: nothing hands them out as a kit, so
      * nothing ever writes them back over a file the plugin could not read.
      */
-    public List<KitDefinition> load() {
+    public synchronized List<KitDefinition> load() {
         List<KitDefinition> kits = new ArrayList<>();
         for (KitEntry entry : List.copyOf(entries.values())) {
             String key = entry.key();
@@ -74,11 +74,11 @@ public final class KitDirectory {
      * True when the key is taken by a loaded kit or by a file the plugin could not read, so a new
      * kit is never created on top of a file an admin still has to fix.
      */
-    public boolean exists(String key) {
+    public synchronized boolean exists(String key) {
         return entries.containsKey(key) || fileFor(key).isPresent();
     }
 
-    public void save(KitDefinition kit) {
+    public synchronized void save(KitDefinition kit) {
         KitEntry existing = entries.get(kit.key());
         KitEntry entry = existing == null ? KitEntry.forKey(kit.key()) : existing;
         entry.apply(kit);
@@ -89,7 +89,7 @@ public final class KitDirectory {
         ConfigurationContainer.getInstance().saveItemObject(entry);
     }
 
-    public void delete(String key) {
+    public synchronized void delete(String key) {
         if (entries.remove(key) == null) {
             return;
         }

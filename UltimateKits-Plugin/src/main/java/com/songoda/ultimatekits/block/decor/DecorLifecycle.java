@@ -12,10 +12,10 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -37,7 +37,7 @@ public final class DecorLifecycle implements KitBlockChangeListener, ReloadHook 
 
     private final KitBlockManager blocks;
     private final List<Decor> decors;
-    private final Set<BlockPosition> active = new LinkedHashSet<>();
+    private final Set<BlockPosition> active = ConcurrentHashMap.newKeySet();
 
     public DecorLifecycle(KitBlockManager blocks, List<Decor> decors) {
         this.blocks = blocks;

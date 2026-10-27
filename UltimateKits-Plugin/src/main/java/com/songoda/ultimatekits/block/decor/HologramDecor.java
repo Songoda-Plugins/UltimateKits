@@ -12,10 +12,10 @@ import com.songoda.ultimatekits.gui.Texts;
 import org.bukkit.Location;
 import org.bukkit.Material;
 
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The floating text above a kit block. The core owns the entities and follows the chunk itself;
@@ -32,7 +32,7 @@ public final class HologramDecor implements Decor {
     private final HologramSettingsView settings;
     private final Texts texts;
     private final Economy economy;
-    private final Set<String> ids = new LinkedHashSet<>();
+    private final Set<String> ids = ConcurrentHashMap.newKeySet();
 
     public HologramDecor(KitManager kits, HologramSettingsView settings, Texts texts, Economy economy) {
         this.kits = kits;

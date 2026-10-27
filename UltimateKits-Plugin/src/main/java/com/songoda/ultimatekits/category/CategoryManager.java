@@ -22,15 +22,15 @@ public final class CategoryManager {
         this.config = config;
     }
 
-    public Optional<KitCategory> get(String key) {
+    public synchronized Optional<KitCategory> get(String key) {
         return Optional.ofNullable(config.categories().get(key));
     }
 
-    public List<KitCategory> all() {
+    public synchronized List<KitCategory> all() {
         return List.copyOf(config.categories().values());
     }
 
-    public KitCategory create(String displayName) {
+    public synchronized KitCategory create(String displayName) {
         String key = keyFor(displayName);
         if (config.categories().containsKey(key)) {
             throw new IllegalArgumentException("duplicate category key: " + key);
@@ -46,7 +46,7 @@ public final class CategoryManager {
      * first, so "Donor  KITS" and "<gold>donor kits" are the same category, exactly as
      * {@link #create} would decide.
      */
-    public boolean isTaken(String displayName) {
+    public synchronized boolean isTaken(String displayName) {
         try {
             return config.categories().containsKey(keyFor(displayName));
         } catch (IllegalArgumentException e) {
@@ -54,21 +54,21 @@ public final class CategoryManager {
         }
     }
 
-    public void rename(String key, String displayName) {
+    public synchronized void rename(String key, String displayName) {
         update(key, category -> category.setDisplayName(displayName));
     }
 
-    public void setIcon(String key, ItemStack icon) {
+    public synchronized void setIcon(String key, ItemStack icon) {
         update(key, category -> category.setIcon(icon));
     }
 
-    public void delete(String key) {
+    public synchronized void delete(String key) {
         if (config.categories().remove(key) != null) {
             config.save();
         }
     }
 
-    public Optional<KitCategory> findByDisplayName(String plain) {
+    public synchronized Optional<KitCategory> findByDisplayName(String plain) {
         String wanted = plainText(plain);
         return config.categories().values().stream()
                 .filter(category -> plainText(category.displayName()).equals(wanted))

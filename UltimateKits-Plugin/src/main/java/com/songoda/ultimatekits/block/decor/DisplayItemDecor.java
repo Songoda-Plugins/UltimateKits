@@ -23,12 +23,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
@@ -50,8 +50,8 @@ public final class DisplayItemDecor implements Decor {
     private final Plugin plugin;
     private final KitManager kits;
     private final DisplayItemTag tag;
-    private final Map<BlockPosition, UUID> spawned = new HashMap<>();
-    private final Map<BlockPosition, Integer> cycle = new HashMap<>();
+    private final Map<BlockPosition, UUID> spawned = new ConcurrentHashMap<>();
+    private final Map<BlockPosition, Integer> cycle = new ConcurrentHashMap<>();
 
     private @Nullable SchedulerTask task;
 

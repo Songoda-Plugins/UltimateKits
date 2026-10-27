@@ -9,10 +9,10 @@ import com.songoda.ultimatekits.persistence.WriteQueue;
 import net.vortexdevelopment.vinject.annotation.component.Component;
 
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -25,7 +25,7 @@ public final class KitBlockManagerImpl implements KitBlockManager {
 
     private final KitBlockRepository repository;
     private final WriteQueue writes;
-    private final Map<BlockPosition, KitBlockEntity> blocks = new LinkedHashMap<>();
+    private final Map<BlockPosition, KitBlockEntity> blocks = new ConcurrentHashMap<>();
     private final List<KitBlockChangeListener> listeners = new CopyOnWriteArrayList<>();
 
     public KitBlockManagerImpl(KitBlockRepository repository, WriteQueue writes) {

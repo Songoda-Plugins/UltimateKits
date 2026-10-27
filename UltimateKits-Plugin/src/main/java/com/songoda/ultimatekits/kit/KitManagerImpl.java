@@ -13,10 +13,10 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -31,7 +31,7 @@ public final class KitManagerImpl implements KitManager {
     private final CategoryManager categories;
     private final KitBlockManager blocks;
     private final GeneralSettingsView settings;
-    private final Map<String, KitDefinition> kits = new LinkedHashMap<>();
+    private final Map<String, KitDefinition> kits = new ConcurrentHashMap<>();
     private final List<KitDeletionListener> deletionListeners = new CopyOnWriteArrayList<>();
     private final List<KitChangeListener> changeListeners = new CopyOnWriteArrayList<>();
 
@@ -107,7 +107,9 @@ public final class KitManagerImpl implements KitManager {
         KitDefinition kit = new KitDefinition(key);
         kit.setOrder(nextOrder());
         content.accept(kit);
-        kits.put(key, kit);
+        if (kits.putIfAbsent(key, kit) != null) {
+            throw new KitCreationException(KitCreationException.Reason.KIT_EXISTS, key);
+        }
         save(kit);
         return kit;
     }
