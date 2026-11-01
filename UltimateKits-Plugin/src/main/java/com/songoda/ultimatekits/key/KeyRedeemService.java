@@ -88,7 +88,7 @@ public final class KeyRedeemService {
      * cooldown, because the player already paid for the kit when he got the key.
      */
     private static GiveRequest request(Player player, Kit kit, KeyDefinition definition) {
-        return new GiveRequest(player, kit, GiveSource.KEY, definition.itemCount(),
+        return new GiveRequest(player, kit, GiveSource.KEY, definition.itemCount(kit.key()),
                 definition.kitMultiplier(), true, false, true);
     }
 }

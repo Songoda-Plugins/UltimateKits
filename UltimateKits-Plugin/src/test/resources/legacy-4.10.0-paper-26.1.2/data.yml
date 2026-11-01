@@ -1,0 +1,12 @@
+Kits:
+  Tools:
+    delays:
+      4c1f9d8e-a226-4b15-a8ed-3f81e58f1742: 1793132400000
+BlockData:
+  'world:x:16:y:64:z:-3':
+    kit: Tools
+    type: CRATE
+    holograms: true
+    displayItems: false
+    particles: true
+    itemOverride: true

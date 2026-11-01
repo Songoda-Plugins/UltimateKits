@@ -3,6 +3,7 @@ package com.songoda.ultimatekits.command;
 import com.songoda.core.command.annotation.BaseCommand;
 import com.songoda.core.command.annotation.Command;
 import com.songoda.core.command.annotation.Param;
+import com.songoda.core.command.annotation.Permission;
 import com.songoda.core.command.annotation.Sender;
 import com.songoda.core.command.annotation.SubCommand;
 import com.songoda.core.command.annotation.TabComplete;
@@ -73,6 +74,7 @@ public final class KitCommand {
      * gives that happened, not the players that were asked.
      */
     @SubCommand("{kit} {target}")
+    @Permission(value = Permissions.ADMIN, message = "lang:Commands.No Permission")
     public void giveTo(@Sender CommandSender sender, @Param("kit") Kit kit, @Param("target") String target) {
         if (!sender.hasPermission(Permissions.ADMIN)) {
             Lang.send(sender, "Commands.No Permission");
@@ -87,7 +89,8 @@ public final class KitCommand {
             return;
         }
         Collection<Player> players = recipients.get();
-        giveAll(kit, players).thenAccept(given -> confirm(sender, kit, target, players, given));
+        giveAll(kit, players).thenAccept(given -> notifySender(sender,
+                () -> confirm(sender, kit, target, players, given)));
     }
 
     @TabComplete(command = "", argIndex = 0)
@@ -116,6 +119,14 @@ public final class KitCommand {
         GiveResult result = giver.give(GiveRequest.forced(recipient, kit, GiveSource.COMMAND));
         messages.send(recipient, kit, GiveSource.COMMAND, result);
         return result instanceof GiveResult.Given;
+    }
+
+    private void notifySender(CommandSender sender, Runnable confirmation) {
+        if (sender instanceof Player player) {
+            Regions.run(plugin, player, confirmation);
+        } else {
+            confirmation.run();
+        }
     }
 
     private void confirm(CommandSender sender, Kit kit, String target, Collection<Player> recipients, int given) {

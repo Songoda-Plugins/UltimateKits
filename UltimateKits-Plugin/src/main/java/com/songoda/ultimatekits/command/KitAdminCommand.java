@@ -3,6 +3,7 @@ package com.songoda.ultimatekits.command;
 import com.songoda.core.command.annotation.BaseCommand;
 import com.songoda.core.command.annotation.Command;
 import com.songoda.core.command.annotation.Param;
+import com.songoda.core.command.annotation.Permission;
 import com.songoda.core.command.annotation.Sender;
 import com.songoda.core.command.annotation.SubCommand;
 import com.songoda.core.command.annotation.TabArgs;
@@ -38,6 +39,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 @Command(value = "kitadmin", aliases = {"kp", "uk", "ultimatekits"})
+@Permission(value = Permissions.ADMIN, message = "lang:Commands.No Permission")
 public final class KitAdminCommand {
 
     private static final int REACH = 200;

@@ -88,7 +88,7 @@ public final class CrateOpenService {
     }
 
     private static GiveRequest request(Player player, Kit kit, CrateDefinition definition) {
-        return new GiveRequest(player, kit, GiveSource.CRATE, definition.itemCount(),
+        return new GiveRequest(player, kit, GiveSource.CRATE, definition.itemCount(kit.key()),
                 definition.kitMultiplier(), true, false, true);
     }
 }

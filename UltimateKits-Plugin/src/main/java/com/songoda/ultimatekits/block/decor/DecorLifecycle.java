@@ -7,7 +7,6 @@ import com.songoda.ultimatekits.api.block.BlockPosition;
 import com.songoda.ultimatekits.api.block.KitBlock;
 import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.block.KitBlockChangeListener;
-import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -117,11 +116,18 @@ public final class DecorLifecycle implements KitBlockChangeListener, ReloadHook 
 
     private void activateIfLoaded(KitBlock block) {
         Optional<Location> location = block.position().toLocation();
-        if (location.isEmpty() || !isChunkLoaded(block.position())) {
+        if (location.isEmpty()) {
             return;
         }
-        active.add(block.position());
-        show(block, location.get());
+        Location blockLocation = location.get();
+        Regions.run(plugin, blockLocation, () -> {
+            if (!blockLocation.getWorld().isChunkLoaded(
+                    block.position().x() >> CHUNK_SHIFT, block.position().z() >> CHUNK_SHIFT)) {
+                return;
+            }
+            active.add(block.position());
+            show(block, blockLocation);
+        });
     }
 
     private void show(KitBlock block, Location location) {
@@ -169,11 +175,5 @@ public final class DecorLifecycle implements KitBlockChangeListener, ReloadHook 
         return blocks.getBlocks().stream()
                 .filter(block -> block.position().worldName().equals(worldName))
                 .toList();
-    }
-
-    private static boolean isChunkLoaded(BlockPosition position) {
-        World world = Bukkit.getWorld(position.worldName());
-        return world != null
-                && world.isChunkLoaded(position.x() >> CHUNK_SHIFT, position.z() >> CHUNK_SHIFT);
     }
 }

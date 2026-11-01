@@ -25,6 +25,16 @@ public interface CrateDefinition {
     @NotNull OptionalInt itemCount();
 
     /**
+     * Returns the configured reward count for a specific kit, falling back to this crate's default.
+     *
+     * @param kitKey the kit key
+     * @return the kit-specific count, or the default count
+     */
+    default @NotNull OptionalInt itemCount(@NotNull String kitKey) {
+        return itemCount();
+    }
+
+    /**
      * Returns how many times the bound kit's rewards are repeated when this crate is opened.
      *
      * @return the crate's kit multiplier

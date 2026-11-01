@@ -5,6 +5,8 @@ import net.vortexdevelopment.vinject.annotation.yaml.Key;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlId;
 
 import java.util.OptionalInt;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class CrateDefinitionEntry implements CrateDefinition {
 
@@ -16,6 +18,9 @@ public final class CrateDefinitionEntry implements CrateDefinition {
 
     @Key("Kit Multiplier")
     private int kitMultiplier = 1;
+
+    @Key("Amount Overrides")
+    private Map<String, Integer> amountOverrides = new LinkedHashMap<>();
 
     public static CrateDefinitionEntry of(String name, int itemCount, int kitMultiplier) {
         CrateDefinitionEntry entry = new CrateDefinitionEntry();
@@ -33,6 +38,16 @@ public final class CrateDefinitionEntry implements CrateDefinition {
     @Override
     public OptionalInt itemCount() {
         return itemCount <= 0 ? OptionalInt.empty() : OptionalInt.of(itemCount);
+    }
+
+    @Override
+    public OptionalInt itemCount(String kitKey) {
+        Integer override = amountOverrides.entrySet().stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(kitKey))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElse(null);
+        return override == null ? itemCount() : override <= 0 ? OptionalInt.empty() : OptionalInt.of(override);
     }
 
     @Override

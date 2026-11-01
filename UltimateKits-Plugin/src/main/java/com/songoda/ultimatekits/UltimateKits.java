@@ -25,6 +25,8 @@ import com.songoda.ultimatekits.persistence.WriteQueue;
 import com.songoda.ultimatekits.reward.PendingRewardsImpl;
 import com.songoda.ultimatekits.startup.DefaultKits;
 import com.songoda.ultimatekits.startup.ImportRunner;
+import com.songoda.ultimatekits.startup.LegacyDatabaseMigration;
+import com.songoda.ultimatekits.startup.LegacyPluginDataMigrator;
 import lombok.Getter;
 import net.vortexdevelopment.vinject.annotation.Inject;
 import net.vortexdevelopment.vinject.annotation.component.Root;
@@ -44,7 +46,7 @@ import java.util.List;
                 @TemplateDependency(
                         groupId = "com.songoda",
                         artifactId = "SongodaCore",
-                        version = "5.0.0-SNAPSHOT"
+                        version = "latest"
                 )
         }
 )
@@ -91,7 +93,11 @@ public final class UltimateKits extends SongodaPlugin {
     @Override
     public void onPluginLoad() {
         kitsFolderWasMissing = KitDirectory.isMissingIn(getDataFolder().toPath());
-        initDatabase();
+        boolean migratedLegacyKits = new LegacyPluginDataMigrator(getLogger()).migrate(getDataFolder().toPath());
+        if (migratedLegacyKits) {
+            kitsFolderWasMissing = false;
+        }
+        initDatabase(new LegacyDatabaseMigration(getDataFolder().toPath(), getLogger()));
     }
 
     @Override
