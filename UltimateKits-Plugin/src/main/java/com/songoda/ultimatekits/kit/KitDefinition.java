@@ -4,6 +4,7 @@ import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.api.kit.KitAnimation;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -30,17 +31,17 @@ public final class KitDefinition implements Kit {
     }
 
     @Override
-    public String key() {
+    public @NonNull String key() {
         return key;
     }
 
     @Override
-    public String displayName() {
+    public @NonNull String displayName() {
         return title != null ? title : KitNames.displayNameFor(key);
     }
 
     @Override
-    public Optional<String> title() {
+    public @NonNull Optional<String> title() {
         return Optional.ofNullable(title);
     }
 
@@ -62,7 +63,7 @@ public final class KitDefinition implements Kit {
     }
 
     @Override
-    public Optional<BigDecimal> price() {
+    public @NonNull Optional<BigDecimal> price() {
         return Optional.ofNullable(price);
     }
 
@@ -72,7 +73,7 @@ public final class KitDefinition implements Kit {
     }
 
     @Override
-    public Optional<String> link() {
+    public @NonNull Optional<String> link() {
         return Optional.ofNullable(link);
     }
 
@@ -96,7 +97,7 @@ public final class KitDefinition implements Kit {
     }
 
     @Override
-    public Optional<ItemStack> displayItem() {
+    public @NonNull Optional<ItemStack> displayItem() {
         return Optional.ofNullable(displayItem);
     }
 
@@ -109,7 +110,7 @@ public final class KitDefinition implements Kit {
     }
 
     @Override
-    public Optional<String> categoryKey() {
+    public @NonNull Optional<String> categoryKey() {
         return Optional.ofNullable(categoryKey);
     }
 
@@ -122,7 +123,7 @@ public final class KitDefinition implements Kit {
     }
 
     @Override
-    public KitAnimation animation() {
+    public @NonNull KitAnimation animation() {
         return animation;
     }
 
@@ -140,7 +141,7 @@ public final class KitDefinition implements Kit {
     }
 
     @Override
-    public List<KitItem> items() {
+    public @NonNull List<KitItem> items() {
         return items;
     }
 

@@ -24,7 +24,7 @@ Everything UltimateKits owns lives in <Text color="#38bdf8"><code>plugins/Ultima
 
 The kit, category, key, and crate formats are described in [Kits, keys, and crates files](kits-keys-crates.md).
 
-<h2 id="what-reload-does">What reload does</h2>
+## What reload does
 
 <Text color="#fbbf24"><code>/kitadmin reload</code></Text> re-reads <Text color="#38bdf8"><code>config.yml</code></Text>, <Text color="#38bdf8"><code>lang.yml</code></Text>, <Text color="#38bdf8"><code>categories.yml</code></Text>, <Text color="#38bdf8"><code>keys.yml</code></Text>, and <Text color="#38bdf8"><code>crates.yml</code></Text>, and refreshes kit block decorations.
 
@@ -40,7 +40,7 @@ Missing keys in <Text color="#38bdf8"><code>lang.yml</code></Text> are added bac
   If your key items still say "Right-Click" a crate block, your <Text color="#38bdf8"><code>lang.yml</code></Text> predates a fix: keys are used with a left click. Update <Text color="#38bdf8"><code>Items.Key.Lore</code></Text> and <Text color="#38bdf8"><code>Items.Key.Any Lore</code></Text>, or delete them to get the current text.
 </Hint>
 
-<h2 id="configyml-settings">config.yml settings</h2>
+## config.yml settings
 
 ### General
 
@@ -69,7 +69,7 @@ Missing keys in <Text color="#38bdf8"><code>lang.yml</code></Text> are added bac
 | <Text color="#38bdf8"><code>Rainbow Glass</code></Text> | <Text color="#34d399"><code>false</code></Text> | Randomises the border colours, re-rolled every second while a kit menu is open. |
 | <Text color="#38bdf8"><code>No Glass Borders</code></Text> | <Text color="#34d399"><code>false</code></Text> | Drops the border in the player menus and uses the full nine-wide grid. |
 
-<h3 id="hologram">Hologram</h3>
+### Hologram
 
 ```yaml
 Hologram:

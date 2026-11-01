@@ -8,16 +8,18 @@ categoryOrder: 1
 
 # Getting started
 
-UltimateKits runs on Paper and Paper forks. Download the current jar from the [Songoda Reborn plugin page](https://songoda-reborn.com/plugins/ultimatekits).
+UltimateKits runs on Paper and Paper forks, including Folia. Download the current jar from the [Songoda Reborn plugin page](https://songoda-reborn.com/plugins/ultimatekits).
 
 ## Server and Minecraft compatibility
 
 | Requirement | Value |
 | --- | --- |
-| Server software | Paper or a Paper fork. Spigot and CraftBukkit are not supported. |
+| Server software | Paper, Purpur, or Folia. Spigot and CraftBukkit are not supported. |
 | Minimum Minecraft version | **1.18.2** |
 | Java | 17 or newer |
-| Tested on | Paper 1.18.2 and Paper 26.2 |
+| Runtime checks in this repository | Paper 1.18.2 end-to-end tests; Folia 1.21.11 end-to-end tests. No Minecraft 26.x runtime test is recorded. |
+
+The plugin descriptor declares Folia support. An earlier Folia 1.21.11 test recorded a shutdown exception when kit-block holograms were active; SongodaCore's shutdown handling has changed since then, but the fix has not been verified in a repeat of that test. The economy scenario has not been tested on Folia. Check current release notes before using Folia in production.
 
 Check the [version history](https://songoda-reborn.com/plugins/ultimatekits/versions) for the compatibility listed on each release.
 
@@ -40,7 +42,7 @@ Neither is required. Without an economy, kits can still be free or sold through 
 The two example kits are only created on a first install, when the <Text color="#38bdf8"><code>kits</code></Text> folder does not exist yet. If you delete every kit, the folder stays empty.
 
 <Callout variant="warning">
-**Coming from UltimateKits 4.x or older?** Legacy configuration, kits, and data are not converted yet. Version 5.0 starts with fresh files; there is no automatic migration.
+**Upgrading from UltimateKits 4.x?** Test the upgrade on a copy of your server first, and back up the whole plugin folder. On startup, UltimateKits converts supported legacy settings and kit, category, key, and crate files. It also imports supported cooldown and kit-block records from the old database or `data.yml`. Original files and the legacy database files are copied to `plugins/UltimateKits/legacy-backups/` before conversion. The importer handles known file formats and settings; it does not promise to migrate every custom field or third-party format. Some malformed values are skipped with a warning, while invalid item data or kit names can stop migration. Check the server log and keep the backup until you have confirmed kits, rewards, keys, crates, cooldowns, and kit blocks.
 </Callout>
 
 ## Storage

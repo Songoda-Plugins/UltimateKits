@@ -1,52 +1,40 @@
 package com.songoda.ultimatekits.api;
 
+import com.songoda.core.vinject.annotation.Api;
 import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.give.KitGiver;
 import com.songoda.ultimatekits.api.kit.KitManager;
+import lombok.Getter;
+import net.vortexdevelopment.vinject.annotation.Inject;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The public entry point into UltimateKits, exposing its kit, kit block, cooldown and give
- * facilities to other plugins.
+ * Public entry point for UltimateKits services.
  */
-public interface UltimateKitsApi {
+@Api
+public final class UltimateKitsApi {
 
     /**
-     * Returns the manager for configured kits and categories.
-     *
-     * @return the kit manager
+     * The manager for configured kits and categories.
      */
-    @NotNull KitManager kits();
+    @Inject @Getter(onMethod_ = @NotNull) private static KitManager kitManager;
 
     /**
-     * Returns the manager for world blocks bound to kits.
-     *
-     * @return the kit block manager
+     * The manager for world blocks bound to kits.
      */
-    @NotNull KitBlockManager kitBlocks();
+    @Inject @Getter(onMethod_ = @NotNull) private static KitBlockManager kitBlockManager;
 
     /**
-     * Returns the manager for per-player kit cooldowns and claims.
-     *
-     * @return the cooldown manager
+     * The manager for per-player kit cooldowns and claims.
      */
-    @NotNull CooldownManager cooldowns();
+    @Inject @Getter(onMethod_ = @NotNull) private static CooldownManager cooldownManager;
 
     /**
-     * Returns the component that performs kit gives.
-     *
-     * @return the kit giver
+     * The service that performs kit gives.
      */
-    @NotNull KitGiver giver();
+    @Inject @Getter(onMethod_ = @NotNull) private static KitGiver kitGiver;
 
-    /**
-     * Returns the currently registered API instance.
-     *
-     * @return the registered API instance
-     * @throws IllegalStateException if no instance is registered
-     */
-    static @NotNull UltimateKitsApi get() {
-        return UltimateKitsProvider.get();
+    private UltimateKitsApi() {
     }
 }

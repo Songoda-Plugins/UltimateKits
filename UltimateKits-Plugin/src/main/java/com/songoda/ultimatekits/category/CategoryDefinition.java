@@ -5,6 +5,7 @@ import net.vortexdevelopment.vinject.annotation.yaml.Key;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlId;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 public final class CategoryDefinition implements KitCategory {
 
@@ -27,12 +28,12 @@ public final class CategoryDefinition implements KitCategory {
     }
 
     @Override
-    public String key() {
+    public @NonNull String key() {
         return key;
     }
 
     @Override
-    public String displayName() {
+    public @NonNull String displayName() {
         return displayName == null ? key : displayName;
     }
 
@@ -41,7 +42,7 @@ public final class CategoryDefinition implements KitCategory {
     }
 
     @Override
-    public ItemStack icon() {
+    public @NonNull ItemStack icon() {
         return icon == null ? new ItemStack(DEFAULT_ICON) : icon.clone();
     }
 

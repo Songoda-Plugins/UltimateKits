@@ -9,6 +9,7 @@ import lombok.Setter;
 import net.vortexdevelopment.vinject.annotation.database.Column;
 import net.vortexdevelopment.vinject.annotation.database.Entity;
 import net.vortexdevelopment.vinject.annotation.database.Index;
+import org.jspecify.annotations.NonNull;
 
 @Getter
 @Setter
@@ -85,22 +86,22 @@ public final class KitBlockEntity implements KitBlock {
     }
 
     @Override
-    public BlockPosition position() {
+    public @NonNull BlockPosition position() {
         return new BlockPosition(world, x, y, z);
     }
 
     @Override
-    public String kitKey() {
+    public @NonNull String kitKey() {
         return kitKey;
     }
 
     @Override
-    public KitBlockType type() {
+    public @NonNull KitBlockType type() {
         return type;
     }
 
     @Override
-    public DecorFlags decor() {
+    public @NonNull DecorFlags decor() {
         return new DecorFlags(hologram, particles, displayItems, displayItemOverride);
     }
 }

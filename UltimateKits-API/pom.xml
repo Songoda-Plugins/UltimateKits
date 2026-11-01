@@ -16,6 +16,14 @@
     <name>UltimateKits API</name>
     <description>Public API contracts for UltimateKits.</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.songoda</groupId>
+            <artifactId>SongodaCore</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
     <build>
         <plugins>
             <plugin>

@@ -10,6 +10,7 @@ import com.songoda.ultimatekits.category.CategoryManager;
 import com.songoda.ultimatekits.config.GeneralSettingsView;
 import net.vortexdevelopment.vinject.annotation.component.Component;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -45,7 +46,7 @@ public final class KitManagerImpl implements KitManager {
     }
 
     @Override
-    public Optional<Kit> getKit(String key) {
+    public @NonNull Optional<Kit> getKit(@NonNull String key) {
         return getDefinition(key).map(Kit.class::cast);
     }
 
@@ -72,12 +73,12 @@ public final class KitManagerImpl implements KitManager {
     }
 
     @Override
-    public List<Kit> getKits() {
+    public @NonNull List<Kit> getKits() {
         return List.copyOf(ordered());
     }
 
     @Override
-    public List<Kit> getVisibleKits(Player viewer) {
+    public @NonNull List<Kit> getVisibleKits(@NonNull Player viewer) {
         return ordered().stream()
                 .filter(kit -> !kit.hidden())
                 .filter(kit -> mayPreview(viewer, kit))
@@ -86,7 +87,7 @@ public final class KitManagerImpl implements KitManager {
     }
 
     @Override
-    public Kit createKit(String key) {
+    public @NonNull Kit createKit(@NonNull String key) {
         return createKit(key, kit -> {
         });
     }
@@ -123,7 +124,7 @@ public final class KitManagerImpl implements KitManager {
     }
 
     @Override
-    public boolean deleteKit(String key) {
+    public boolean deleteKit(@NonNull String key) {
         if (kits.remove(key) == null) {
             return false;
         }
@@ -142,7 +143,7 @@ public final class KitManagerImpl implements KitManager {
     }
 
     @Override
-    public List<KitCategory> getCategories() {
+    public @NonNull List<KitCategory> getCategories() {
         return categories.all();
     }
 
