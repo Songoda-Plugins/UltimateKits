@@ -17,9 +17,8 @@ UltimateKits runs on Paper and Paper forks, including Folia. Download the curren
 | Server software | Paper, Purpur, or Folia. Spigot and CraftBukkit are not supported. |
 | Minimum Minecraft version | **1.18.2** |
 | Java | 17 or newer |
-| Runtime checks in this repository | Paper 1.18.2 end-to-end tests; Folia 1.21.11 end-to-end tests. No Minecraft 26.x runtime test is recorded. |
 
-The plugin descriptor declares Folia support. An earlier Folia 1.21.11 test recorded a shutdown exception when kit-block holograms were active; SongodaCore's shutdown handling has changed since then, but the fix has not been verified in a repeat of that test. The economy scenario has not been tested on Folia. Check current release notes before using Folia in production.
+The plugin declares Folia support. Before updating a Folia server, check the release notes and test on a copy of your server, including kit-block holograms, server shutdown, and any economy integration. A shutdown issue with active kit-block holograms has not yet been confirmed resolved, and economy behavior on Folia has not been verified.
 
 Check the [version history](https://songoda-reborn.com/plugins/ultimatekits/versions) for the compatibility listed on each release.
 
