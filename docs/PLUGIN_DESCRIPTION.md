@@ -1,6 +1,6 @@
 ## UltimateKits: Minecraft kits, starter kits, and reward menus
 
-UltimateKits is a Minecraft kits plugin for Paper, Purpur, and Folia servers. Create kits in game, organize them into categories, and let players browse rewards, preview contents, and claim or buy what they need. Use automatic starter kits for new players and cooldowns or one-time claims to control access to rewards.
+Ultimate Kits (UltimateKits) lets server owners build in-game kits with item, console command, and money rewards. Organize kits into categories, add previews and cooldowns, and offer an automatic starter kit to new players.
 
 ## Kits that fit your server
 
