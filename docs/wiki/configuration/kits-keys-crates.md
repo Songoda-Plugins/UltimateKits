@@ -46,7 +46,7 @@ Each reward can also carry <Text color="#38bdf8"><code>Chance</code></Text> (1 t
 
 Restart the server after editing kit files; <Text color="#fbbf24"><code>/kitadmin reload</code></Text> does not re-read them.
 
-<h2 id="keysyml-and-cratesyml">keys.yml and crates.yml</h2>
+## keys.yml and crates.yml
 
 ```yaml
 Keys:

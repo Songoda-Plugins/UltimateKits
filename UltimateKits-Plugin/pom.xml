@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.songoda</groupId>
         <artifactId>UltimateKits</artifactId>
-        <version>5.0.0-SNAPSHOT</version>
+        <version>5.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -51,13 +51,6 @@
                     <execution>
                         <id>transform-classes</id>
                         <phase>process-classes</phase>
-                        <goals>
-                            <goal>transform-classes</goal>
-                        </goals>
-                    </execution>
-                    <execution>
-                        <id>transform-test-classes</id>
-                        <phase>process-test-classes</phase>
                         <goals>
                             <goal>transform-classes</goal>
                         </goals>
@@ -138,7 +131,7 @@
         <dependency>
             <groupId>de.tr7zw</groupId>
             <artifactId>item-nbt-api</artifactId>
-            <version>2.15.7</version>
+            <version>2.16.1</version>
         </dependency>
 
         <dependency>

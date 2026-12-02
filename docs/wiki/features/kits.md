@@ -7,7 +7,7 @@ hidden: false
 
 # Kits and menus
 
-<h2 id="the-kit-menu">The kit menu</h2>
+## The kit menu
 
 <Text color="#fbbf24"><code>/kit</code></Text> opens the kit menu. Each kit shows its display item (an enchanted book if none is set), its title, whether it is free, priced, or available through a link, and its cooldown state for the player.
 
@@ -27,7 +27,7 @@ Once you create categories with <Text color="#fbbf24"><code>/kitadmin categories
 
 A hidden kit is left out of the menu and out of tab completion. It can still be claimed with <Text color="#fbbf24"><code>/kit &lt;kit&gt;</code></Text> by a player with the claim permission, given by command, bound to a kit block, or opened from a key or crate. Hiding is how you keep a [starter kit](#starter-kit) out of the menu.
 
-<h2 id="previews">Previews</h2>
+## Previews
 
 The preview menu shows what a kit can give, without giving it. Open it from the kit menu, with <Text color="#fbbf24"><code>/previewkit &lt;kit&gt;</code></Text>, by right-clicking a kit block, or by left-clicking with a crate.
 
@@ -49,7 +49,7 @@ Every claim, purchase, key, crate, command give, and starter kit is checked in t
 
 Each reward with a chance between 1 and 99 is rolled on its own; rewards with no chance set, or 100, are always given. Items go into the inventory, and armor, heads, elytra, and shields go straight into an empty equipment slot when <Text color="#38bdf8"><code>General.Auto Equip Armor</code></Text> is on. Command rewards run from the console, with <Text color="#38bdf8"><code>{player}</code></Text> replaced by the player's name. Money rewards are paid through the economy.
 
-<h2 id="cooldowns-and-single-use-kits">Cooldowns and single-use kits</h2>
+## Cooldowns and single-use kits
 
 A kit's delay is set in seconds under **General Options** in the kit editor.
 
@@ -61,7 +61,7 @@ A kit's delay is set in seconds under **General Options** in the kit editor.
 
 Cooldowns are stored in the database and survive restarts. Only a player's own claim or purchase starts a cooldown; keys, crates, admin gives, and the starter kit do not.
 
-<h2 id="buying-kits">Buying kits</h2>
+## Buying kits
 
 A kit is for sale when it has a price or a store link, set under **Selling Options** in the editor. A kit has one or the other, never both; setting one clears the other.
 
@@ -72,7 +72,7 @@ A kit is for sale when it has a price or a store link, set under **Selling Optio
 
 Prices need Vault and an economy plugin. Without one, the editor refuses to set a price, and a priced kit tells players it cannot be bought. <Text color="#38bdf8"><code>General.Currency Symbol</code></Text> sets the symbol shown in front of prices and money rewards. A price of zero or less is treated as not for sale.
 
-<h2 id="roulette">Roulette</h2>
+## Roulette
 
 Toggle **Kit Animation** in the kit editor to switch a kit between no animation and the roulette. A roulette kit gives exactly one reward per spin: a strip of the kit's rewards scrolls past and slows down on the winner. Rewards with a higher chance are more likely to win; rewards with no chance set count as 100.
 
@@ -81,15 +81,19 @@ Toggle **Kit Animation** in the kit editor to switch a kit between no animation 
 - A key or crate with a kit multiplier spins once per multiple, back to back. Its item count does not apply to a roulette kit.
 - With <Text color="#38bdf8"><code>General.Require Inventory Space</code></Text> on, the player needs one free slot per spin.
 
-<h2 id="starter-kit">Starter kit</h2>
+## Starter kit
 
 Set <Text color="#38bdf8"><code>General.Starter Kit</code></Text> in <Text color="#38bdf8"><code>config.yml</code></Text> to a kit key, and every player gets that kit on their first join. The starter kit ignores permission, cooldown, and inventory space. If the key names no kit, a warning is logged at startup and on reload, and nothing is given. Mark the kit hidden so it does not also appear in <Text color="#fbbf24"><code>/kit</code></Text>.
 
-<h2 id="the-kit-editor">The kit editor</h2>
+## The kit editor
 
 Open it with <Text color="#fbbf24"><code>/kitadmin createkit &lt;name&gt;</code></Text>, <Text color="#fbbf24"><code>/kitadmin edit &lt;kit&gt;</code></Text>, the **Edit** button in a preview, or the block editor. The middle four rows are the kit's item area, with room for 32 rewards; the bottom row holds the buttons.
 
 **Item moving mode** is the default. The item area is the kit: drag items in to add them, take them out to remove them, and close the editor to save. Your own inventory is never touched by the editor.
+
+### Items from other plugins
+
+Kit rewards are saved as Paper item stacks, including their item data. UltimateKits has no dedicated Nexo, Oraxen, ItemsAdder, or other custom-item-provider integration. Try provider-created items in a test kit on the same server versions you plan to use; check that the provider still recognizes the item after saving, restarting, previewing, and giving the kit.
 
 **Item editing mode** locks the item area and lets you change each reward:
 

@@ -27,7 +27,7 @@ The shipped types are the same for keys and crates:
 
 For a [roulette](kits.md#roulette) kit, the multiplier is the number of spins and the item count does not apply.
 
-<h2 id="keys">Keys</h2>
+## Keys
 
 ```text
 /kitadmin key <kit|all> <key> <player|all> [amount]
@@ -37,7 +37,7 @@ A key opens one kit, or any kit when given with <Text color="#38bdf8"><code>all<
 
 The key item is a <Text color="#8b5cf6"><code>TRIPWIRE_HOOK</code></Text> by default; change <Text color="#38bdf8"><code>General.Key Material</code></Text> in <Text color="#38bdf8"><code>config.yml</code></Text>. Keys cannot be placed as blocks.
 
-<h2 id="crates">Crates</h2>
+## Crates
 
 ```text
 /kitadmin crate <player|all> <kit> <crate> [amount]

@@ -18,6 +18,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.PluginManager;
+import org.jspecify.annotations.NonNull;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -57,7 +58,7 @@ public final class KitGiverImpl implements KitGiver {
     }
 
     @Override
-    public GiveResult give(GiveRequest request) {
+    public @NonNull GiveResult give(@NonNull GiveRequest request) {
         Optional<GiveResult.Reason> refusal = checkPreconditions(request);
         if (refusal.isPresent()) {
             return new GiveResult.Refused(refusal.get());

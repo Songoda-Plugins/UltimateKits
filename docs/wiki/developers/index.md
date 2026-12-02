@@ -14,6 +14,8 @@ Use the UltimateKits API to read kits and kit blocks, check cooldowns, give kits
 
 Add the Songoda Maven repository and the API dependency to your plugin's <Text color="#38bdf8"><code>pom.xml</code></Text>:
 
+The coordinate below is the current development snapshot, not a stable API release. It can change as new builds are published. For a beta integration, use the matching beta API version after it appears in the Songoda Maven repository.
+
 ```xml
 <repositories>
     <repository>
@@ -45,27 +47,26 @@ Use <Text color="#38bdf8"><code>softdepend</code></Text> instead if the integrat
 
 ## Get API access
 
-The API instance is registered when UltimateKits enables and unregistered when it disables. Get it through the static accessor or through Bukkit's services manager:
+SongodaCore injects the public services into `UltimateKitsApi`'s static getters while UltimateKits starts. If UltimateKits is an optional integration, declare it as a soft dependency and check that it is enabled before calling the API:
 
 ```java
 import com.songoda.ultimatekits.api.UltimateKitsApi;
-import com.songoda.ultimatekits.api.UltimateKitsProvider;
 
-if (UltimateKitsProvider.isAvailable()) {
-    UltimateKitsApi api = UltimateKitsApi.get();
+if (getServer().getPluginManager().isPluginEnabled("UltimateKits")) {
+    UltimateKitsApi.getKitManager().getKit("tools").ifPresent(kit -> {
+        // Use the kit with another UltimateKits API service.
+    });
 }
-
-UltimateKitsApi api = getServer().getServicesManager().load(UltimateKitsApi.class);
 ```
 
-<Text color="#38bdf8"><code>UltimateKitsApi.get()</code></Text> throws <Text color="#38bdf8"><code>IllegalStateException</code></Text> when UltimateKits is not enabled.
+The static getters are populated after UltimateKits has enabled. Check the plugin manager first when the integration is optional.
 
 | Method | Returns | Purpose |
 | --- | --- | --- |
-| <Text color="#38bdf8"><code>kits()</code></Text> | <Text color="#38bdf8"><code>KitManager</code></Text> | Look up kits and categories, list the kits a player can see, create and delete kits. |
-| <Text color="#38bdf8"><code>kitBlocks()</code></Text> | <Text color="#38bdf8"><code>KitBlockManager</code></Text> | List kit blocks, bind a block to a kit, unbind it. |
-| <Text color="#38bdf8"><code>cooldowns()</code></Text> | <Text color="#38bdf8"><code>CooldownManager</code></Text> | Remaining cooldown, single-use claims, and resetting a player's cooldown for a kit. |
-| <Text color="#38bdf8"><code>giver()</code></Text> | <Text color="#38bdf8"><code>KitGiver</code></Text> | Give a kit, enforcing permission, cooldown, inventory space, and price. |
+| <Text color="#38bdf8"><code>getKitManager()</code></Text> | <Text color="#38bdf8"><code>KitManager</code></Text> | Look up kits and categories, list the kits a player can see, create and delete kits. |
+| <Text color="#38bdf8"><code>getKitBlockManager()</code></Text> | <Text color="#38bdf8"><code>KitBlockManager</code></Text> | List kit blocks, bind a block to a kit, unbind it. |
+| <Text color="#38bdf8"><code>getCooldownManager()</code></Text> | <Text color="#38bdf8"><code>CooldownManager</code></Text> | Remaining cooldown, single-use claims, and resetting a player's cooldown for a kit. |
+| <Text color="#38bdf8"><code>getKitGiver()</code></Text> | <Text color="#38bdf8"><code>KitGiver</code></Text> | Give a kit, enforcing permission, cooldown, inventory space, and price. |
 
 ## Give a kit
 
@@ -77,12 +78,9 @@ import com.songoda.ultimatekits.api.give.GiveRequest;
 import com.songoda.ultimatekits.api.give.GiveResult;
 import com.songoda.ultimatekits.api.give.GiveSource;
 
-UltimateKitsApi api = UltimateKitsApi.get();
-api.kits().getKit("tools").ifPresent(kit -> {
-    GiveResult result = api.giver().give(GiveRequest.forced(player, kit, GiveSource.COMMAND));
-    if (result instanceof GiveResult.Refused refused) {
-        player.sendMessage("Not given: " + refused.reason());
-    }
+UltimateKitsApi.getKitManager().getKit("tools").ifPresent(kit -> {
+    GiveResult result = UltimateKitsApi.getKitGiver().give(GiveRequest.forced(player, kit, GiveSource.COMMAND));
+    // Handle the Given or Refused result according to your plugin's message conventions.
 });
 ```
 

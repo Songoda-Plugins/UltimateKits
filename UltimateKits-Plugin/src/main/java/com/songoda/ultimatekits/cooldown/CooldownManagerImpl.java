@@ -3,6 +3,7 @@ package com.songoda.ultimatekits.cooldown;
 import com.songoda.ultimatekits.api.cooldown.CooldownManager;
 import com.songoda.ultimatekits.api.kit.Kit;
 import com.songoda.ultimatekits.persistence.WriteQueue;
+import org.jspecify.annotations.NonNull;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -67,7 +68,7 @@ public final class CooldownManagerImpl implements CooldownManager, CooldownRecor
     }
 
     @Override
-    public boolean isLoading(UUID playerId) {
+    public boolean isLoading(@NonNull UUID playerId) {
         return loading.containsKey(playerId);
     }
 
@@ -76,7 +77,7 @@ public final class CooldownManagerImpl implements CooldownManager, CooldownRecor
      * the only honest answer while the real claim time is unknown, and it never reports less.
      */
     @Override
-    public Optional<Duration> getRemaining(UUID playerId, Kit kit) {
+    public @NonNull Optional<Duration> getRemaining(@NonNull UUID playerId, @NonNull Kit kit) {
         if (kit.isSingleUse() || kit.delaySeconds() == 0) {
             return Optional.empty();
         }
@@ -93,12 +94,12 @@ public final class CooldownManagerImpl implements CooldownManager, CooldownRecor
     }
 
     @Override
-    public boolean hasClaimed(UUID playerId, Kit kit) {
+    public boolean hasClaimed(@NonNull UUID playerId, @NonNull Kit kit) {
         return isLoading(playerId) || claimOf(playerId, kit) != null;
     }
 
     @Override
-    public void reset(UUID playerId, Kit kit) {
+    public void reset(@NonNull UUID playerId, @NonNull Kit kit) {
         Map<String, CooldownEntity> mine = claims.get(playerId);
         CooldownEntity claim = mine == null ? null : mine.remove(kit.key());
         if (claim != null) {

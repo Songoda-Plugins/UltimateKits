@@ -3,6 +3,7 @@ package com.songoda.ultimatekits.key;
 import com.songoda.ultimatekits.api.key.KeyDefinition;
 import net.vortexdevelopment.vinject.annotation.yaml.Key;
 import net.vortexdevelopment.vinject.annotation.yaml.YamlId;
+import org.jspecify.annotations.NonNull;
 
 import java.util.OptionalInt;
 import java.util.LinkedHashMap;
@@ -35,17 +36,17 @@ public final class KeyDefinitionEntry implements KeyDefinition {
     }
 
     @Override
-    public String name() {
+    public @NonNull String name() {
         return name;
     }
 
     @Override
-    public OptionalInt itemCount() {
+    public @NonNull OptionalInt itemCount() {
         return itemCount <= 0 ? OptionalInt.empty() : OptionalInt.of(itemCount);
     }
 
     @Override
-    public OptionalInt itemCount(String kitKey) {
+    public @NonNull OptionalInt itemCount(@NonNull String kitKey) {
         Integer override = amountOverrides.entrySet().stream()
                 .filter(entry -> entry.getKey().equalsIgnoreCase(kitKey))
                 .map(Map.Entry::getValue)

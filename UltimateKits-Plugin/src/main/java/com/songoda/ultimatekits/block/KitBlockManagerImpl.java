@@ -7,6 +7,7 @@ import com.songoda.ultimatekits.api.block.KitBlockManager;
 import com.songoda.ultimatekits.api.block.KitBlockType;
 import com.songoda.ultimatekits.persistence.WriteQueue;
 import net.vortexdevelopment.vinject.annotation.component.Component;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Collection;
 import java.util.List;
@@ -57,17 +58,17 @@ public final class KitBlockManagerImpl implements KitBlockManager {
     }
 
     @Override
-    public Optional<KitBlock> getBlock(BlockPosition position) {
+    public @NonNull Optional<KitBlock> getBlock(@NonNull BlockPosition position) {
         return Optional.ofNullable(blocks.get(position));
     }
 
     @Override
-    public Collection<KitBlock> getBlocks() {
+    public @NonNull Collection<KitBlock> getBlocks() {
         return List.copyOf(blocks.values());
     }
 
     @Override
-    public Collection<KitBlock> getBlocks(String kitKey) {
+    public @NonNull Collection<KitBlock> getBlocks(@NonNull String kitKey) {
         return blocks.values().stream()
                 .filter(block -> block.kitKey().equals(kitKey))
                 .map(KitBlock.class::cast)
@@ -75,7 +76,7 @@ public final class KitBlockManagerImpl implements KitBlockManager {
     }
 
     @Override
-    public KitBlock bind(BlockPosition position, String kitKey) {
+    public @NonNull KitBlock bind(@NonNull BlockPosition position, @NonNull String kitKey) {
         KitBlockEntity bound = blocks.get(position);
         if (bound == null) {
             KitBlockEntity created = KitBlockEntity.at(position, kitKey);
@@ -92,7 +93,7 @@ public final class KitBlockManagerImpl implements KitBlockManager {
     }
 
     @Override
-    public boolean unbind(BlockPosition position) {
+    public boolean unbind(@NonNull BlockPosition position) {
         KitBlockEntity removed = blocks.remove(position);
         if (removed == null) {
             return false;
