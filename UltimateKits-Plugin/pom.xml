@@ -55,13 +55,6 @@
                             <goal>transform-classes</goal>
                         </goals>
                     </execution>
-                    <execution>
-                        <id>transform-test-classes</id>
-                        <phase>process-test-classes</phase>
-                        <goals>
-                            <goal>transform-classes</goal>
-                        </goals>
-                    </execution>
                 </executions>
             </plugin>
             <plugin>

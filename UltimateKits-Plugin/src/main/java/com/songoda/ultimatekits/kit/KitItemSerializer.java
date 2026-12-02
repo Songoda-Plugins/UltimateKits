@@ -1,9 +1,7 @@
 package com.songoda.ultimatekits.kit;
 
-import com.songoda.core.vinject.serializer.ItemStackSerializer;
 import com.songoda.ultimatekits.api.kit.KitItem;
 import com.songoda.ultimatekits.api.kit.RewardOptions;
-import net.vortexdevelopment.vinject.annotation.yaml.YamlSerializer;
 import net.vortexdevelopment.vinject.config.serializer.YamlSerializerBase;
 import org.bukkit.inventory.ItemStack;
 
@@ -13,7 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-@YamlSerializer
 public final class KitItemSerializer implements YamlSerializerBase<KitItem> {
 
     private static final String ITEM = "Item";
@@ -26,10 +23,6 @@ public final class KitItemSerializer implements YamlSerializerBase<KitItem> {
 
     private final ItemCodec codec;
     private final YamlSerializerBase<ItemStack> icons;
-
-    public KitItemSerializer() {
-        this(new PaperItemCodec(), new ItemStackSerializer());
-    }
 
     KitItemSerializer(ItemCodec codec, YamlSerializerBase<ItemStack> icons) {
         this.codec = codec;
